@@ -19,6 +19,13 @@
     There’s no change to the behaviour when holding Shift key while initially
     pressing Alt. (This also causes the extended versions of menus to be shown.)
 
+- A new ‘Set width’ command was added to the playlist view column context menu.
+  [[#1932](https://github.com/reupen/columns_ui/pull/1932)]
+
+  This opens a dialogue that allows the column’s width and weight to be edited
+  in real-time. This is primarily intended to be used when auto-sizing columns
+  is enabled.
+
 - The ‘Use alternative emoji font selection logic’ text rendering option was
   updated to be aware of Unicode 18 emojis.
   [[#1927](https://github.com/reupen/columns_ui/pull/1927)]
