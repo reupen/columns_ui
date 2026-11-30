@@ -2,6 +2,7 @@
 
 #include "ng_playlist.h"
 
+#include "column_width_editor.h"
 #include "fb2k_callbacks.h"
 #include "ng_playlist_groups.h"
 #include "system_appearance_manager.h"
@@ -227,12 +228,18 @@ std::optional<std::reference_wrapper<uih::text_style::FormatProperties>> Playlis
 
 void PlaylistView::on_column_widths_change()
 {
-    size_t count = m_column_mask.get_count();
-    std::vector<int> widths;
-    for (size_t i = 0; i < count; i++)
-        if (m_column_mask[i])
-            widths.emplace_back(g_columns[i]->def.width);
-    set_column_widths(widths);
+    const auto count = m_column_mask.get_count();
+    std::vector<WidthAndWeight> new_values;
+
+    for (auto index = 0uz; index < count; ++index) {
+        if (!m_column_mask[index])
+            continue;
+
+        const auto& column = g_columns[index];
+        new_values.emplace_back(column->def.width, static_cast<int>(column->def.weight));
+    }
+
+    set_column_widths_and_weights(new_values);
 }
 
 void PlaylistView::g_on_column_widths_change(const PlaylistView* p_skip)
@@ -1225,6 +1232,7 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
         IDM_SEL_DES,
         IDM_AUTOSIZE,
         IDM_PREFS,
+        IDM_SET_WIDTH,
         IDM_EDIT_COLUMN,
         IDM_ARTWORK,
         IDM_CUSTOM_BASE
@@ -1241,7 +1249,8 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
         uAppendMenu(selection_menu, (MF_STRING), IDM_SEL_DES, "Sort d&escending");
         uAppendMenu(menu, MF_STRING | MF_POPUP, reinterpret_cast<UINT_PTR>(selection_menu), "Se&lection");
         uAppendMenu(menu, (MF_SEPARATOR), 0, "");
-        uAppendMenu(menu, (MF_STRING), IDM_EDIT_COLUMN, "&Edit this column");
+        uAppendMenu(menu, MF_STRING, IDM_SET_WIDTH, "Set &width");
+        uAppendMenu(menu, (MF_STRING), IDM_EDIT_COLUMN, "&Edit column");
         uAppendMenu(menu, (MF_SEPARATOR), 0, "");
         uAppendMenu(
             menu, (MF_STRING | (cfg_nohscroll ? MF_CHECKED : MF_UNCHECKED)), IDM_AUTOSIZE, "&Auto-sizing columns");
@@ -1304,6 +1313,9 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
             sort_by_column(*column_index, false, true);
         } else if (cmd == IDM_SEL_DES) {
             sort_by_column(*column_index, true, true);
+        } else if (cmd == IDM_SET_WIDTH) {
+            const auto real_column_index = column_index_display_to_actual(*column_index);
+            show_columns_width_editor(get_wnd(), g_columns[real_column_index]);
         } else if (cmd == IDM_EDIT_COLUMN) {
             prefs::TabColumns::get_instance().show_column(column_index_display_to_actual(*column_index));
         }

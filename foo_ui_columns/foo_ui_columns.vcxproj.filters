@@ -692,6 +692,9 @@
     <ClCompile Include="fb2k_keyboard.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
+    <ClCompile Include="column_width_editor.cpp">
+      <Filter>Playlist view</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h">
@@ -1063,6 +1066,9 @@
     </ClInclude>
     <ClInclude Include="fb2k_keyboard.h">
       <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="column_width_editor.h">
+      <Filter>Playlist view</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
