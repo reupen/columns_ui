@@ -71,8 +71,8 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
             w.write_item(identifier_filter_type, (uint32_t)g_columns[i]->def.playlist_filter_mode);
             w.write_item(identifier_alignment, (uint32_t)g_columns[i]->def.alignment);
             w.write_item(identifier_resize, g_columns[i]->def.weight);
-            w.write_item(identifier_width, g_columns[i]->def.width.value);
-            w.write_item(identifier_width_dpi, g_columns[i]->def.width.dpi);
+            w.write_item(identifier_width, g_columns[i]->def.width.get().value);
+            w.write_item(identifier_width_dpi, g_columns[i]->def.width.get().dpi);
 
             out.write_item(identifier_column, sw.m_data.get_ptr(), gsl::narrow<uint32_t>(sw.m_data.get_size()));
         }
@@ -97,7 +97,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
             uint32_t element_id;
             uint32_t element_size;
 
-            auto dpiRead = false;
+            uih::IntegerAndDpi width(0, uih::get_system_dpi_cached().cx);
 
             while (reader2.get_remaining()) {
                 reader2.read_item(element_id);
@@ -125,14 +125,13 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
                 case identifier_resize:
                     reader2.read_item(item.weight);
                     break;
-                case identifier_width:
-                    reader2.read_item(item.width.value);
-                    break;
-                case identifier_width_dpi: {
-                    reader2.read_item(item.width.dpi);
-                    dpiRead = true;
+                case identifier_width: {
+                    reader2.read_item(width.value);
                     break;
                 }
+                case identifier_width_dpi:
+                    reader2.read_item(width.dpi);
+                    break;
                 case identifier_alignment: {
                     uint32_t temp;
                     reader2.read_item(temp);
@@ -158,8 +157,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
                 }
             }
 
-            if (!dpiRead)
-                item.width.dpi = uih::get_system_dpi_cached().cx;
+            item.width = width;
 
             newcolumns.add_item(std::make_shared<PlaylistViewColumn>(item));
         }

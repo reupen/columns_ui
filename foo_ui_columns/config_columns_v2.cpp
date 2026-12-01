@@ -104,7 +104,7 @@ public:
             SendDlgItemMessage(
                 wnd, IDC_PLAYLIST_FILTER_TYPE, CB_SETCURSEL, (size_t)m_column->def.playlist_filter_mode, 0);
 
-            SetDlgItemInt(wnd, IDC_WIDTH, m_column->def.width, false);
+            SetDlgItemInt(wnd, IDC_WIDTH, m_column->def.width.get(), false);
             SetDlgItemInt(wnd, IDC_PARTS, m_column->def.weight, false);
         }
 

@@ -236,7 +236,7 @@ void PlaylistView::on_column_widths_change()
             continue;
 
         const auto& column = g_columns[index];
-        new_values.emplace_back(column->def.width, static_cast<int>(column->def.weight));
+        new_values.emplace_back(column->def.width.get(), static_cast<int>(column->def.weight));
     }
 
     set_column_widths_and_weights(new_values);
@@ -292,7 +292,7 @@ void PlaylistView::refresh_columns()
         if (b_valid) {
             ColumnData temp;
             columns.emplace_back(
-                source->def.title, source->def.width, source->def.weight, (uih::alignment)source->def.alignment);
+                source->def.title, source->def.width.get(), source->def.weight, (uih::alignment)source->def.alignment);
             p_compiler->compile_safe(temp.m_display_script, source->def.display_script);
             if (source->def.use_custom_style_script)
                 p_compiler->compile_safe(temp.m_style_script, source->def.style_script);

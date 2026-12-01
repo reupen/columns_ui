@@ -20,7 +20,8 @@
     pressing Alt. (This also causes the extended versions of menus to be shown.)
 
 - A new ‘Set width’ command was added to the playlist view column context menu.
-  [[#1932](https://github.com/reupen/columns_ui/pull/1932)]
+  [[#1932](https://github.com/reupen/columns_ui/pull/1932),
+  [#1934](https://github.com/reupen/columns_ui/pull/1934)]
 
   This opens a dialogue that allows the column’s width and weight to be edited
   in real-time. This is primarily intended to be used when auto-sizing columns
