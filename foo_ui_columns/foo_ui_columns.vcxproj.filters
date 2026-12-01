@@ -1070,6 +1070,9 @@
     <ClInclude Include="column_width_editor.h">
       <Filter>Playlist view</Filter>
     </ClInclude>
+    <ClInclude Include="observable.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include=".clang-format" />

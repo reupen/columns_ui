@@ -10,30 +10,31 @@ namespace {
 
 std::unordered_map<PlaylistViewColumn::ptr, HWND> open_editor_windows;
 
-std::optional<unsigned> get_edit_value(HWND edit_wnd)
+std::optional<int> get_edit_value(HWND edit_wnd)
 {
     return string::parse_int_forgiving(uih::get_window_text(edit_wnd));
 }
 
-void initialise_edit_and_spin(HWND edit_wnd, HWND spin_wnd, auto value)
+void initialise_edit_and_spin(HWND edit_wnd, HWND spin_wnd)
 {
     uih::enhance_edit_control(edit_wnd);
     SendMessage(spin_wnd, UDM_SETRANGE32, 0, 9999);
-    SendMessage(spin_wnd, UDM_SETPOS32, 0, value);
 }
 
+struct OriginalValues {
+    uih::IntegerAndDpi<int32_t> width{};
+    uint32_t weight{};
+};
+
 struct ColumnsWidthEditorState {
-    int32_t original_width{};
-    int32_t new_width{};
-    uint32_t original_weight{};
-    uint32_t new_weight{};
+    std::optional<OriginalValues> original_values{};
     HWND width_edit_wnd{};
     HWND width_spin_wnd{};
     HWND weight_edit_wnd{};
     HWND weight_spin_wnd{};
+    HWND revert_changes_wnd{};
     bool initialised{};
-    bool committed{};
-    bool previewed{};
+    std::shared_ptr<utils::Subscriptions> subscriptions;
 };
 
 } // namespace
@@ -46,24 +47,28 @@ void show_columns_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr c
     }
 
     const auto wnd = dark::modeless_dialog_box(IDD_EDIT_COLUMN_WIDTH,
-        {.button_ids = {IDOK, IDCANCEL}, .spin_ids = {IDC_WIDTH_SPIN, IDC_WEIGHT_SPIN}}, playlist_view_wnd,
-        [column,
-            state{ColumnsWidthEditorState{.original_width = column->def.width,
-                .new_width = column->def.width,
-                .original_weight = column->def.weight,
-                .new_weight = column->def.weight}}](auto wnd, auto msg, auto wp, auto lp) mutable {
+        {.button_ids = {IDC_REVERT_CHANGES, IDOK}, .spin_ids = {IDC_WIDTH_SPIN, IDC_WEIGHT_SPIN}}, playlist_view_wnd,
+        [column, state{ColumnsWidthEditorState{}}](auto wnd, auto msg, auto wp, auto lp) mutable {
             switch (msg) {
             case WM_INITDIALOG: {
                 const auto title = std::format(L"{} – Edit width", mmh::to_utf16(column->def.title.c_str()));
                 SetWindowText(wnd, title.c_str());
+                state.subscriptions = std::make_shared<utils::Subscriptions>();
 
                 state.width_edit_wnd = GetDlgItem(wnd, IDC_WIDTH);
                 state.width_spin_wnd = GetDlgItem(wnd, IDC_WIDTH_SPIN);
-                initialise_edit_and_spin(state.width_edit_wnd, state.width_spin_wnd, column->def.width);
+                initialise_edit_and_spin(state.width_edit_wnd, state.width_spin_wnd);
+                state.subscriptions->bind(column->def.width, &state, [&state](auto&& value) {
+                    SendMessage(state.width_spin_wnd, UDM_SETPOS32, 0, value.get_scaled_value());
+                });
 
                 state.weight_edit_wnd = GetDlgItem(wnd, IDC_WEIGHT);
                 state.weight_spin_wnd = GetDlgItem(wnd, IDC_WEIGHT_SPIN);
-                initialise_edit_and_spin(state.weight_edit_wnd, state.weight_spin_wnd, column->def.weight);
+                initialise_edit_and_spin(state.weight_edit_wnd, state.weight_spin_wnd);
+                state.subscriptions->bind(column->def.weight, &state,
+                    [&state](auto&& value) { SendMessage(state.weight_spin_wnd, UDM_SETPOS32, 0, value); });
+
+                state.revert_changes_wnd = GetDlgItem(wnd, IDC_REVERT_CHANGES);
 
                 state.initialised = true;
                 return TRUE;
@@ -76,10 +81,13 @@ void show_columns_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr c
 
                     const auto new_value = get_edit_value(reinterpret_cast<HWND>(lp));
 
-                    if (new_value && *new_value != static_cast<unsigned>(column->def.width)) {
-                        column->def.width = static_cast<int>(*new_value);
-                        state.new_width = *new_value;
-                        state.previewed = true;
+                    if (new_value && *new_value != column->def.width.get().get_scaled_value()) {
+                        if (!state.original_values) {
+                            state.original_values.emplace(column->def.width, column->def.weight);
+                            EnableWindow(state.revert_changes_wnd, TRUE);
+                        }
+
+                        column->def.width.set(*new_value, &state);
                         PlaylistView::g_on_column_widths_change();
                     }
 
@@ -91,22 +99,32 @@ void show_columns_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr c
 
                     const auto new_value = get_edit_value(reinterpret_cast<HWND>(lp));
 
-                    if (new_value && *new_value != column->def.weight) {
-                        column->def.weight = *new_value;
-                        state.new_weight = *new_value;
-                        state.previewed = true;
+                    if (new_value && *new_value != static_cast<int>(column->def.weight)) {
+                        if (!state.original_values) {
+                            state.original_values.emplace(column->def.width, column->def.weight);
+                            EnableWindow(state.revert_changes_wnd, TRUE);
+                        }
+
+                        column->def.weight.set(*new_value, &state);
                         PlaylistView::g_on_column_widths_change();
                     }
 
                     return TRUE;
                 }
                 case IDOK: {
-                    state.committed = true;
                     DestroyWindow(wnd);
                     return TRUE;
                 }
-                case IDCANCEL:
-                    DestroyWindow(wnd);
+                case IDC_REVERT_CHANGES:
+                    if (!state.original_values)
+                        return TRUE;
+
+                    column->def.width = state.original_values->width;
+                    column->def.weight = state.original_values->weight;
+                    state.original_values.reset();
+                    EnableWindow(state.revert_changes_wnd, FALSE);
+
+                    PlaylistView::g_on_column_widths_change();
                     return TRUE;
                 }
                 break;
@@ -114,12 +132,7 @@ void show_columns_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr c
                 DestroyWindow(wnd);
                 return TRUE;
             case WM_DESTROY:
-                if (!state.committed && state.previewed && column->def.width == state.new_width
-                    && column->def.weight == state.new_weight) {
-                    column->def.width = state.original_width;
-                    column->def.weight = state.original_weight;
-                    PlaylistView::g_on_columns_change();
-                }
+                state.subscriptions.reset();
                 open_editor_windows.erase(column);
                 break;
             }

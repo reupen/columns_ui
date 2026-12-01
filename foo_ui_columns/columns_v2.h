@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common.h"
+#include "observable.h"
 
 namespace cui::playlist_view {
 
@@ -13,8 +14,8 @@ struct ColumnDefinition {
     pfc::string8 style_script;
     bool use_custom_sorting_script{};
     pfc::string8 sorting_script;
-    uih::IntegerAndDpi<int32_t> width{100};
-    uint32_t weight{1};
+    utils::Observable<uih::IntegerAndDpi<int32_t>> width{100};
+    utils::Observable<uint32_t> weight{1};
     Alignment alignment{ALIGN_LEFT};
     PlaylistFilterType playlist_filter_mode{FILTER_NONE};
     pfc::string8 playlist_filter_pattern;

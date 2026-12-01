@@ -205,18 +205,17 @@ const std::initializer_list default_columns{
 
 void PlaylistViewColumn::read(stream_reader* reader, abort_callback& abortCallback)
 {
-    def.width.dpi = uih::get_system_dpi_cached().cx;
     reader->read_string(def.title, abortCallback);
     reader->read_string(def.display_script, abortCallback);
     reader->read_lendian_t(def.use_custom_style_script, abortCallback);
     reader->read_string(def.style_script, abortCallback);
     reader->read_lendian_t(def.use_custom_sorting_script, abortCallback);
     reader->read_string(def.sorting_script, abortCallback);
-    reader->read_lendian_t(def.width.value, abortCallback);
+    def.width = reader->read_lendian_t<int32_t>(abortCallback);
     reader->read_lendian_t(def.alignment, abortCallback);
     reader->read_lendian_t(def.playlist_filter_mode, abortCallback);
     reader->read_string(def.playlist_filter_pattern, abortCallback);
-    reader->read_lendian_t(def.weight, abortCallback);
+    def.weight = reader->read_lendian_t<cui::utils::observable_value_t<decltype(def.weight)>>(abortCallback);
     reader->read_lendian_t(def.is_shown, abortCallback);
     reader->read_string(def.edit_field, abortCallback);
 }
@@ -225,7 +224,7 @@ void PlaylistViewColumn::read_extra(
     stream_reader* reader, ColumnStreamVersion streamVersion, abort_callback& abortCallback)
 {
     if (streamVersion >= ColumnStreamVersion::streamVersion1) {
-        reader->read_lendian_t(def.width.dpi, abortCallback);
+        def.width.modify([&](auto& value) { value.dpi = reader->read_lendian_t<uint32_t>(abortCallback); });
     }
 }
 
@@ -237,18 +236,18 @@ void PlaylistViewColumn::write(stream_writer* out, abort_callback& abortCallback
     out->write_string(def.style_script, abortCallback);
     out->write_lendian_t(def.use_custom_sorting_script, abortCallback);
     out->write_string(def.sorting_script, abortCallback);
-    out->write_lendian_t(def.width.value, abortCallback);
+    out->write_lendian_t(def.width.get().value, abortCallback);
     out->write_lendian_t(def.alignment, abortCallback);
     out->write_lendian_t(def.playlist_filter_mode, abortCallback);
     out->write_string(def.playlist_filter_pattern, abortCallback);
-    out->write_lendian_t(def.weight, abortCallback);
+    out->write_lendian_t(def.weight.get(), abortCallback);
     out->write_lendian_t(def.is_shown, abortCallback);
     out->write_string(def.edit_field, abortCallback);
 }
 
 void PlaylistViewColumn::write_extra(stream_writer* out, abort_callback& abortCallback) const
 {
-    out->write_lendian_t(def.width.dpi, abortCallback);
+    out->write_lendian_t(def.width.get().dpi, abortCallback);
 }
 
 bool ColumnList::move_up(size_t idx)
