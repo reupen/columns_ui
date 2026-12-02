@@ -1,12 +1,15 @@
 #include "pch.h"
 #include "columns_v2.h"
 #include "dark_mode_dialog.h"
+#include "dialog_placement.h"
 #include "string.h"
 #include "ng_playlist/ng_playlist.h"
 
 namespace cui::panels::playlist_view {
 
 namespace {
+
+constexpr GUID dialog_placement_id{0x47e81595, 0x9e65, 0x400b, {0x87, 0xae, 0xcb, 0x6f, 0x7e, 0x1d, 0x5c, 0x13}};
 
 std::unordered_map<PlaylistViewColumn::ptr, HWND> open_editor_windows;
 
@@ -70,6 +73,8 @@ void show_columns_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr c
 
                 state.revert_changes_wnd = GetDlgItem(wnd, IDC_REVERT_CHANGES);
 
+                config::dialog_placement_manager.register_window(dialog_placement_id, wnd);
+
                 state.initialised = true;
                 return TRUE;
             }
@@ -132,6 +137,7 @@ void show_columns_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr c
                 DestroyWindow(wnd);
                 return TRUE;
             case WM_DESTROY:
+                config::dialog_placement_manager.deregister_window(wnd);
                 state.subscriptions.reset();
                 open_editor_windows.erase(column);
                 break;

@@ -56,6 +56,14 @@ void DialogPlacementManager::register_window(const GUID& id, HWND wnd)
     }
 
     auto adjusted_wp = iter->second.get_adjusted_placement();
+
+    if (const auto is_resizeable = (GetWindowLongPtr(wnd, GWL_STYLE) & WS_THICKFRAME) != 0; !is_resizeable) {
+        RECT current_rect{};
+        GetWindowRect(wnd, &current_rect);
+        adjusted_wp.rcNormalPosition.right = adjusted_wp.rcNormalPosition.left + wil::rect_width(current_rect);
+        adjusted_wp.rcNormalPosition.bottom = adjusted_wp.rcNormalPosition.top + wil::rect_height(current_rect);
+    }
+
     adjusted_wp.showCmd = SW_SHOWNORMAL;
 
     SetWindowPlacement(wnd, &adjusted_wp);
