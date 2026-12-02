@@ -58,7 +58,7 @@ INT_PTR CALLBACK ItemPropertiesConfig::on_message(HWND wnd, UINT msg, WPARAM wp,
         Button_SetCheck(GetDlgItem(wnd, IDC_SHOWGROUPS), m_show_groups ? BST_CHECKED : BST_UNCHECKED);
 
         m_resize_helper.emplace(wnd,
-            std::unordered_map<int, uint32_t>{
+            utils::WindowResizeHelper::ResizeConfigMap{
                 {IDC_FIELD_LIST, utils::resize_flags::resize_width_height},
                 {IDC_NEW, utils::resize_flags::move_y},
                 {IDC_REMOVE, utils::resize_flags::move_y},

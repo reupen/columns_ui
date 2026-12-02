@@ -132,7 +132,7 @@ public:
             SendMessage(wnd_tree, WM_SETREDRAW, TRUE, 0);
             RedrawWindow(wnd_tree, nullptr, nullptr, RDW_INVALIDATE);
 
-            std::unordered_map<int, uint32_t> window_resize_config{
+            utils::WindowResizeHelper::ResizeConfigMap window_resize_config{
                 {IDC_TREE, cui::utils::resize_flags::resize_width_height},
                 {IDOK, cui::utils::resize_flags::move_x_y},
                 {IDCANCEL, cui::utils::resize_flags::move_x_y},
@@ -280,7 +280,7 @@ private:
             ShowWindow(m_list_view.get_wnd(), SW_SHOWNORMAL);
 
             m_resize_helper.emplace(wnd,
-                std::unordered_map<int, uint32_t>{
+                utils::WindowResizeHelper::ResizeConfigMap{
                     {IDC_RESULTS_LIST, cui::utils::resize_flags::resize_width_height},
                     {IDOK, cui::utils::resize_flags::move_x_y},
                 });

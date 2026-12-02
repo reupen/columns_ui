@@ -338,7 +338,7 @@ INT_PTR ButtonsToolbar::ConfigParam::on_dialog_message(HWND wnd, UINT msg, WPARA
         ShowWindow(wnd_button_list, SW_SHOWNORMAL);
 
         m_resize_helper.emplace(wnd,
-            std::unordered_map<int, uint32_t>{
+            utils::WindowResizeHelper::ResizeConfigMap{
                 {IDC_BUTTONS_LIST, utils::resize_flags::resize_width_height},
                 {IDC_PICK, utils::resize_flags::move_y},
                 {IDC_ADD, utils::resize_flags::move_x_y},
