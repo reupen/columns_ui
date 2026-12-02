@@ -41,7 +41,7 @@ static INT_PTR CALLBACK EditViewProc(edit_view_param& state, HWND wnd, UINT msg,
         uSetDlgItemText(wnd, IDC_VALUE, state.value.string);
 
         state.resize_helper.emplace(wnd,
-            std::unordered_map<int, uint32_t>{
+            utils::WindowResizeHelper::ResizeConfigMap{
                 {IDC_VALUE, utils::resize_flags::resize_width_height},
                 {IDC_PLAYLIST_FILTER_TYPE, utils::resize_flags::move_y},
                 {IDC_PLAYLIST_FILTERS_STATIC, utils::resize_flags::move_y},

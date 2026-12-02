@@ -349,10 +349,10 @@ void CommandPickerDialog::initialise(HWND wnd)
     Edit_SetCueBannerTextFocused(m_search_edit, L"Search commands", true);
 
     m_resize_helper.emplace(wnd,
-        std::unordered_map<int, uint32_t>{
-            {IDC_COMMAND_GROUP_LIST, utils::resize_flags::resize_half_width},
-            {IDC_ITEM_GROUP_STATIC, utils::resize_flags::move_half_x},
-            {IDC_ITEM_GROUP_LIST, utils::resize_flags::resize_half_width | utils::resize_flags::move_half_x},
+        utils::WindowResizeHelper::ResizeConfigMap{
+            {IDC_COMMAND_GROUP_LIST, utils::ResizeWeights{.width = .5}},
+            {IDC_ITEM_GROUP_STATIC, utils::ResizeWeights{.x = .5}},
+            {IDC_ITEM_GROUP_LIST, utils::ResizeWeights{.x = .5, .width = .5}},
             {IDC_SEARCH_EDIT, utils::resize_flags::resize_width},
             {IDC_COMMAND_LIST, utils::resize_flags::resize_width_height},
             {IDC_DESC, utils::resize_flags::move_y | utils::resize_flags::resize_width},

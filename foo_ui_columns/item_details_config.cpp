@@ -58,7 +58,7 @@ INT_PTR CALLBACK ItemDetailsConfig::on_message(HWND wnd, UINT msg, WPARAM wp, LP
         colour_code_gen(wnd, IDC_COLOUR_CODE, false, true);
 
         m_resize_helper.emplace(wnd,
-            std::unordered_map<int, uint32_t>{
+            utils::WindowResizeHelper::ResizeConfigMap{
                 {IDC_SCRIPT, utils::resize_flags::resize_width_height},
                 {IDC_TOOLS, utils::resize_flags::move_y},
                 {IDC_COLOUR_CODE_GEN_STATIC, utils::resize_flags::move_y},

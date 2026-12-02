@@ -4,9 +4,9 @@
 
 namespace cui::utils {
 
-WindowResizeHelper::WindowResizeHelper(HWND wnd, std::unordered_map<int, uint32_t> resize_mode_map)
+WindowResizeHelper::WindowResizeHelper(HWND wnd, std::unordered_map<int, ResizeConfig> resize_config_map)
     : m_wnd(wnd)
-    , m_resize_flags_map(std::move(resize_mode_map))
+    , m_resize_config_map(std::move(resize_config_map))
 {
     RECT window_rect{};
     GetWindowRect(m_wnd, &window_rect);
@@ -20,7 +20,7 @@ void WindowResizeHelper::save_state()
 {
     GetClientRect(m_wnd, &m_saved_client_rect);
 
-    for (const auto ctrl_id : m_resize_flags_map | std::views::keys) {
+    for (const auto ctrl_id : m_resize_config_map | std::views::keys) {
         const auto ctrl_wnd = GetDlgItem(m_wnd, ctrl_id);
 
         if (!ctrl_wnd)
@@ -54,14 +54,14 @@ void WindowResizeHelper::handle_resize()
     const auto width_delta = new_client_rect.right - m_saved_client_rect.right;
     const auto height_delta = new_client_rect.bottom - m_saved_client_rect.bottom;
 
-    auto dwp = BeginDeferWindowPos(gsl::narrow<int>(m_resize_flags_map.size()));
+    auto dwp = BeginDeferWindowPos(gsl::narrow<int>(m_resize_config_map.size()));
 
     if (!dwp) {
         LOG_LAST_ERROR();
         return;
     }
 
-    for (auto&& [ctrl_id, resize_mode] : m_resize_flags_map) {
+    for (auto&& [ctrl_id, resize_config] : m_resize_config_map) {
         const auto ctrl_wnd = GetDlgItem(m_wnd, ctrl_id);
 
         if (!ctrl_wnd)
@@ -74,32 +74,20 @@ void WindowResizeHelper::handle_resize()
 
         const RECT& saved_ctrl_rect = saved_ctrl_rect_iter->second;
 
-        const auto new_ctrl_x = [&] {
-            if (resize_mode & resize_flags::move_x)
-                return saved_ctrl_rect.left + width_delta;
-
-            if (resize_mode & resize_flags::move_half_x)
-                return saved_ctrl_rect.left + width_delta / 2;
-
-            return saved_ctrl_rect.left;
+        const auto weights = [&] {
+            if (const auto* flags = std::get_if<uint32_t>(&resize_config)) {
+                return ResizeWeights{(*flags & resize_flags::move_x) ? 1.0 : 0.0,
+                    (*flags & resize_flags::move_y) ? 1.0 : 0.0, (*flags & resize_flags::resize_width) ? 1.0 : 0.0,
+                    (*flags & resize_flags::resize_height) ? 1.0 : 0.0};
+            }
+            return std::get<ResizeWeights>(resize_config);
         }();
 
-        const auto new_ctrl_y = saved_ctrl_rect.top + ((resize_mode & resize_flags::move_y) ? height_delta : 0);
-
-        const auto new_ctrl_width = [&] {
-            const auto saved_width = wil::rect_width(saved_ctrl_rect);
-
-            if (resize_mode & resize_flags::resize_width)
-                return saved_width + width_delta;
-
-            if (resize_mode & resize_flags::resize_half_width)
-                return saved_width + width_delta / 2;
-
-            return saved_width;
-        }();
-
+        const auto new_ctrl_x = saved_ctrl_rect.left + static_cast<int>(width_delta * weights.x);
+        const auto new_ctrl_y = saved_ctrl_rect.top + static_cast<int>(height_delta * weights.y);
+        const auto new_ctrl_width = wil::rect_width(saved_ctrl_rect) + static_cast<int>(width_delta * weights.width);
         const auto new_ctrl_height
-            = wil::rect_height(saved_ctrl_rect) + ((resize_mode & resize_flags::resize_height) ? height_delta : 0);
+            = wil::rect_height(saved_ctrl_rect) + static_cast<int>(height_delta * weights.height);
 
         dwp = DeferWindowPos(
             dwp, ctrl_wnd, nullptr, new_ctrl_x, new_ctrl_y, new_ctrl_width, new_ctrl_height, SWP_NOZORDER);
