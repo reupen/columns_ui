@@ -34,6 +34,10 @@
 
 ### Bug fixes
 
+- The ‘Options – Buttons’ and ‘Select a command – Buttons’ dialogues no longer
+  flicker when resized.
+  [[#1937](https://github.com/reupen/columns_ui/pull/1937)]
+
 - Columns UI main menu commands that are hidden unless the Shift key is held
   down now indicate to foobar2000 that they should be hidden by default, instead
   of directly checking the Shift key state and managing the hidden state
