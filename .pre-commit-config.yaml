@@ -11,7 +11,9 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
+        stage_fixed: true
       - id: end-of-file-fixer
+        stage_fixed: true
       - id: check-json
       - id: check-yaml
   - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -19,22 +21,27 @@ repos:
     hooks:
       - id: ruff-check
         args: [--fix]
+        stage_fixed: true
       - id: ruff-format
+        stage_fixed: true
   - repo: https://github.com/rbubley/mirrors-prettier
     rev: v3.10.1
     hooks:
       - id: prettier
         exclude: ^docs/source
+        stage_fixed: true
         types_or: [json, markdown, yaml]
   - repo: https://github.com/executablebooks/mdformat
     rev: 1.0.0
     hooks:
       - id: mdformat
         files: ^docs/source
+        stage_fixed: true
         additional_dependencies:
           - mdformat-myst
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: v23.1.5
     hooks:
       - id: clang-format
+        stage_fixed: true
         types_or: [c++]
