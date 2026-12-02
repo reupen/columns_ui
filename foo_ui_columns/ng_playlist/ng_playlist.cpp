@@ -1315,7 +1315,7 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
             sort_by_column(*column_index, true, true);
         } else if (cmd == IDM_SET_WIDTH) {
             const auto real_column_index = column_index_display_to_actual(*column_index);
-            show_columns_width_editor(get_wnd(), g_columns[real_column_index]);
+            show_column_width_editor(get_wnd(), g_columns[real_column_index]);
         } else if (cmd == IDM_EDIT_COLUMN) {
             prefs::TabColumns::get_instance().show_column(column_index_display_to_actual(*column_index));
         }

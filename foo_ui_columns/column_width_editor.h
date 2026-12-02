@@ -3,6 +3,6 @@
 
 namespace cui::panels::playlist_view {
 
-void show_columns_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column);
+void show_column_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column);
 
 }

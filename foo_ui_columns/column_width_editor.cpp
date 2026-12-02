@@ -42,7 +42,7 @@ struct ColumnsWidthEditorState {
 
 } // namespace
 
-void show_columns_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
+void show_column_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
 {
     if (const auto iter = open_editor_windows.find(column); iter != open_editor_windows.end()) {
         SetForegroundWindow(iter->second);
