@@ -35,56 +35,55 @@ void preview_to_console(const char* spec, bool extra);
 extern cui::fonts::ConfigFontDescription cfg_editor_font;
 
 class EditorFontNotify {
-    HFONT g_edit_font{nullptr};
-    HWND wnd{nullptr};
-    void _set()
-    {
-        if (wnd) {
-            g_edit_font = CreateFontIndirect(&cfg_editor_font->log_font);
-            SendMessage(wnd, WM_SETFONT, (WPARAM)g_edit_font, MAKELPARAM(1, 0));
-        }
-    }
-    void _release()
-    {
-        if (g_edit_font != nullptr) {
-            if (wnd)
-                SendMessage(wnd, WM_SETFONT, (WPARAM)0, MAKELPARAM(0, 0));
-            DeleteObject(g_edit_font);
-            g_edit_font = nullptr;
-        }
-    }
-
 public:
     void on_change()
     {
-        _release();
-        _set();
+        remove_font();
+        apply_font();
     }
+
     void set(HWND new_wnd)
     {
-        _release();
-        wnd = new_wnd;
-        _set();
+        remove_font();
+        m_wnd = new_wnd;
+        apply_font();
     }
+
     void release()
     {
-        wnd = nullptr;
-        _release();
+        m_wnd = nullptr;
+        remove_font();
     }
 
     EditorFontNotify() = default;
+    EditorFontNotify(HWND wnd) { set(wnd); }
+
+    EditorFontNotify(EditorFontNotify&& other) = default;
+    EditorFontNotify& operator=(EditorFontNotify&& other) = default;
+
     EditorFontNotify(const EditorFontNotify&) = delete;
     EditorFontNotify& operator=(const EditorFontNotify&) = delete;
-    EditorFontNotify(EditorFontNotify&&) = delete;
-    EditorFontNotify& operator=(EditorFontNotify&&) = delete;
-    ~EditorFontNotify()
+
+private:
+    void apply_font()
     {
-        if (g_edit_font) {
-            DeleteObject(g_edit_font);
-            g_edit_font = nullptr;
+        if (m_wnd) {
+            m_font.reset(CreateFontIndirect(&cfg_editor_font->log_font));
+            SetWindowFont(m_wnd, m_font.get(), TRUE);
         }
     }
+    void remove_font()
+    {
+        if (m_font && m_wnd)
+            SetWindowFont(m_wnd, nullptr, FALSE);
+
+        m_font.reset();
+    }
+
+    wil::unique_hfont m_font;
+    HWND m_wnd{};
 };
+
 void speedtest(ColumnListCRef columns, bool b_global);
 
 extern EditorFontNotify g_editor_font_notify;

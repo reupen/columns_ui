@@ -2,6 +2,7 @@
 
 #include "ng_playlist.h"
 
+#include "column_editor.h"
 #include "column_width_editor.h"
 #include "fb2k_callbacks.h"
 #include "ng_playlist_groups.h"
@@ -10,7 +11,6 @@
 #include "tf_splitter_hook.h"
 #include "tf_text_format.h"
 #include "tf_utils.h"
-#include "../config_columns_v2.h"
 #include "../playlist_item_helpers.h"
 #include "../playlist_view_tfhooks.h"
 #include "../button_items.h"
@@ -205,18 +205,23 @@ size_t PlaylistView::column_index_display_to_actual(size_t display_index)
     throw pfc::exception_bug_check();
 }
 
-size_t PlaylistView::column_index_actual_to_display(size_t actual_index)
+std::optional<size_t> PlaylistView::find_display_index_for_column(const PlaylistViewColumn::ptr& column)
 {
-    size_t count = m_column_mask.get_count();
-    size_t counter = 0;
-    for (size_t i = 0; i < count; i++) {
-        if (m_column_mask[i]) {
-            counter++;
-            if (i == actual_index)
-                return counter;
+    size_t display_index{};
+
+    for (const auto [index, is_shown] : std::views::enumerate(m_column_mask)) {
+        if (column == g_columns[index]) {
+            if (!is_shown)
+                break;
+
+            return display_index;
         }
+
+        if (is_shown)
+            ++display_index;
     }
-    return pfc_infinite;
+
+    return {};
 }
 
 std::optional<std::reference_wrapper<uih::text_style::FormatProperties>> PlaylistView::get_initial_format(
@@ -1241,8 +1246,11 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
     HMENU menu = CreatePopupMenu();
     HMENU selection_menu = CreatePopupMenu();
     const auto column_index = (hittest.flags & HHT_NOWHERE) ? std::nullopt : get_real_column_index(hittest.iItem);
+    PlaylistViewColumn::ptr column;
 
     if (column_index) {
+        column = g_columns[column_index_display_to_actual(*column_index)];
+
         uAppendMenu(menu, (MF_STRING), IDM_ASC, "&Sort ascending");
         uAppendMenu(menu, (MF_STRING), IDM_DES, "Sort &descending");
         uAppendMenu(selection_menu, (MF_STRING), IDM_SEL_ASC, "Sort a&scending");
@@ -1304,20 +1312,21 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
     int cmd = TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_NONOTIFY | TPM_RETURNCMD, pt.x, pt.y, 0, get_wnd(), nullptr);
     DestroyMenu(menu);
 
-    if (column_index && *column_index < get_column_count()) {
+    const auto new_display_index = column_index ? find_display_index_for_column(column) : std::nullopt;
+
+    if (column_index && new_display_index) {
         if (cmd == IDM_ASC) {
-            sort_by_column(*column_index, false);
+            sort_by_column(*new_display_index, false);
         } else if (cmd == IDM_DES) {
-            sort_by_column(*column_index, true);
+            sort_by_column(*new_display_index, true);
         } else if (cmd == IDM_SEL_ASC) {
-            sort_by_column(*column_index, false, true);
+            sort_by_column(*new_display_index, false, true);
         } else if (cmd == IDM_SEL_DES) {
-            sort_by_column(*column_index, true, true);
+            sort_by_column(*new_display_index, true, true);
         } else if (cmd == IDM_SET_WIDTH) {
-            const auto real_column_index = column_index_display_to_actual(*column_index);
-            show_column_width_editor(get_wnd(), g_columns[real_column_index]);
+            show_column_width_editor(get_wnd(), column);
         } else if (cmd == IDM_EDIT_COLUMN) {
-            prefs::TabColumns::get_instance().show_column(column_index_display_to_actual(*column_index));
+            show_column_editor(get_wnd(), column);
         }
     }
 

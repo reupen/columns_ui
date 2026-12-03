@@ -444,7 +444,7 @@ private:
     void on_columns_change();
     void on_column_widths_change();
     size_t column_index_display_to_actual(size_t display_index);
-    size_t column_index_actual_to_display(size_t actual_index);
+    std::optional<size_t> find_display_index_for_column(const PlaylistViewColumn::ptr& column);
 
     std::optional<std::reference_wrapper<uih::text_style::FormatProperties>> get_initial_format(
         size_t item_index, size_t column_index) override;
