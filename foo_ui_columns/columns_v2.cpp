@@ -205,19 +205,19 @@ const std::initializer_list default_columns{
 
 void PlaylistViewColumn::read(stream_reader* reader, abort_callback& abortCallback)
 {
-    reader->read_string(def.title, abortCallback);
-    reader->read_string(def.display_script, abortCallback);
-    reader->read_lendian_t(def.use_custom_style_script, abortCallback);
-    reader->read_string(def.style_script, abortCallback);
-    reader->read_lendian_t(def.use_custom_sorting_script, abortCallback);
-    reader->read_string(def.sorting_script, abortCallback);
+    def.title = reader->read_string(abortCallback);
+    def.display_script = reader->read_string(abortCallback);
+    def.use_custom_style_script = reader->read_lendian_t<bool>(abortCallback);
+    def.style_script = reader->read_string(abortCallback);
+    def.use_custom_sorting_script = reader->read_lendian_t<bool>(abortCallback);
+    def.sorting_script = reader->read_string(abortCallback);
     def.width = reader->read_lendian_t<int32_t>(abortCallback);
-    reader->read_lendian_t(def.alignment, abortCallback);
-    reader->read_lendian_t(def.playlist_filter_mode, abortCallback);
-    reader->read_string(def.playlist_filter_pattern, abortCallback);
+    def.alignment = reader->read_lendian_t<Alignment>(abortCallback);
+    def.playlist_filter_mode = reader->read_lendian_t<PlaylistFilterType>(abortCallback);
+    def.playlist_filter_pattern = reader->read_string(abortCallback);
     def.weight = reader->read_lendian_t<cui::utils::observable_value_t<decltype(def.weight)>>(abortCallback);
-    reader->read_lendian_t(def.is_shown, abortCallback);
-    reader->read_string(def.edit_field, abortCallback);
+    def.is_shown = reader->read_lendian_t<bool>(abortCallback);
+    def.edit_field = reader->read_string(abortCallback);
 }
 
 void PlaylistViewColumn::read_extra(
@@ -230,19 +230,19 @@ void PlaylistViewColumn::read_extra(
 
 void PlaylistViewColumn::write(stream_writer* out, abort_callback& abortCallback) const
 {
-    out->write_string(def.title.get_ptr(), abortCallback);
-    out->write_string(def.display_script.get_ptr(), abortCallback);
-    out->write_lendian_t(def.use_custom_style_script, abortCallback);
-    out->write_string(def.style_script, abortCallback);
-    out->write_lendian_t(def.use_custom_sorting_script, abortCallback);
-    out->write_string(def.sorting_script, abortCallback);
+    out->write_string(def.title.get().get_ptr(), abortCallback);
+    out->write_string(def.display_script.get().get_ptr(), abortCallback);
+    out->write_lendian_t(def.use_custom_style_script.get(), abortCallback);
+    out->write_string(def.style_script.get(), abortCallback);
+    out->write_lendian_t(def.use_custom_sorting_script.get(), abortCallback);
+    out->write_string(def.sorting_script.get(), abortCallback);
     out->write_lendian_t(def.width.get().value, abortCallback);
-    out->write_lendian_t(def.alignment, abortCallback);
-    out->write_lendian_t(def.playlist_filter_mode, abortCallback);
-    out->write_string(def.playlist_filter_pattern, abortCallback);
+    out->write_lendian_t(def.alignment.get(), abortCallback);
+    out->write_lendian_t(def.playlist_filter_mode.get(), abortCallback);
+    out->write_string(def.playlist_filter_pattern.get(), abortCallback);
     out->write_lendian_t(def.weight.get(), abortCallback);
-    out->write_lendian_t(def.is_shown, abortCallback);
-    out->write_string(def.edit_field, abortCallback);
+    out->write_lendian_t(def.is_shown.get(), abortCallback);
+    out->write_string(def.edit_field.get(), abortCallback);
 }
 
 void PlaylistViewColumn::write_extra(stream_writer* out, abort_callback& abortCallback) const

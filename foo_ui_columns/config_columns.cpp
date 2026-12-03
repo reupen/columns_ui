@@ -175,7 +175,8 @@ void speedtest(ColumnListCRef columns, bool b_global)
                         times_columns[n].to_display.release();
                         pfc::hires_timer timer;
                         timer.start();
-                        titleformat_api->compile_safe(times_columns[n].to_display, columns[n]->def.display_script);
+                        titleformat_api->compile_safe(
+                            times_columns[n].to_display, columns[n]->def.display_script.get());
                         time_temp += timer.query();
                     }
                     times_columns[n].time_display_compile = time_temp / 10;
@@ -207,7 +208,8 @@ void speedtest(ColumnListCRef columns, bool b_global)
                             times_columns[n].to_colour.release();
                             pfc::hires_timer timer;
                             timer.start();
-                            titleformat_api->compile_safe(times_columns[n].to_colour, columns[n]->def.style_script);
+                            titleformat_api->compile_safe(
+                                times_columns[n].to_colour, columns[n]->def.style_script.get());
                             time_temp += timer.query();
                         }
                         times_columns[n].time_colour_compile = time_temp / 10;

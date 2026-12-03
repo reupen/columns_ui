@@ -11,8 +11,9 @@ class Observable {
     };
 
     struct State {
+        State() = default;
         explicit State(Value value_) : value(std::move(value_)) {}
-        Value value;
+        Value value{};
         std::vector<std::shared_ptr<Observer>> observers;
     };
 
@@ -75,7 +76,8 @@ public:
         std::weak_ptr<Observer> m_observer;
     };
 
-    explicit Observable(Value initial = Value{}) : m_state(std::make_shared<State>(std::move(initial))) {}
+    Observable() : m_state(std::make_shared<State>()) {}
+    explicit Observable(Value initial) : m_state(std::make_shared<State>(std::move(initial))) {}
 
     // Note: Copying only copies the value (not the current subscriptions)
     Observable(const Observable& other) : Observable(other.get()) {}
@@ -237,10 +239,13 @@ void fcl_write_item(Writer& writer, unsigned id, const cui::utils::Observable<Va
     writer.write_item(id, item.get());
 }
 
-template <typename Value>
-void fcl_read_item(Reader& reader, cui::utils::Observable<Value>& item)
+template <typename Value, typename... Args>
+requires requires(Reader& reader, cui::utils::Observable<Value>& item, Args&&... args) {
+    item = reader.read_item<Value>(std::forward<Args>(args)...);
+}
+void fcl_read_item(Reader& reader, cui::utils::Observable<Value>& item, Args&&... args)
 {
-    item = reader.read_item<Value>();
+    item = reader.read_item<Value>(std::forward<Args>(args)...);
 }
 
 } // namespace fbh::fcl

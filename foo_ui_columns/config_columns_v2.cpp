@@ -94,10 +94,10 @@ public:
         initialising = true;
 
         if (m_column) {
-            uSendDlgItemMessageText(wnd, IDC_NAME, WM_SETTEXT, 0, m_column->def.title);
+            uSendDlgItemMessageText(wnd, IDC_NAME, WM_SETTEXT, 0, m_column->def.title.get());
             uSendDlgItemMessageText(
-                wnd, IDC_PLAYLIST_FILTER_STRING, WM_SETTEXT, 0, m_column->def.playlist_filter_pattern);
-            uSendDlgItemMessageText(wnd, IDC_EDITFIELD, WM_SETTEXT, 0, m_column->def.edit_field);
+                wnd, IDC_PLAYLIST_FILTER_STRING, WM_SETTEXT, 0, m_column->def.playlist_filter_pattern.get());
+            uSendDlgItemMessageText(wnd, IDC_EDITFIELD, WM_SETTEXT, 0, m_column->def.edit_field.get());
 
             SendDlgItemMessage(wnd, IDC_SHOW_COLUMN, BM_SETCHECK, m_column->def.is_shown, 0);
             SendDlgItemMessage(wnd, IDC_ALIGNMENT, CB_SETCURSEL, (size_t)m_column->def.alignment, 0);
@@ -127,7 +127,7 @@ public:
             return;
 
         initialising = true;
-        uSendDlgItemMessageText(m_wnd, IDC_NAME, WM_SETTEXT, 0, m_column->def.title);
+        uSendDlgItemMessageText(m_wnd, IDC_NAME, WM_SETTEXT, 0, m_column->def.title.get());
         initialising = false;
     }
 
@@ -299,7 +299,7 @@ private:
         pfc::vartoggle_t<bool> initialising_toggle(initialising, true);
 
         if (m_column) {
-            uSetWindowText(edit_control(), m_column->def.display_script);
+            uSetWindowText(edit_control(), m_column->def.display_script.get());
         } else {
             uSendMessageText(edit_control(), WM_SETTEXT, 0, "");
         }
@@ -378,7 +378,7 @@ private:
         pfc::vartoggle_t<bool> initialising_toggle(initialising, true);
 
         if (m_column) {
-            uSetWindowText(edit_control(), m_column->def.style_script);
+            uSetWindowText(edit_control(), m_column->def.style_script.get());
             Button_SetCheck(
                 custom_colour_control(), m_column->def.use_custom_style_script ? BST_CHECKED : BST_UNCHECKED);
         } else {
@@ -471,7 +471,7 @@ private:
         pfc::vartoggle_t<bool> initialising_toggle(initialising, true);
 
         if (m_column) {
-            uSetWindowText(edit_control(), m_column->def.sorting_script);
+            uSetWindowText(edit_control(), m_column->def.sorting_script.get());
             Button_SetCheck(
                 custom_sorting_control(), m_column->def.use_custom_sorting_script ? BST_CHECKED : BST_UNCHECKED);
         } else {
@@ -585,7 +585,7 @@ void TabColumns::refresh_me(HWND wnd, bool init)
     insert_items.reserve(m_columns.get_count());
 
     std::ranges::transform(m_columns, std::back_inserter(insert_items),
-        [](const auto& column) { return uih::ListView::InsertItem{{column->def.title.c_str()}, {}}; });
+        [](const auto& column) { return uih::ListView::InsertItem{{column->def.title.get().c_str()}, {}}; });
 
     m_columns_list_view.insert_items(0, insert_items.size(), insert_items.data());
 
@@ -647,7 +647,7 @@ INT_PTR TabColumns::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
 
         if (index != std::numeric_limits<size_t>::max()) {
             const std::vector<uih::ListView::InsertItem> items{
-                uih::ListView::InsertItem{{m_columns[index]->def.title.c_str()}, {}}};
+                uih::ListView::InsertItem{{m_columns[index]->def.title.get().c_str()}, {}}};
             m_columns_list_view.replace_items(index, items.size(), items.data());
         }
         return 0;
@@ -729,7 +729,7 @@ bool TabColumns::ColumnsListView::notify_create_inline_edit(const pfc::list_base
 
     const auto edit_index = indices[0];
     m_inline_edit_column = m_tab.m_columns[edit_index];
-    p_text = m_inline_edit_column->def.title;
+    p_text = m_inline_edit_column->def.title.get();
     return true;
 }
 
@@ -829,7 +829,7 @@ void TabColumns::on_column_list_reorder(size_t old_index, size_t new_index)
     std::vector<uih::ListView::InsertItem> insert_items(affected_count);
 
     for (const auto index : ranges::views::iota(0uz, affected_count)) {
-        insert_items[index].m_subitems.emplace_back(m_columns[first_affected + index]->def.title);
+        insert_items[index].m_subitems.emplace_back(m_columns[first_affected + index]->def.title.get());
     }
 
     m_columns_list_view.replace_items(first_affected, insert_items.size(), insert_items.data());
@@ -843,7 +843,7 @@ void TabColumns::add_column(size_t index)
     const size_t insert_index
         = m_columns.insert_item(column, index < m_columns.get_count() ? index : m_columns.get_count());
 
-    const std::vector<uih::ListView::InsertItem> insert_items{{{column->def.title}, {}}};
+    const std::vector<uih::ListView::InsertItem> insert_items{{{column->def.title.get()}, {}}};
     m_columns_list_view.insert_items(insert_index, insert_items.size(), insert_items.data());
     m_columns_list_view.set_item_selected_single(insert_index);
     m_columns_list_view.ensure_visible(insert_index);
@@ -874,7 +874,7 @@ void TabColumns::move_column_up(size_t index)
 
     const auto selection_index = m_columns_list_view.get_selected_item_single();
     const std::vector<uih::ListView::InsertItem> insert_items{
-        {{m_columns[index - 1]->def.title}, {}}, {{m_columns[index]->def.title}, {}}};
+        {{m_columns[index - 1]->def.title.get()}, {}}, {{m_columns[index]->def.title.get()}, {}}};
 
     m_columns_list_view.replace_items(index - 1, insert_items.size(), insert_items.data());
 
@@ -892,7 +892,7 @@ void TabColumns::move_column_down(size_t index)
 
     const auto selection_index = m_columns_list_view.get_selected_item_single();
     std::vector<uih::ListView::InsertItem> insert_items{
-        {{m_columns[index]->def.title}, {}}, {{m_columns[index + 1]->def.title}, {}}};
+        {{m_columns[index]->def.title.get()}, {}}, {{m_columns[index + 1]->def.title.get()}, {}}};
 
     m_columns_list_view.replace_items(index, insert_items.size(), insert_items.data());
 

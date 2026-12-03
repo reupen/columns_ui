@@ -280,28 +280,28 @@ void PlaylistView::refresh_columns()
                 break;
             }
             case FILTER_SHOW: {
-                if (wildcard_helper::test(playlist_name, source->def.playlist_filter_pattern, true))
+                if (wildcard_helper::test(playlist_name, source->def.playlist_filter_pattern.get(), true))
                     b_valid = true;
             } break;
             case FILTER_HIDE: {
-                if (!wildcard_helper::test(playlist_name, source->def.playlist_filter_pattern, true))
+                if (!wildcard_helper::test(playlist_name, source->def.playlist_filter_pattern.get(), true))
                     b_valid = true;
             } break;
             }
         }
         if (b_valid) {
             ColumnData temp;
-            columns.emplace_back(
-                source->def.title, source->def.width.get(), source->def.weight, (uih::alignment)source->def.alignment);
-            p_compiler->compile_safe(temp.m_display_script, source->def.display_script);
+            columns.emplace_back(source->def.title.get(), source->def.width.get(), source->def.weight.get(),
+                (uih::alignment)source->def.alignment.get());
+            p_compiler->compile_safe(temp.m_display_script, source->def.display_script.get());
             if (source->def.use_custom_style_script)
-                p_compiler->compile_safe(temp.m_style_script, source->def.style_script);
+                p_compiler->compile_safe(temp.m_style_script, source->def.style_script.get());
             if (source->def.use_custom_sorting_script)
-                p_compiler->compile_safe(temp.m_sort_script, source->def.sorting_script);
+                p_compiler->compile_safe(temp.m_sort_script, source->def.sorting_script.get());
             else
                 temp.m_sort_script = temp.m_display_script;
             m_column_data.add_item(temp);
-            m_edit_fields.add_item(source->def.edit_field);
+            m_edit_fields.add_item(source->def.edit_field.get());
         }
         m_column_mask[i] = b_valid;
     }
@@ -1275,19 +1275,19 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
                 break;
             }
             case FILTER_SHOW: {
-                if (wildcard_helper::test(playlist_name, g_columns[s]->def.playlist_filter_pattern, true)) {
+                if (wildcard_helper::test(playlist_name, g_columns[s]->def.playlist_filter_pattern.get(), true)) {
                     add = true;
                 }
             } break;
             case FILTER_HIDE: {
-                if (!wildcard_helper::test(playlist_name, g_columns[s]->def.playlist_filter_pattern, true)) {
+                if (!wildcard_helper::test(playlist_name, g_columns[s]->def.playlist_filter_pattern.get(), true)) {
                     add = true;
                 }
             } break;
             }
             if (add) {
                 uAppendMenu(menu, MF_STRING | (g_columns[s]->def.is_shown ? MF_CHECKED : MF_UNCHECKED),
-                    IDM_CUSTOM_BASE + s, g_columns[s]->def.title);
+                    IDM_CUSTOM_BASE + s, g_columns[s]->def.title.get());
             }
         }
 
