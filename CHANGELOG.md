@@ -21,8 +21,9 @@
 
 - A new ‘Set width’ command was added to the playlist view column context menu.
   [[#1932](https://github.com/reupen/columns_ui/pull/1932),
-  [#1934](https://github.com/reupen/columns_ui/pull/1934)],
-  [#1936](https://github.com/reupen/columns_ui/pull/1936)]
+  [#1934](https://github.com/reupen/columns_ui/pull/1934),
+  [#1936](https://github.com/reupen/columns_ui/pull/1936),
+  [#1939](https://github.com/reupen/columns_ui/pull/1939)]
 
   This opens a dialogue that allows the column’s width and weight to be edited
   in real-time. This is primarily intended to be used when auto-sizing columns
@@ -44,6 +45,9 @@
   themselves. [[#1925](https://github.com/reupen/columns_ui/pull/1925)]
 
 ### Internal changes
+
+- The component is now compiled using foobar2000 SDK 2026-12-03.
+  [[#1938](https://github.com/reupen/columns_ui/pull/1938)]
 
 - The component is now compiled with Visual Studio 2026 toolset version 14.52.
 
