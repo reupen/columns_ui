@@ -50,8 +50,10 @@ void show_column_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr co
     }
 
     const auto wnd = dark::modeless_dialog_box(IDD_EDIT_COLUMN_WIDTH,
-        {.button_ids = {IDC_REVERT_CHANGES, IDOK}, .spin_ids = {IDC_WIDTH_SPIN, IDC_WEIGHT_SPIN}}, playlist_view_wnd,
-        [column, state{ColumnsWidthEditorState{}}](auto wnd, auto msg, auto wp, auto lp) mutable {
+        {.button_ids = {IDC_REVERT_CHANGES, IDOK},
+            .edit_ids = {IDC_WIDTH, IDC_WEIGHT},
+            .spin_ids = {IDC_WIDTH_SPIN, IDC_WEIGHT_SPIN}},
+        playlist_view_wnd, [column, state{ColumnsWidthEditorState{}}](auto wnd, auto msg, auto wp, auto lp) mutable {
             switch (msg) {
             case WM_INITDIALOG: {
                 const auto title = std::format(L"{} – Edit width", mmh::to_utf16(column->def.title.c_str()));
