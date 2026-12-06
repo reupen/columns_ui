@@ -55,7 +55,8 @@ struct ColumnsWidthEditorState {
     std::shared_ptr<utils::Subscriptions> subscriptions;
 };
 
-void update_observable(ColumnsWidthEditorState& state, auto& original_value, auto& observable, const auto& value)
+void update_observable(ColumnsWidthEditorState& state, auto& original_value, auto& observable, const auto& value,
+    bool call_on_columns_change = true)
 {
     assert(!state.initialised || observable.get() != value);
 
@@ -72,7 +73,8 @@ void update_observable(ColumnsWidthEditorState& state, auto& original_value, aut
 
     observable.set(value, &state);
 
-    PlaylistView::g_on_columns_change();
+    if (call_on_columns_change)
+        PlaylistView::g_on_columns_change();
 }
 
 } // namespace
@@ -191,7 +193,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                     return TRUE;
                 case IDC_NAME | EN_CHANGE << 16:
                     update_observable(state, state.original_values.title, column->def.title,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)));
+                        uGetWindowText(reinterpret_cast<HWND>(lp)), false);
                     return TRUE;
                 case IDC_EDIT_FIELD | EN_CHANGE << 16:
                     update_observable(state, state.original_values.edit_field, column->def.edit_field,

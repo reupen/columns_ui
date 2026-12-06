@@ -438,6 +438,7 @@ private:
         const std::optional<uih::lv::SavedScrollPosition>& scroll_position = std::nullopt);
     void refresh_groups(bool b_update_columns = false);
     void refresh_columns();
+    void subscribe_to_columns_changes();
     void set_group_info_area_size();
     void on_groups_change();
     void on_artwork_width_change();
@@ -554,11 +555,11 @@ private:
 
     void notify_on_menu_select(WPARAM wp, LPARAM lp) override;
 
-private:
     mmh::EventToken::Ptr m_use_hardware_acceleration_change_token;
     mmh::EventToken::Ptr m_display_change_token;
     service_list_t<titleformat_object> m_scripts;
     pfc::list_t<ColumnData> m_column_data;
+    std::unordered_map<PlaylistViewColumn::ptr, utils::Subscriptions> m_subscription_map;
     pfc::array_t<bool> m_column_mask;
     pfc::list_t<pfc::string8> m_edit_fields;
     pfc::string8 m_edit_field;

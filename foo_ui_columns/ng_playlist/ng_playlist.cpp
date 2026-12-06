@@ -255,6 +255,8 @@ void PlaylistView::g_on_column_widths_change(const PlaylistView* p_skip)
 }
 void PlaylistView::refresh_columns()
 {
+    m_subscription_map.clear();
+
     const auto p_compiler = titleformat_compiler::get();
     service_ptr_t<titleformat_object> p_script;
     service_ptr_t<titleformat_object> p_script_group;
@@ -311,6 +313,19 @@ void PlaylistView::refresh_columns()
         m_column_mask[i] = b_valid;
     }
     set_columns(columns);
+
+    subscribe_to_columns_changes();
+}
+
+void PlaylistView::subscribe_to_columns_changes()
+{
+    for (auto&& [index, column] : std::views::enumerate(g_columns)) {
+        m_subscription_map.emplace(column, utils::Subscriptions());
+        m_subscription_map.at(column).subscribe(column->def.title, this, [this, column](auto&& value) {
+            if (const auto display_index = find_display_index_for_column(column))
+                set_column_title(*display_index, value.c_str());
+        });
+    }
 }
 
 void PlaylistView::set_group_info_area_size()
@@ -1187,6 +1202,7 @@ void PlaylistView::notify_on_create()
 
 void PlaylistView::notify_on_destroy()
 {
+    m_subscription_map.clear();
     m_metadb_io_change_token.reset();
     m_use_hardware_acceleration_change_token.reset();
     m_display_change_token.reset();
@@ -1339,9 +1355,8 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
         cfg_show_artwork = !cfg_show_artwork;
         g_on_show_artwork_change();
     } else if (cmd >= IDM_CUSTOM_BASE) {
-        if (size_t(cmd - IDM_CUSTOM_BASE) < g_columns.get_count()) {
-            g_columns[cmd - IDM_CUSTOM_BASE]->def.is_shown
-                = !g_columns[cmd - IDM_CUSTOM_BASE]->def.is_shown; // g_columns
+        if (column && g_columns.find_item(column)) {
+            column->def.is_shown = !column->def.is_shown;
             g_on_columns_change();
         }
     }
