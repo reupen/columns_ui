@@ -207,11 +207,11 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                 case IDC_PLAYLIST_FILTER_TYPE | CBN_SELCHANGE << 16:
                     if (const auto index = ComboBox_GetCurSel(reinterpret_cast<HWND>(lp)); index != CB_ERR)
                         update_observable(state, state.original_values.playlist_filter_mode,
-                            column->def.playlist_filter_mode, static_cast<WildcardFilterType>(index));
+                            column->def.playlist_filter_mode, static_cast<WildcardFilterType>(index), false);
                     return TRUE;
                 case IDC_PLAYLIST_FILTER_STRING | EN_CHANGE << 16:
                     update_observable(state, state.original_values.playlist_filter_pattern,
-                        column->def.playlist_filter_pattern, uGetWindowText(reinterpret_cast<HWND>(lp)));
+                        column->def.playlist_filter_pattern, uGetWindowText(reinterpret_cast<HWND>(lp)), false);
                     return TRUE;
                 case IDC_PLAYLIST_FILTER_SYNTAX:
                     dark::modeless_info_box(wnd, "Playlist filter syntax",

@@ -244,6 +244,7 @@ void PlaylistView::g_on_column_widths_change(const PlaylistView* p_skip)
         if (window != p_skip)
             window->on_column_widths_change();
 }
+
 void PlaylistView::refresh_columns()
 {
     m_subscription_map.clear();
@@ -312,6 +313,24 @@ void PlaylistView::subscribe_to_columns_changes()
             if (const auto display_index = find_display_index_for_column(column))
                 set_column_alignment(*display_index, static_cast<uih::alignment>(value));
         });
+
+        auto handle_playlist_filter_change = [&](auto&&) {
+            if (!column->def.is_shown)
+                return;
+
+            const auto display_index = find_display_index_for_column(column);
+
+            std::string playlist_name_;
+            mmh::StringAdaptor adapted_name{playlist_name_};
+            m_playlist_api->activeplaylist_get_name(adapted_name);
+            const auto is_shown = string::match_wildcard_pattern(
+                adapted_name, column->def.playlist_filter_mode.get(), column->def.playlist_filter_pattern.get());
+
+            if (is_shown != static_cast<bool>(display_index))
+                on_columns_change();
+        };
+        subscriptions.subscribe(column->def.playlist_filter_mode, this, handle_playlist_filter_change);
+        subscriptions.subscribe(column->def.playlist_filter_pattern, this, std::move(handle_playlist_filter_change));
     }
 }
 
