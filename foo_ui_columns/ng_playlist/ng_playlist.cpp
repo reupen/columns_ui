@@ -11,9 +11,10 @@
 #include "tf_splitter_hook.h"
 #include "tf_text_format.h"
 #include "tf_utils.h"
+#include "../button_items.h"
 #include "../playlist_item_helpers.h"
 #include "../playlist_view_tfhooks.h"
-#include "../button_items.h"
+#include "../string.h"
 
 namespace cui::artwork_panel {
 // extern cfg_string cfg_front;
@@ -170,22 +171,12 @@ void PlaylistView::refresh_groups(bool b_update_columns)
     size_t count = cfg_grouping ? g_groups.get_groups().get_count() : 0;
     size_t used_count = 0;
     for (size_t i = 0; i < count; i++) {
-        bool b_valid = false;
-        switch (g_groups.get_groups()[i].filter_type) {
-        case FILTER_NONE:
-            b_valid = true;
-            break;
-        case FILTER_SHOW:
-            if (wildcard_helper::test(playlist_name, g_groups.get_groups()[i].filter_playlists, true))
-                b_valid = true;
-            break;
-        case FILTER_HIDE:
-            if (!wildcard_helper::test(playlist_name, g_groups.get_groups()[i].filter_playlists, true))
-                b_valid = true;
-            break;
-        }
-        if (b_valid) {
-            p_compiler->compile_safe(p_script_group, g_groups.get_groups()[i].string);
+        const auto& group = g_groups.get_groups()[i];
+        const auto should_show
+            = string::match_wildcard_pattern(playlist_name.c_str(), group.filter_type, group.filter_playlists);
+
+        if (should_show) {
+            p_compiler->compile_safe(p_script_group, group.string);
             m_scripts.add_item(p_script_group);
             used_count++;
         }
@@ -279,24 +270,12 @@ void PlaylistView::refresh_columns()
     m_column_mask.set_size(count);
     for (size_t i = 0; i < count; i++) {
         PlaylistViewColumn* source = g_columns[i].get();
-        bool b_valid = false;
-        if (source->def.is_shown) {
-            switch (source->def.playlist_filter_mode) {
-            case FILTER_NONE: {
-                b_valid = true;
-                break;
-            }
-            case FILTER_SHOW: {
-                if (wildcard_helper::test(playlist_name, source->def.playlist_filter_pattern.get(), true))
-                    b_valid = true;
-            } break;
-            case FILTER_HIDE: {
-                if (!wildcard_helper::test(playlist_name, source->def.playlist_filter_pattern.get(), true))
-                    b_valid = true;
-            } break;
-            }
-        }
-        if (b_valid) {
+
+        const auto is_shown = source->def.is_shown
+            && string::match_wildcard_pattern(
+                playlist_name.c_str(), source->def.playlist_filter_mode, source->def.playlist_filter_pattern.get());
+
+        if (is_shown) {
             ColumnData temp;
             columns.emplace_back(source->def.title.get(), source->def.width.get(), source->def.weight.get(),
                 (uih::alignment)source->def.alignment.get());
@@ -310,7 +289,7 @@ void PlaylistView::refresh_columns()
             m_column_data.add_item(temp);
             m_edit_fields.add_item(source->def.edit_field.get());
         }
-        m_column_mask[i] = b_valid;
+        m_column_mask[i] = is_shown;
     }
     set_columns(columns);
 
@@ -1298,31 +1277,15 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
         pfc::string8_fast_aggressive filter;
         pfc::string8_fast_aggressive name;
 
-        const auto e = g_columns.get_count();
-        for (size_t s = 0; s < e; s++) {
-            bool add = false;
-            switch (g_columns[s]->def.playlist_filter_mode) {
-            case FILTER_NONE: {
-                add = true;
-                break;
-            }
-            case FILTER_SHOW: {
-                if (wildcard_helper::test(playlist_name, g_columns[s]->def.playlist_filter_pattern.get(), true)) {
-                    add = true;
-                }
-            } break;
-            case FILTER_HIDE: {
-                if (!wildcard_helper::test(playlist_name, g_columns[s]->def.playlist_filter_pattern.get(), true)) {
-                    add = true;
-                }
-            } break;
-            }
-            if (add) {
-                uAppendMenu(menu, MF_STRING | (g_columns[s]->def.is_shown ? MF_CHECKED : MF_UNCHECKED),
-                    IDM_CUSTOM_BASE + s, g_columns[s]->def.title.get());
+        for (const auto&& [index, column] : std::views::enumerate(g_columns)) {
+            const auto is_shown_on_active_playlist = string::match_wildcard_pattern(
+                playlist_name.c_str(), column->def.playlist_filter_mode, column->def.playlist_filter_pattern.get());
+
+            if (is_shown_on_active_playlist) {
+                uAppendMenu(menu, MF_STRING | (column->def.is_shown ? MF_CHECKED : MF_UNCHECKED),
+                    IDM_CUSTOM_BASE + index, column->def.title.get());
             }
         }
-
     } else {
         uAppendMenu(
             menu, (MF_STRING | (cfg_nohscroll ? MF_CHECKED : MF_UNCHECKED)), IDM_AUTOSIZE, "&Auto-sizing columns");

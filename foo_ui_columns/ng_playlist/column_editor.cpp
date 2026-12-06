@@ -40,7 +40,7 @@ struct OriginalValues {
     std::optional<bool> use_custom_sorting_script;
     std::optional<pfc::string8> sorting_script;
     std::optional<Alignment> alignment;
-    std::optional<PlaylistFilterType> playlist_filter_mode;
+    std::optional<WildcardFilterType> playlist_filter_mode;
     std::optional<pfc::string8> playlist_filter_pattern;
 };
 
@@ -153,7 +153,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                     SendDlgItemMessage(wnd, IDC_PLAYLIST_FILTER_TYPE, CB_SETCURSEL, static_cast<WPARAM>(value), 0);
 
                     for (auto ctrl_id : {IDC_PLAYLIST_FILTER_STRING, IDC_PLAYLIST_FILTER_SYNTAX})
-                        EnableWindow(GetDlgItem(wnd, ctrl_id), value != FILTER_NONE);
+                        EnableWindow(GetDlgItem(wnd, ctrl_id), value != WildcardFilterType::FILTER_NONE);
                 });
 
                 state.revert_changes_wnd = GetDlgItem(wnd, IDC_REVERT_CHANGES);
@@ -207,7 +207,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                 case IDC_PLAYLIST_FILTER_TYPE | CBN_SELCHANGE << 16:
                     if (const auto index = ComboBox_GetCurSel(reinterpret_cast<HWND>(lp)); index != CB_ERR)
                         update_observable(state, state.original_values.playlist_filter_mode,
-                            column->def.playlist_filter_mode, static_cast<PlaylistFilterType>(index));
+                            column->def.playlist_filter_mode, static_cast<WildcardFilterType>(index));
                     return TRUE;
                 case IDC_PLAYLIST_FILTER_STRING | EN_CHANGE << 16:
                     update_observable(state, state.original_values.playlist_filter_pattern,

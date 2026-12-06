@@ -82,7 +82,7 @@ public:
         EnableWindow(GetDlgItem(wnd, IDC_SHOW_COLUMN), show);
         EnableWindow(GetDlgItem(wnd, IDC_ALIGNMENT), show);
         const auto enable_filter_pattern_controls
-            = show && m_column && m_column->def.playlist_filter_mode != FILTER_NONE;
+            = show && m_column && m_column->def.playlist_filter_mode.get() != WildcardFilterType::FILTER_NONE;
         EnableWindow(GetDlgItem(wnd, IDC_PLAYLIST_FILTER_STRING), enable_filter_pattern_controls);
         ShowWindow(GetDlgItem(wnd, IDC_PLAYLIST_FILTER_HINT), enable_filter_pattern_controls ? SW_SHOW : SW_HIDE);
         EnableWindow(GetDlgItem(wnd, IDC_PLAYLIST_FILTER_TYPE), show);
@@ -102,7 +102,7 @@ public:
             SendDlgItemMessage(wnd, IDC_SHOW_COLUMN, BM_SETCHECK, m_column->def.is_shown, 0);
             SendDlgItemMessage(wnd, IDC_ALIGNMENT, CB_SETCURSEL, (size_t)m_column->def.alignment, 0);
             SendDlgItemMessage(
-                wnd, IDC_PLAYLIST_FILTER_TYPE, CB_SETCURSEL, (size_t)m_column->def.playlist_filter_mode, 0);
+                wnd, IDC_PLAYLIST_FILTER_TYPE, CB_SETCURSEL, WI_EnumValue(m_column->def.playlist_filter_mode.get()), 0);
 
             SetDlgItemInt(wnd, IDC_WIDTH, m_column->def.width.get(), false);
             SetDlgItemInt(wnd, IDC_PARTS, m_column->def.weight, false);
@@ -169,8 +169,9 @@ public:
             case (CBN_SELCHANGE << 16) | IDC_PLAYLIST_FILTER_TYPE: {
                 if (!initialising && m_column) {
                     m_column->def.playlist_filter_mode
-                        = ((PlaylistFilterType)SendMessage((HWND)lp, CB_GETCURSEL, 0, 0));
-                    const auto enable_filter_pattern_controls = m_column->def.playlist_filter_mode != FILTER_NONE;
+                        = static_cast<WildcardFilterType>(SendMessage(reinterpret_cast<HWND>(lp), CB_GETCURSEL, 0, 0));
+                    const auto enable_filter_pattern_controls
+                        = m_column->def.playlist_filter_mode.get() != WildcardFilterType::FILTER_NONE;
                     EnableWindow(GetDlgItem(wnd, IDC_PLAYLIST_FILTER_STRING), enable_filter_pattern_controls);
                     ShowWindow(
                         GetDlgItem(wnd, IDC_PLAYLIST_FILTER_HINT), enable_filter_pattern_controls ? SW_SHOW : SW_HIDE);

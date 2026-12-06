@@ -27,7 +27,8 @@ public:
 
 class Group {
 public:
-    explicit Group(const char* p_string, PlaylistFilterType p_filter_type = FILTER_NONE, const char* p_filter = "")
+    explicit Group(const char* p_string, WildcardFilterType p_filter_type = WildcardFilterType::FILTER_NONE,
+        const char* p_filter = "")
         : string(p_string)
         , filter_type(p_filter_type)
         , filter_playlists(p_filter)
@@ -49,7 +50,7 @@ public:
         }
     }
     pfc::string8 string;
-    PlaylistFilterType filter_type{FILTER_NONE};
+    WildcardFilterType filter_type{WildcardFilterType::FILTER_NONE};
     pfc::string8 filter_playlists;
 
 private:

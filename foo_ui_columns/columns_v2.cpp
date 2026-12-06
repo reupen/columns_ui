@@ -213,7 +213,7 @@ void PlaylistViewColumn::read(stream_reader* reader, abort_callback& abortCallba
     def.sorting_script = reader->read_string(abortCallback);
     def.width = reader->read_lendian_t<int32_t>(abortCallback);
     def.alignment = reader->read_lendian_t<Alignment>(abortCallback);
-    def.playlist_filter_mode = reader->read_lendian_t<PlaylistFilterType>(abortCallback);
+    def.playlist_filter_mode = reader->read_lendian_t<WildcardFilterType>(abortCallback);
     def.playlist_filter_pattern = reader->read_string(abortCallback);
     def.weight = reader->read_lendian_t<cui::utils::observable_value_t<decltype(def.weight)>>(abortCallback);
     def.is_shown = reader->read_lendian_t<bool>(abortCallback);

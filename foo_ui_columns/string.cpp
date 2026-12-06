@@ -2,6 +2,8 @@
 
 #include "string.h"
 
+#include "common.h"
+
 namespace cui::string {
 
 std::optional<float> safe_stof(const std::wstring& value)
@@ -50,6 +52,20 @@ bool match_string(
         gsl::narrow<int>(partial_string.size()), nullptr, nullptr, nullptr, 0);
 
     return match_index >= 0;
+}
+
+bool match_wildcard_pattern(wil::zstring_view input, WildcardFilterType match_type, wil::zstring_view pattern)
+{
+    switch (match_type) {
+    default:
+    case WildcardFilterType::FILTER_NONE:
+        return true;
+    case WildcardFilterType::FILTER_SHOW:
+        return wildcard_helper::test(input.c_str(), pattern.c_str(), true);
+    case WildcardFilterType::FILTER_HIDE: {
+        return !wildcard_helper::test(input.c_str(), pattern.c_str(), true);
+    }
+    }
 }
 
 } // namespace cui::string

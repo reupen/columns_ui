@@ -1,4 +1,5 @@
 #pragma once
+#include "common.h"
 
 namespace cui::string {
 
@@ -29,5 +30,7 @@ inline auto split_into_words(std::wstring_view text)
 
 bool match_string(
     std::wstring_view full_string, std::wstring_view partial_string, bool ignore_symbols, bool starts_with);
+
+bool match_wildcard_pattern(wil::zstring_view input, WildcardFilterType match_type, wil::zstring_view pattern);
 
 } // namespace cui::string

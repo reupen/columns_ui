@@ -17,7 +17,7 @@ struct ColumnDefinition {
     utils::Observable<uih::IntegerAndDpi<int32_t>> width{100};
     utils::Observable<uint32_t> weight{1};
     utils::Observable<Alignment> alignment{ALIGN_LEFT};
-    utils::Observable<PlaylistFilterType> playlist_filter_mode{FILTER_NONE};
+    utils::Observable<WildcardFilterType> playlist_filter_mode{WildcardFilterType::FILTER_NONE};
     utils::Observable<pfc::string8> playlist_filter_pattern;
 };
 

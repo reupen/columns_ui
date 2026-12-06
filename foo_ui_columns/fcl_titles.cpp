@@ -140,7 +140,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
                 case identifier_filter_type: {
                     uint32_t temp;
                     reader2.read_item(temp);
-                    item.playlist_filter_mode = ((PlaylistFilterType)temp);
+                    item.playlist_filter_mode = ((WildcardFilterType)temp);
                 } break;
                 case identifier_use_sort:
                     reader2.read_item(item.use_custom_sorting_script);
@@ -269,7 +269,7 @@ class PlaylistViewGroupsDataSet : public fcl::dataset {
                         case identifier_playlist_filter_mode: {
                             uint32_t temp;
                             reader2.read_item(temp);
-                            item.filter_type = (PlaylistFilterType&)temp;
+                            item.filter_type = (WildcardFilterType&)temp;
                         } break;
                         case identifier_playlist_filter_string:
                             reader2.read_item(item.filter_playlists, group_element_size);
