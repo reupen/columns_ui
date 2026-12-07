@@ -189,7 +189,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                 switch (wp) {
                 case IDC_SHOW_COLUMN:
                     update_observable(state, state.original_values.is_shown, column->def.is_shown,
-                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED);
+                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED, false);
                     return TRUE;
                 case IDC_NAME | EN_CHANGE << 16:
                     update_observable(state, state.original_values.title, column->def.title,

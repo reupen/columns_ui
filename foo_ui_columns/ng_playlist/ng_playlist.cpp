@@ -319,23 +319,24 @@ void PlaylistView::subscribe_to_columns_changes()
                 m_edit_fields[*display_index] = value;
         });
 
-        auto handle_playlist_filter_change = [&](auto&&) {
-            if (!column->def.is_shown)
-                return;
-
+        auto handle_is_shown_or_playlist_filters_change = [&](auto&&) {
             const auto display_index = find_display_index_for_column(column);
 
             std::string playlist_name_;
             mmh::StringAdaptor adapted_name{playlist_name_};
             m_playlist_api->activeplaylist_get_name(adapted_name);
-            const auto is_shown = string::match_wildcard_pattern(
-                adapted_name, column->def.playlist_filter_mode.get(), column->def.playlist_filter_pattern.get());
+            const auto is_shown = column->def.is_shown
+                && string::match_wildcard_pattern(
+                    adapted_name, column->def.playlist_filter_mode.get(), column->def.playlist_filter_pattern.get());
 
             if (is_shown != static_cast<bool>(display_index))
                 on_columns_change();
         };
-        subscriptions.subscribe(column->def.playlist_filter_mode, this, handle_playlist_filter_change);
-        subscriptions.subscribe(column->def.playlist_filter_pattern, this, std::move(handle_playlist_filter_change));
+
+        subscriptions.subscribe(column->def.is_shown, this, handle_is_shown_or_playlist_filters_change);
+        subscriptions.subscribe(column->def.playlist_filter_mode, this, handle_is_shown_or_playlist_filters_change);
+        subscriptions.subscribe(
+            column->def.playlist_filter_pattern, this, std::move(handle_is_shown_or_playlist_filters_change));
 
         subscriptions.subscribe(column->def.use_custom_style_script, this, [this, column](auto&& value) {
             const auto display_index = find_display_index_for_column(column);
@@ -1440,10 +1441,8 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
         cfg_show_artwork = !cfg_show_artwork;
         g_on_show_artwork_change();
     } else if (cmd >= IDM_CUSTOM_BASE) {
-        if (column && g_columns.find_item(column)) {
+        if (column && g_columns.find_item(column))
             column->def.is_shown = !column->def.is_shown;
-            g_on_columns_change();
-        }
     }
 
     return true;
