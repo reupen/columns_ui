@@ -338,6 +338,36 @@ void PlaylistView::subscribe_to_columns_changes()
         subscriptions.subscribe(
             column->def.playlist_filter_pattern, this, std::move(handle_is_shown_or_playlist_filters_change));
 
+        subscriptions.subscribe(column->def.display_script, this, [this, column](auto&& value) {
+            const auto display_index = find_display_index_for_column(column);
+
+            if (!display_index)
+                return;
+
+            auto& column_data = m_column_data[*display_index];
+            titleformat_compiler::get()->compile_safe(column_data.m_display_script, value);
+
+            if (!column->def.use_custom_sorting_script) {
+                column_data.m_sort_script = column_data.m_display_script;
+
+                if (get_sort_column() == display_index)
+                    clear_sort_column();
+            }
+
+            for (const auto item_index : std::views::iota(0uz, get_item_count())) {
+                const auto item = get_item(item_index);
+
+                if (item->m_subitems.size() == 0)
+                    continue;
+
+                auto& stale_subitems = item->m_stale_subitems;
+                stale_subitems.resize(get_column_count());
+                stale_subitems[*display_index] = true;
+            }
+
+            invalidate_column(*display_index);
+        });
+
         subscriptions.subscribe(column->def.use_custom_style_script, this, [this, column](auto&& value) {
             const auto display_index = find_display_index_for_column(column);
 
@@ -1218,6 +1248,8 @@ void PlaylistView::notify_on_initialisation()
     set_allow_header_rearrange(true);
 
     set_allow_autoscroll_callback([] { return cfg_playlist_middle_action == 0; });
+    set_item_invalidated_callback([this](size_t index) { get_item(index)->m_stale_subitems.clear(); });
+    set_is_item_stale_callback([this](size_t index) { return get_item(index)->m_stale_subitems.size() > 0; });
 
     m_artwork_manager = std::make_shared<ArtworkReaderManager>();
 
@@ -1650,7 +1682,7 @@ void PlaylistView::notify_update_item_data(size_t index)
     bool colour_global_av = false;
     size_t column_count = m_column_data.get_count();
 
-    const auto were_subitems_stale = subitems.size() != column_count;
+    const auto were_all_subitems_stale = subitems.size() != column_count;
     subitems.resize(column_count);
 
     item->m_style_data.set_count(column_count);
@@ -1692,7 +1724,12 @@ void PlaylistView::notify_update_item_data(size_t index)
     uih::text_style::FormatProperties global_format_properties;
 
     for (size_t i = 0; i < column_count; i++) {
-        if (were_subitems_stale) {
+        assert(item->m_stale_subitems.size() == 0 || item->m_stale_subitems.size() == column_count);
+
+        const auto is_stale
+            = were_all_subitems_stale || (item->m_stale_subitems.size() == column_count && item->m_stale_subitems[i]);
+
+        if (is_stale) {
             tf::SplitterTitleformatHook tf_hook(b_global ? &tf_hook_get_global : nullptr, &tf_hook_date,
                 &extra_fields_provider_tf_hook, &text_format_tf_hook);
 
@@ -1745,6 +1782,8 @@ void PlaylistView::notify_update_item_data(size_t index)
 
         style_cache_manager::g_add_object(style_temp, get_item(index)->m_style_data[i]);
     }
+
+    item->m_stale_subitems.clear();
 }
 
 const style_data_t& PlaylistView::get_style_data(size_t index)

@@ -247,6 +247,7 @@ private:
         using self_t = PlaylistViewItem;
         using ptr = pfc::refcounted_object_ptr_t<self_t>;
         style_data_t m_style_data;
+        std::vector<bool> m_stale_subitems;
 
         PlaylistViewGroup* get_group(size_t index) const
         {

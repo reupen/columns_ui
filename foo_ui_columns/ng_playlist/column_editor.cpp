@@ -55,8 +55,7 @@ struct ColumnsWidthEditorState {
     std::shared_ptr<utils::Subscriptions> subscriptions;
 };
 
-void update_observable(ColumnsWidthEditorState& state, auto& original_value, auto& observable, const auto& value,
-    bool call_on_columns_change = true)
+void update_observable(ColumnsWidthEditorState& state, auto& original_value, auto& observable, const auto& value)
 {
     assert(!state.initialised || observable.get() != value);
 
@@ -72,9 +71,6 @@ void update_observable(ColumnsWidthEditorState& state, auto& original_value, aut
     }
 
     observable.set(value, &state);
-
-    if (call_on_columns_change)
-        PlaylistView::g_on_columns_change();
 }
 
 } // namespace
@@ -189,29 +185,29 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                 switch (wp) {
                 case IDC_SHOW_COLUMN:
                     update_observable(state, state.original_values.is_shown, column->def.is_shown,
-                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED, false);
+                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED);
                     return TRUE;
                 case IDC_NAME | EN_CHANGE << 16:
                     update_observable(state, state.original_values.title, column->def.title,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)), false);
+                        uGetWindowText(reinterpret_cast<HWND>(lp)));
                     return TRUE;
                 case IDC_EDIT_FIELD | EN_CHANGE << 16:
                     update_observable(state, state.original_values.edit_field, column->def.edit_field,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)), false);
+                        uGetWindowText(reinterpret_cast<HWND>(lp)));
                     return TRUE;
                 case IDC_ALIGNMENT | CBN_SELCHANGE << 16:
                     if (const auto index = ComboBox_GetCurSel(reinterpret_cast<HWND>(lp)); index != CB_ERR)
                         update_observable(state, state.original_values.alignment, column->def.alignment,
-                            static_cast<Alignment>(index), false);
+                            static_cast<Alignment>(index));
                     return TRUE;
                 case IDC_PLAYLIST_FILTER_TYPE | CBN_SELCHANGE << 16:
                     if (const auto index = ComboBox_GetCurSel(reinterpret_cast<HWND>(lp)); index != CB_ERR)
                         update_observable(state, state.original_values.playlist_filter_mode,
-                            column->def.playlist_filter_mode, static_cast<WildcardFilterType>(index), false);
+                            column->def.playlist_filter_mode, static_cast<WildcardFilterType>(index));
                     return TRUE;
                 case IDC_PLAYLIST_FILTER_STRING | EN_CHANGE << 16:
                     update_observable(state, state.original_values.playlist_filter_pattern,
-                        column->def.playlist_filter_pattern, uGetWindowText(reinterpret_cast<HWND>(lp)), false);
+                        column->def.playlist_filter_pattern, uGetWindowText(reinterpret_cast<HWND>(lp)));
                     return TRUE;
                 case IDC_PLAYLIST_FILTER_SYNTAX:
                     dark::modeless_info_box(wnd, "Playlist filter syntax",
@@ -227,20 +223,20 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                 case IDC_CUSTOM_COLOUR:
                     update_observable(state, state.original_values.use_custom_style_script,
                         column->def.use_custom_style_script,
-                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED, false);
+                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED);
                     return TRUE;
                 case IDC_STYLE_SCRIPT | EN_CHANGE << 16:
                     update_observable(state, state.original_values.style_script, column->def.style_script,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)), false);
+                        uGetWindowText(reinterpret_cast<HWND>(lp)));
                     return TRUE;
                 case IDC_CUSTOM_SORT:
                     update_observable(state, state.original_values.use_custom_sorting_script,
                         column->def.use_custom_sorting_script,
-                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED, false);
+                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED);
                     return TRUE;
                 case IDC_SORTING_SCRIPT | EN_CHANGE << 16:
                     update_observable(state, state.original_values.sorting_script, column->def.sorting_script,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)), false);
+                        uGetWindowText(reinterpret_cast<HWND>(lp)));
                     return TRUE;
                 case IDC_PICK_COLOUR:
                     colour_code_gen(wnd, IDC_COLOUR, true, false);
