@@ -314,6 +314,11 @@ void PlaylistView::subscribe_to_columns_changes()
                 set_column_alignment(*display_index, static_cast<uih::alignment>(value));
         });
 
+        subscriptions.subscribe(column->def.edit_field, this, [this, column](auto&& value) {
+            if (const auto display_index = find_display_index_for_column(column))
+                m_edit_fields[*display_index] = value;
+        });
+
         auto handle_playlist_filter_change = [&](auto&&) {
             if (!column->def.is_shown)
                 return;

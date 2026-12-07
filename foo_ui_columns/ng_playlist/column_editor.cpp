@@ -197,7 +197,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                     return TRUE;
                 case IDC_EDIT_FIELD | EN_CHANGE << 16:
                     update_observable(state, state.original_values.edit_field, column->def.edit_field,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)));
+                        uGetWindowText(reinterpret_cast<HWND>(lp)), false);
                     return TRUE;
                 case IDC_ALIGNMENT | CBN_SELCHANGE << 16:
                     if (const auto index = ComboBox_GetCurSel(reinterpret_cast<HWND>(lp)); index != CB_ERR)
