@@ -236,11 +236,11 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                 case IDC_CUSTOM_SORT:
                     update_observable(state, state.original_values.use_custom_sorting_script,
                         column->def.use_custom_sorting_script,
-                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED);
+                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED, false);
                     return TRUE;
                 case IDC_SORTING_SCRIPT | EN_CHANGE << 16:
                     update_observable(state, state.original_values.sorting_script, column->def.sorting_script,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)));
+                        uGetWindowText(reinterpret_cast<HWND>(lp)), false);
                     return TRUE;
                 case IDC_PICK_COLOUR:
                     colour_code_gen(wnd, IDC_COLOUR, true, false);

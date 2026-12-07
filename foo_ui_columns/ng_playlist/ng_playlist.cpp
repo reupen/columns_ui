@@ -365,6 +365,38 @@ void PlaylistView::subscribe_to_columns_changes()
 
             invalidate_column_styles(*display_index);
         });
+
+        subscriptions.subscribe(column->def.use_custom_sorting_script, this, [this, column](auto&& value) {
+            const auto display_index = find_display_index_for_column(column);
+
+            if (!display_index)
+                return;
+
+            if (get_sort_column() == display_index)
+                clear_sort_column();
+
+            auto& column_data = m_column_data[*display_index];
+
+            if (value)
+                titleformat_compiler::get()->compile_safe(column_data.m_sort_script, column->def.sorting_script.get());
+            else
+                column_data.m_sort_script = column_data.m_display_script;
+        });
+
+        subscriptions.subscribe(column->def.sorting_script, this, [this, column](auto&& value) {
+            if (!column->def.use_custom_sorting_script)
+                return;
+
+            const auto display_index = find_display_index_for_column(column);
+
+            if (!display_index)
+                return;
+
+            if (get_sort_column() == display_index)
+                clear_sort_column();
+
+            titleformat_compiler::get()->compile_safe(m_column_data[*display_index].m_sort_script, value);
+        });
     }
 }
 
