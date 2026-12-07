@@ -37,6 +37,9 @@ void PlaylistView::on_items_reordered(size_t playlist, const size_t* p_order, si
 
             const auto subsequent_display_indices_changed = replace_items(start, items);
 
+            if (!subsequent_styles_invalidated)
+                invalidate_styles(start, run_count, true);
+
             if (subsequent_display_indices_changed && !subsequent_styles_invalidated) {
                 invalidate_styles(i, get_item_count() - i);
                 subsequent_styles_invalidated = true;
@@ -102,6 +105,9 @@ void PlaylistView::on_items_modified(size_t playlist, const bit_array& p_mask) n
             get_insert_items(start, i - start, items);
 
             const auto subsequent_display_indices_changed = replace_items(start, items);
+
+            if (!subsequent_styles_invalidated)
+                invalidate_styles(start, i - start, true);
 
             if (subsequent_display_indices_changed && !subsequent_styles_invalidated) {
                 subsequent_styles_invalidated = true;

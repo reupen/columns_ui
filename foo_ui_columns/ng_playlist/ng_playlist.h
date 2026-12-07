@@ -379,7 +379,8 @@ private:
 
     void update_all_items();
     void refresh_all_items_text();
-    void invalidate_styles(size_t index, size_t count);
+    void invalidate_styles(size_t index, size_t count, bool groups_only = false);
+    void invalidate_column_styles(size_t display_index);
     void update_items(size_t index, size_t count);
 
     Item* storage_create_item() override { return new PlaylistViewItem; }
