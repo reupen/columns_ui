@@ -321,9 +321,17 @@ void PlaylistView::subscribe_to_columns_changes()
 {
     for (auto&& [index, column] : std::views::enumerate(g_columns)) {
         m_subscription_map.emplace(column, utils::Subscriptions());
-        m_subscription_map.at(column).subscribe(column->def.title, this, [this, column](auto&& value) {
+
+        auto& subscriptions = m_subscription_map.at(column);
+
+        subscriptions.subscribe(column->def.title, this, [this, column](auto&& value) {
             if (const auto display_index = find_display_index_for_column(column))
                 set_column_title(*display_index, value.c_str());
+        });
+
+        subscriptions.subscribe(column->def.alignment, this, [this, column](auto&& value) {
+            if (const auto display_index = find_display_index_for_column(column))
+                set_column_alignment(*display_index, static_cast<uih::alignment>(value));
         });
     }
 }

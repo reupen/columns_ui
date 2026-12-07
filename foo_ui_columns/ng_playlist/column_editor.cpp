@@ -202,7 +202,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                 case IDC_ALIGNMENT | CBN_SELCHANGE << 16:
                     if (const auto index = ComboBox_GetCurSel(reinterpret_cast<HWND>(lp)); index != CB_ERR)
                         update_observable(state, state.original_values.alignment, column->def.alignment,
-                            static_cast<Alignment>(index));
+                            static_cast<Alignment>(index), false);
                     return TRUE;
                 case IDC_PLAYLIST_FILTER_TYPE | CBN_SELCHANGE << 16:
                     if (const auto index = ComboBox_GetCurSel(reinterpret_cast<HWND>(lp)); index != CB_ERR)
