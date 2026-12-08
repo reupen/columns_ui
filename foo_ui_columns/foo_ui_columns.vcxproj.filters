@@ -692,7 +692,7 @@
     <ClCompile Include="fb2k_keyboard.cpp">
       <Filter>Utilities</Filter>
     </ClCompile>
-    <ClCompile Include="column_width_editor.cpp">
+    <ClCompile Include="ng_playlist\column_width_editor.cpp">
       <Filter>Playlist view</Filter>
     </ClCompile>
   </ItemGroup>
@@ -1067,11 +1067,11 @@
     <ClInclude Include="fb2k_keyboard.h">
       <Filter>Utilities</Filter>
     </ClInclude>
-    <ClInclude Include="column_width_editor.h">
-      <Filter>Playlist view</Filter>
-    </ClInclude>
     <ClInclude Include="observable.h">
       <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="ng_playlist\column_width_editor.h">
+      <Filter>Playlist view</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

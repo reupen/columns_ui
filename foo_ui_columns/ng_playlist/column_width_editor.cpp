@@ -2,8 +2,8 @@
 #include "columns_v2.h"
 #include "dark_mode_dialog.h"
 #include "dialog_placement.h"
-#include "string.h"
-#include "ng_playlist/ng_playlist.h"
+#include "ng_playlist.h"
+#include "../string.h"
 
 namespace cui::panels::playlist_view {
 
