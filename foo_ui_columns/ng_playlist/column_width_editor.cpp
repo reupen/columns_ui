@@ -118,10 +118,10 @@ void show_column_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr co
 
                     return TRUE;
                 }
-                case IDOK: {
+                case IDCANCEL:
+                case IDOK:
                     DestroyWindow(wnd);
                     return TRUE;
-                }
                 case IDC_REVERT_CHANGES:
                     if (!state.original_values)
                         return TRUE;

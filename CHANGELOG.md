@@ -23,7 +23,8 @@
   [[#1932](https://github.com/reupen/columns_ui/pull/1932),
   [#1934](https://github.com/reupen/columns_ui/pull/1934),
   [#1936](https://github.com/reupen/columns_ui/pull/1936),
-  [#1939](https://github.com/reupen/columns_ui/pull/1939)]
+  [#1939](https://github.com/reupen/columns_ui/pull/1939),
+  [#1946](https://github.com/reupen/columns_ui/pull/1946)]
 
   This opens a dialogue that allows the column’s width and weight to be edited
   in real-time. This is primarily intended to be used when auto-sizing columns
