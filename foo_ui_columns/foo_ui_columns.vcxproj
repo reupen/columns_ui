@@ -262,7 +262,6 @@
     <ClCompile Include="colour_utils.cpp" />
     <ClCompile Include="columns_v2.cpp" />
     <ClCompile Include="colour_manager.cpp" />
-    <ClCompile Include="column_width_editor.cpp" />
     <ClCompile Include="config_utils.cpp" />
     <ClCompile Include="context_tracker.cpp" />
     <ClCompile Include="core_dark_list_view.cpp" />
@@ -286,6 +285,7 @@
     <ClCompile Include="icons.cpp" />
     <ClCompile Include="imaging.cpp" />
     <ClCompile Include="list_view_drop_target.cpp" />
+    <ClCompile Include="ng_playlist\column_width_editor.cpp" />
     <ClCompile Include="ng_playlist\ng_playlist_config.cpp" />
     <ClCompile Include="permutation_utils.cpp" />
     <ClCompile Include="playlist_selector.cpp" />
@@ -461,7 +461,6 @@
     <ClInclude Include="colour_manager_data.h" />
     <ClInclude Include="colour_utils.h" />
     <ClInclude Include="columns_v2.h" />
-    <ClInclude Include="column_width_editor.h" />
     <ClInclude Include="config_appearance.h" />
     <ClInclude Include="config_defaults.h" />
     <ClInclude Include="config_items.h" />
@@ -494,6 +493,7 @@
     <ClInclude Include="menu_helpers.h" />
     <ClInclude Include="metadb_helpers.h" />
     <ClInclude Include="mw_drop_target.h" />
+    <ClInclude Include="ng_playlist\column_width_editor.h" />
     <ClInclude Include="ng_playlist\ng_playlist_artwork.h" />
     <ClInclude Include="observable.h" />
     <ClInclude Include="panel_utils.h" />
