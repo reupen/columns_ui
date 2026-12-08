@@ -695,6 +695,9 @@
     <ClCompile Include="ng_playlist\column_width_editor.cpp">
       <Filter>Playlist view</Filter>
     </ClCompile>
+    <ClCompile Include="ng_playlist\column_editor.cpp">
+      <Filter>Playlist view</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h">
@@ -1071,6 +1074,9 @@
       <Filter>Utilities</Filter>
     </ClInclude>
     <ClInclude Include="ng_playlist\column_width_editor.h">
+      <Filter>Playlist view</Filter>
+    </ClInclude>
+    <ClInclude Include="ng_playlist\column_editor.h">
       <Filter>Playlist view</Filter>
     </ClInclude>
   </ItemGroup>

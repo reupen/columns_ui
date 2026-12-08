@@ -123,6 +123,7 @@
 #define IDD_PREFS_PVIEW_SEARCH          241
 #define IDD_LAYOUT_PROPERTIES           242
 #define IDD_EDIT_COLUMN_WIDTH           243
+#define IDD_EDIT_COLUMN                 244
 #define IDC_INFOSECTIONS                1003
 #define IDC_STRING                      1006
 #define IDC_COLOUR                      1007
@@ -374,6 +375,10 @@
 #define IDC_REMEMBER_WINDOW_POS         1242
 #define IDC_WEIGHT                      1243
 #define IDC_REVERT_CHANGES              1244
+#define IDC_EDIT_FIELD                  1245
+#define IDC_EDIT_FIELD_LABEL            1246
+#define IDC_ALIGNMENT_LABEL             1247
+#define IDC_PLAYLIST_FILTER_SYNTAX      1248
 #define IDC_STATIC                      -1
 
 // Next default values for new objects
@@ -383,7 +388,7 @@
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        223
 #define _APS_NEXT_COMMAND_VALUE         40001
-#define _APS_NEXT_CONTROL_VALUE         1245
+#define _APS_NEXT_CONTROL_VALUE         1249
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

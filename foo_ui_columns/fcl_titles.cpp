@@ -59,18 +59,18 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
         for (size_t i = 0; i < count; i++) {
             stream_writer_memblock sw;
             fbh::fcl::Writer w(&sw, p_abort);
-            w.write_item(identifier_name, g_columns[i]->def.title);
-            w.write_item(identifier_display, g_columns[i]->def.display_script);
-            w.write_item(identifier_style, g_columns[i]->def.style_script);
-            w.write_item(identifier_edit_field, g_columns[i]->def.edit_field);
-            w.write_item(identifier_filter, g_columns[i]->def.playlist_filter_pattern);
-            w.write_item(identifier_sort, g_columns[i]->def.sorting_script);
-            w.write_item(identifier_use_style, g_columns[i]->def.use_custom_style_script);
-            w.write_item(identifier_use_sort, g_columns[i]->def.use_custom_sorting_script);
-            w.write_item(identifier_show, g_columns[i]->def.is_shown);
-            w.write_item(identifier_filter_type, (uint32_t)g_columns[i]->def.playlist_filter_mode);
-            w.write_item(identifier_alignment, (uint32_t)g_columns[i]->def.alignment);
-            w.write_item(identifier_resize, g_columns[i]->def.weight);
+            w.write_item(identifier_name, g_columns[i]->def.title.get());
+            w.write_item(identifier_display, g_columns[i]->def.display_script.get());
+            w.write_item(identifier_style, g_columns[i]->def.style_script.get());
+            w.write_item(identifier_edit_field, g_columns[i]->def.edit_field.get());
+            w.write_item(identifier_filter, g_columns[i]->def.playlist_filter_pattern.get());
+            w.write_item(identifier_sort, g_columns[i]->def.sorting_script.get());
+            w.write_item(identifier_use_style, g_columns[i]->def.use_custom_style_script.get());
+            w.write_item(identifier_use_sort, g_columns[i]->def.use_custom_sorting_script.get());
+            w.write_item(identifier_show, g_columns[i]->def.is_shown.get());
+            w.write_item(identifier_filter_type, (uint32_t)g_columns[i]->def.playlist_filter_mode.get());
+            w.write_item(identifier_alignment, (uint32_t)g_columns[i]->def.alignment.get());
+            w.write_item(identifier_resize, g_columns[i]->def.weight.get());
             w.write_item(identifier_width, g_columns[i]->def.width.get().value);
             w.write_item(identifier_width_dpi, g_columns[i]->def.width.get().dpi);
 
@@ -140,7 +140,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
                 case identifier_filter_type: {
                     uint32_t temp;
                     reader2.read_item(temp);
-                    item.playlist_filter_mode = ((PlaylistFilterType)temp);
+                    item.playlist_filter_mode = ((WildcardFilterType)temp);
                 } break;
                 case identifier_use_sort:
                     reader2.read_item(item.use_custom_sorting_script);
@@ -269,7 +269,7 @@ class PlaylistViewGroupsDataSet : public fcl::dataset {
                         case identifier_playlist_filter_mode: {
                             uint32_t temp;
                             reader2.read_item(temp);
-                            item.filter_type = (PlaylistFilterType&)temp;
+                            item.filter_type = (WildcardFilterType&)temp;
                         } break;
                         case identifier_playlist_filter_string:
                             reader2.read_item(item.filter_playlists, group_element_size);

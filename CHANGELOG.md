@@ -4,6 +4,23 @@
 
 ### Features
 
+- A redesigned column editor is shown when using the ‘Edit column’ playlist view
+  header context menu. [[#1948](https://github.com/reupen/columns_ui/pull/1948)]
+
+  The new editor is resizeable and the playlist view updates in real-time when
+  edits are made. The editor has no tabs so all options are visible at once.
+
+- A new ‘Set width’ command was added to the playlist view column context menu.
+  [[#1932](https://github.com/reupen/columns_ui/pull/1932),
+  [#1934](https://github.com/reupen/columns_ui/pull/1934),
+  [#1936](https://github.com/reupen/columns_ui/pull/1936),
+  [#1939](https://github.com/reupen/columns_ui/pull/1939),
+  [#1946](https://github.com/reupen/columns_ui/pull/1946)]
+
+  This opens a dialogue that allows the column’s width and weight to be edited
+  in real-time. This is primarily intended to be used when auto-sizing columns
+  is enabled.
+
 - Some improvements were made to the fallback main menu (shown when pressing Alt
   without the menu toolbar enabled)
   [[#1928](https://github.com/reupen/columns_ui/pull/1928)]:
@@ -18,17 +35,6 @@
 
     There’s no change to the behaviour when holding Shift key while initially
     pressing Alt. (This also causes the extended versions of menus to be shown.)
-
-- A new ‘Set width’ command was added to the playlist view column context menu.
-  [[#1932](https://github.com/reupen/columns_ui/pull/1932),
-  [#1934](https://github.com/reupen/columns_ui/pull/1934),
-  [#1936](https://github.com/reupen/columns_ui/pull/1936),
-  [#1939](https://github.com/reupen/columns_ui/pull/1939),
-  [#1946](https://github.com/reupen/columns_ui/pull/1946)]
-
-  This opens a dialogue that allows the column’s width and weight to be edited
-  in real-time. This is primarily intended to be used when auto-sizing columns
-  is enabled.
 
 - The ‘Use alternative emoji font selection logic’ text rendering option was
   updated to be aware of Unicode 18 emojis.

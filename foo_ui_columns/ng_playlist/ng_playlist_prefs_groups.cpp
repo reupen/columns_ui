@@ -31,7 +31,8 @@ static INT_PTR CALLBACK EditViewProc(edit_view_param& state, HWND wnd, UINT msg,
         uSendDlgItemMessageText(wnd, IDC_PLAYLIST_FILTER_TYPE, CB_ADDSTRING, 0, "Show only on playlists:");
         uSendDlgItemMessageText(wnd, IDC_PLAYLIST_FILTER_TYPE, CB_ADDSTRING, 0, "Hide on playlists:");
 
-        EnableWindow(GetDlgItem(wnd, IDC_PLAYLIST_FILTER_STRING), state.value.filter_type != FILTER_NONE);
+        EnableWindow(
+            GetDlgItem(wnd, IDC_PLAYLIST_FILTER_STRING), state.value.filter_type != WildcardFilterType::FILTER_NONE);
 
         SendDlgItemMessage(wnd, IDC_PLAYLIST_FILTER_TYPE, CB_SETCURSEL, (size_t)state.value.filter_type, 0);
         uih::enhance_edit_control(wnd, IDC_PLAYLIST_FILTER_STRING);
@@ -64,15 +65,15 @@ static INT_PTR CALLBACK EditViewProc(edit_view_param& state, HWND wnd, UINT msg,
             EndDialog(wnd, 0);
             break;
         case (CBN_SELCHANGE << 16) | IDC_PLAYLIST_FILTER_TYPE: {
-            if (true) {
-                EnableWindow(GetDlgItem(wnd, IDC_PLAYLIST_FILTER_STRING),
-                    ((PlaylistFilterType)SendMessage((HWND)lp, CB_GETCURSEL, 0, 0)) != FILTER_NONE);
-            }
-        } break;
+            EnableWindow(GetDlgItem(wnd, IDC_PLAYLIST_FILTER_STRING),
+                static_cast<WildcardFilterType>(SendMessage(reinterpret_cast<HWND>(lp), CB_GETCURSEL, 0, 0))
+                    != WildcardFilterType::FILTER_NONE);
+            break;
+        }
         case IDOK: {
             uGetDlgItemText(wnd, IDC_VALUE, state.value.string);
             state.value.filter_type
-                = ((PlaylistFilterType)SendDlgItemMessage(wnd, IDC_PLAYLIST_FILTER_TYPE, CB_GETCURSEL, 0, 0));
+                = ((WildcardFilterType)SendDlgItemMessage(wnd, IDC_PLAYLIST_FILTER_TYPE, CB_GETCURSEL, 0, 0));
             state.value.filter_playlists = (uGetDlgItemText(wnd, IDC_PLAYLIST_FILTER_STRING));
             EndDialog(wnd, 1);
 

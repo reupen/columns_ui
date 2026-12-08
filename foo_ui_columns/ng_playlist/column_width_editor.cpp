@@ -56,7 +56,7 @@ void show_column_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr co
         playlist_view_wnd, [column, state{ColumnsWidthEditorState{}}](auto wnd, auto msg, auto wp, auto lp) mutable {
             switch (msg) {
             case WM_INITDIALOG: {
-                const auto title = std::format(L"{} – Edit width", mmh::to_utf16(column->def.title.c_str()));
+                const auto title = std::format(L"{} – Edit width", mmh::to_utf16(column->def.title.get().c_str()));
                 SetWindowText(wnd, title.c_str());
                 state.subscriptions = std::make_shared<utils::Subscriptions>();
 

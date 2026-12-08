@@ -7,12 +7,13 @@ requires std::copy_constructible<Value> && std::equality_comparable<Value>
 class Observable {
     struct Observer {
         std::move_only_function<void(const Value&)> callback;
-        void* tag{};
+        const void* tag{};
     };
 
     struct State {
+        State() = default;
         explicit State(Value value_) : value(std::move(value_)) {}
-        Value value;
+        Value value{};
         std::vector<std::shared_ptr<Observer>> observers;
     };
 
@@ -75,7 +76,8 @@ public:
         std::weak_ptr<Observer> m_observer;
     };
 
-    explicit Observable(Value initial = Value{}) : m_state(std::make_shared<State>(std::move(initial))) {}
+    Observable() : m_state(std::make_shared<State>()) {}
+    explicit Observable(Value initial) : m_state(std::make_shared<State>(std::move(initial))) {}
 
     // Note: Copying only copies the value (not the current subscriptions)
     Observable(const Observable& other) : Observable(other.get()) {}
@@ -99,7 +101,7 @@ public:
     const Value& get() const { return m_state->value; }
     operator const Value&() const { return get(); }
 
-    void set(auto&& value, void* tag = nullptr)
+    void set(auto&& value, const void* tag = nullptr)
     {
         if (value == m_state->value)
             return;
@@ -115,7 +117,7 @@ public:
     }
 
     template <typename Invokable>
-    void modify(Invokable&& invokable, void* tag = nullptr)
+    void modify(Invokable&& invokable, const void* tag = nullptr)
     {
         Value before = m_state->value;
         std::forward<Invokable>(invokable)(m_state->value);
@@ -124,7 +126,7 @@ public:
             notify(tag);
     }
 
-    [[nodiscard]] Subscription subscribe(void* tag, Callback callback)
+    [[nodiscard]] Subscription subscribe(const void* tag, Callback callback)
     {
         auto observer = std::make_shared<Observer>();
         observer->callback = std::move(callback);
@@ -133,14 +135,14 @@ public:
         return Subscription(m_state, observer);
     }
 
-    [[nodiscard]] Subscription bind(void* tag, Callback callback)
+    [[nodiscard]] Subscription bind(const void* tag, Callback callback)
     {
         callback(m_state->value);
         return subscribe(tag, std::move(callback));
     }
 
 private:
-    void notify(void* tag = nullptr)
+    void notify(const void* tag = nullptr)
     {
         // This protects against a callback destroying the observable,
         // mutating it or unsubscribing from it.
@@ -203,13 +205,13 @@ public:
     }
 
     template <typename Observable_, typename Function>
-    void subscribe(Observable_& observable, void* tag, Function&& callback)
+    void subscribe(Observable_& observable, const void* tag, Function&& callback)
     {
         add(observable.subscribe(tag, std::forward<Function>(callback)));
     }
 
     template <typename Observable_, typename Function>
-    void bind(Observable_& observable, void* tag, Function&& callback)
+    void bind(Observable_& observable, const void* tag, Function&& callback)
     {
         add(observable.bind(tag, std::forward<Function>(callback)));
     }
@@ -237,10 +239,13 @@ void fcl_write_item(Writer& writer, unsigned id, const cui::utils::Observable<Va
     writer.write_item(id, item.get());
 }
 
-template <typename Value>
-void fcl_read_item(Reader& reader, cui::utils::Observable<Value>& item)
+template <typename Value, typename... Args>
+requires requires(Reader& reader, cui::utils::Observable<Value>& item, Args&&... args) {
+    item = reader.read_item<Value>(std::forward<Args>(args)...);
+}
+void fcl_read_item(Reader& reader, cui::utils::Observable<Value>& item, Args&&... args)
 {
-    item = reader.read_item<Value>();
+    item = reader.read_item<Value>(std::forward<Args>(args)...);
 }
 
 } // namespace fbh::fcl

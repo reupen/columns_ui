@@ -1,6 +1,6 @@
 #pragma once
 
-enum PlaylistFilterType {
+enum class WildcardFilterType {
     FILTER_NONE = 0,
     FILTER_SHOW,
     FILTER_HIDE,
@@ -14,7 +14,7 @@ enum Alignment {
 
 namespace pfc {
 template <>
-class traits_t<PlaylistFilterType> : public traits_rawobject {};
+class traits_t<WildcardFilterType> : public traits_rawobject {};
 template <>
 class traits_t<Alignment> : public traits_rawobject {};
 } // namespace pfc

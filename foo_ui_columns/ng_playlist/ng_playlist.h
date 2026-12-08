@@ -247,6 +247,7 @@ private:
         using self_t = PlaylistViewItem;
         using ptr = pfc::refcounted_object_ptr_t<self_t>;
         style_data_t m_style_data;
+        std::vector<bool> m_stale_subitems;
 
         PlaylistViewGroup* get_group(size_t index) const
         {
@@ -379,7 +380,8 @@ private:
 
     void update_all_items();
     void refresh_all_items_text();
-    void invalidate_styles(size_t index, size_t count);
+    void invalidate_styles(size_t index, size_t count, bool groups_only = false);
+    void invalidate_column_styles(size_t display_index);
     void update_items(size_t index, size_t count);
 
     Item* storage_create_item() override { return new PlaylistViewItem; }
@@ -438,13 +440,14 @@ private:
         const std::optional<uih::lv::SavedScrollPosition>& scroll_position = std::nullopt);
     void refresh_groups(bool b_update_columns = false);
     void refresh_columns();
+    void subscribe_to_columns_changes();
     void set_group_info_area_size();
     void on_groups_change();
     void on_artwork_width_change();
     void on_columns_change();
     void on_column_widths_change();
     size_t column_index_display_to_actual(size_t display_index);
-    size_t column_index_actual_to_display(size_t actual_index);
+    std::optional<size_t> find_display_index_for_column(const PlaylistViewColumn::ptr& column);
 
     std::optional<std::reference_wrapper<uih::text_style::FormatProperties>> get_initial_format(
         size_t item_index, size_t column_index) override;
@@ -554,11 +557,11 @@ private:
 
     void notify_on_menu_select(WPARAM wp, LPARAM lp) override;
 
-private:
     mmh::EventToken::Ptr m_use_hardware_acceleration_change_token;
     mmh::EventToken::Ptr m_display_change_token;
     service_list_t<titleformat_object> m_scripts;
     pfc::list_t<ColumnData> m_column_data;
+    std::unordered_map<PlaylistViewColumn::ptr, utils::Subscriptions> m_subscription_map;
     pfc::array_t<bool> m_column_mask;
     pfc::list_t<pfc::string8> m_edit_fields;
     pfc::string8 m_edit_field;
