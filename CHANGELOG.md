@@ -45,6 +45,13 @@
   of directly checking the Shift key state and managing the hidden state
   themselves. [[#1925](https://github.com/reupen/columns_ui/pull/1925)]
 
+- Some positioning bugs with playlist view cell borders drawn when using
+  `$set_style()` with the `frame-left`, `frame-top`, `frame-right` and
+  `frame-bottom` parts were fixed.
+  [[#1947](https://github.com/reupen/columns_ui/pull/1947)]
+
+  These are now fully drawn inside the relevant cell.
+
 ### Internal changes
 
 - The component is now compiled using foobar2000 SDK 2026-12-03.

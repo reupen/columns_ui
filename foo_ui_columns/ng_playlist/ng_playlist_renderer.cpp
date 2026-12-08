@@ -152,41 +152,26 @@ void PlaylistViewRenderer::render_item(const uih::lv::RendererContext& context, 
 
         const auto frame_width = uih::scale_dpi_value(1);
 
-        if (sub_style_data->use_frame_left) {
-            HPEN pen = CreatePen(PS_SOLID, frame_width, sub_style_data->frame_left);
-            auto pen_old = (HPEN)SelectObject(context.dc, pen);
-
-            MoveToEx(context.dc, rc_subitem.left, rc_subitem.top, nullptr);
-            LineTo(context.dc, rc_subitem.left, rc_subitem.bottom);
-            SelectObject(context.dc, pen_old);
-            DeleteObject(pen);
-        }
         if (sub_style_data->use_frame_top) {
-            HPEN pen = CreatePen(PS_SOLID, frame_width, sub_style_data->frame_top);
-            auto pen_old = (HPEN)SelectObject(context.dc, pen);
-
-            MoveToEx(context.dc, rc_subitem.left, rc_subitem.top, nullptr);
-            LineTo(context.dc, rc_subitem.right, rc_subitem.top);
-            SelectObject(context.dc, pen_old);
-            DeleteObject(pen);
+            SetDCBrushColor(context.dc, sub_style_data->frame_top);
+            PatBlt(context.dc, rc_subitem.left, rc_subitem.top, wil::rect_width(rc_subitem), frame_width, PATCOPY);
         }
-        if (sub_style_data->use_frame_right) {
-            HPEN pen = CreatePen(PS_SOLID, frame_width, sub_style_data->frame_right);
-            auto pen_old = (HPEN)SelectObject(context.dc, pen);
 
-            MoveToEx(context.dc, rc_subitem.right - frame_width, rc_subitem.top, nullptr);
-            LineTo(context.dc, rc_subitem.right - frame_width, rc_subitem.bottom);
-            SelectObject(context.dc, pen_old);
-            DeleteObject(pen);
-        }
         if (sub_style_data->use_frame_bottom) {
-            HPEN pen = CreatePen(PS_SOLID, frame_width, sub_style_data->frame_bottom);
-            auto pen_old = (HPEN)SelectObject(context.dc, pen);
+            SetDCBrushColor(context.dc, sub_style_data->frame_bottom);
+            PatBlt(context.dc, rc_subitem.left, rc_subitem.bottom - frame_width, wil::rect_width(rc_subitem),
+                frame_width, PATCOPY);
+        }
 
-            MoveToEx(context.dc, rc_subitem.right - frame_width, rc_subitem.bottom - frame_width, nullptr);
-            LineTo(context.dc, rc_subitem.left - frame_width, rc_subitem.bottom - frame_width);
-            SelectObject(context.dc, pen_old);
-            DeleteObject(pen);
+        if (sub_style_data->use_frame_left) {
+            SetDCBrushColor(context.dc, sub_style_data->frame_left);
+            PatBlt(context.dc, rc_subitem.left, rc_subitem.top, frame_width, wil::rect_height(rc_subitem), PATCOPY);
+        }
+
+        if (sub_style_data->use_frame_right) {
+            SetDCBrushColor(context.dc, sub_style_data->frame_right);
+            PatBlt(context.dc, rc_subitem.right - frame_width, rc_subitem.top, frame_width,
+                wil::rect_height(rc_subitem), PATCOPY);
         }
     }
     if (is_item_focused) {
