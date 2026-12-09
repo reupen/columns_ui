@@ -5,7 +5,8 @@
 ### Features
 
 - A redesigned column editor is shown when using the ‘Edit column’ playlist view
-  header context menu. [[#1948](https://github.com/reupen/columns_ui/pull/1948)]
+  header context menu. [[#1948](https://github.com/reupen/columns_ui/pull/1948),
+  [#1952](https://github.com/reupen/columns_ui/pull/1952)]
 
   The new editor is resizeable and the playlist view updates in real-time when
   edits are made. The editor has no tabs so all options are visible at once.
@@ -41,6 +42,11 @@
   [[#1927](https://github.com/reupen/columns_ui/pull/1927)]
 
 ### Bug fixes
+
+- A regression in version 3.5.0 that caused the playlist view, Filter panel,
+  Item properties and the playlist switcher to show their own context menu when
+  right-clicking on scroll bars instead of the scroll bar’s context menu was
+  fixed. [[#1951](https://github.com/reupen/columns_ui/pull/1951)]
 
 - The ‘Options – Buttons’ and ‘Select a command – Buttons’ dialogues no longer
   flicker when resized.
