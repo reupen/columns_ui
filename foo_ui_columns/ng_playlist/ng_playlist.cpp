@@ -1380,6 +1380,7 @@ void PlaylistView::notify_on_kill_focus(HWND wnd_receiving)
 bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTESTINFO& hittest)
 {
     uie::window_ptr p_this_temp = this;
+
     enum {
         IDM_ASC = 1,
         IDM_DES = 2,
@@ -1397,6 +1398,8 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
     HMENU selection_menu = CreatePopupMenu();
     const auto column_index = (hittest.flags & HHT_NOWHERE) ? std::nullopt : get_real_column_index(hittest.iItem);
     PlaylistViewColumn::ptr column;
+
+    std::vector<PlaylistViewColumn::ptr> show_hide_columns;
 
     if (column_index) {
         column = g_columns[column_index_display_to_actual(*column_index)];
@@ -1428,10 +1431,13 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
             const auto is_shown_on_active_playlist = string::match_wildcard_pattern(
                 playlist_name.c_str(), column->def.playlist_filter_mode, column->def.playlist_filter_pattern.get());
 
-            if (is_shown_on_active_playlist) {
-                uAppendMenu(menu, MF_STRING | (column->def.is_shown ? MF_CHECKED : MF_UNCHECKED),
-                    IDM_CUSTOM_BASE + index, column->def.title.get());
-            }
+            if (!is_shown_on_active_playlist)
+                continue;
+
+            show_hide_columns.emplace_back(column);
+
+            uAppendMenu(menu, MF_STRING | (column->def.is_shown ? MF_CHECKED : MF_UNCHECKED), IDM_CUSTOM_BASE + index,
+                column->def.title.get());
         }
     } else {
         uAppendMenu(
@@ -1473,8 +1479,12 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
         cfg_show_artwork = !cfg_show_artwork;
         g_on_show_artwork_change();
     } else if (cmd >= IDM_CUSTOM_BASE) {
-        if (column && g_columns.find_item(column))
-            column->def.is_shown = !column->def.is_shown;
+        const auto show_hide_index = static_cast<size_t>(cmd - IDM_CUSTOM_BASE);
+
+        if (show_hide_index < show_hide_columns.size()) {
+            auto& show_hide_column = show_hide_columns[show_hide_index];
+            show_hide_column->def.is_shown = !show_hide_column->def.is_shown;
+        }
     }
 
     return true;
