@@ -35,7 +35,6 @@ class PlaylistViewColumn {
 public:
     using ptr = std::shared_ptr<self_t>;
 
-    ptr source_item;
     cui::playlist_view::ColumnDefinition def;
 
     void read(stream_reader* reader, abort_callback& abortCallback);
@@ -60,29 +59,48 @@ private:
 
 using ColumnListCRef = const pfc::list_base_const_t<PlaylistViewColumn::ptr>&;
 
-class ColumnList : public pfc::list_t<PlaylistViewColumn::ptr> {
+using ColumnListColumnAddedCallback = std::function<void(size_t index, const PlaylistViewColumn::ptr& column)>;
+using ColumnListColumnRemovedCallback = std::function<void(size_t index, const PlaylistViewColumn::ptr& column)>;
+using ColumnListColumnsReorderedCallback = std::function<void(const size_t* new_order)>;
+using ColumnListColumnAllReplacedCallback = std::function<void()>;
+
+class ColumnList {
 public:
-    void set_entries_ref(ColumnListCRef entries)
-    {
-        remove_all();
-        add_items(entries);
-    }
+    const PlaylistViewColumn::ptr& operator[](size_t index) const { return m_columns[index]; }
 
-    void set_entries_copy(ColumnListCRef entries, bool keep_reference_to_source_items = false)
-    {
-        size_t count = entries.get_count();
-        set_count(count);
-        for (size_t i = 0; i < count; i++) {
-            PlaylistViewColumn::ptr item = std::make_shared<PlaylistViewColumn>(*entries[i].get());
-            if (keep_reference_to_source_items)
-                item->source_item = entries[i];
-            (*this)[i] = item;
-        }
-    }
+    const pfc::list_t<PlaylistViewColumn::ptr>& entries() const { return m_columns; }
+    [[nodiscard]] size_t size() const { return m_columns.size(); }
 
-    bool move_up(size_t idx);
-    bool move_down(size_t idx);
+    void set_entries(pfc::list_t<PlaylistViewColumn::ptr> columns, const void* tag = nullptr);
+    size_t insert_column(size_t index, PlaylistViewColumn::ptr column, const void* tag = nullptr);
+    void remove_column(size_t index, const void* tag = nullptr);
+
+    void reorder(const size_t* permutation, const void* tag = nullptr);
+    bool move_up(size_t index);
+    bool move_down(size_t index);
     bool move(size_t from, size_t to);
+
+    mmh::EventToken::Ptr add_column_added_callback(const void* tag, ColumnListColumnAddedCallback callback);
+    mmh::EventToken::Ptr add_column_removed_callback(const void* tag, ColumnListColumnRemovedCallback callback);
+    mmh::EventToken::Ptr add_columns_reordered_callback(const void* tag, ColumnListColumnsReorderedCallback callback);
+    mmh::EventToken::Ptr add_column_all_replaced_callback(
+        const void* tag, ColumnListColumnAllReplacedCallback callback);
+
+private:
+    template <typename Callback>
+    struct CallbackState {
+        using Ptr = std::shared_ptr<CallbackState>;
+
+        const void* tag{};
+        Callback callback;
+    };
+
+    pfc::list_t<PlaylistViewColumn::ptr> m_columns;
+
+    std::vector<CallbackState<ColumnListColumnAddedCallback>::Ptr> m_added_callbacks;
+    std::vector<CallbackState<ColumnListColumnRemovedCallback>::Ptr> m_removed_callbacks;
+    std::vector<CallbackState<ColumnListColumnsReorderedCallback>::Ptr> m_reordered_callbacks;
+    std::vector<CallbackState<ColumnListColumnAllReplacedCallback>::Ptr> m_all_replaced_callbacks;
 };
 
 class ConfigColumns

@@ -121,7 +121,8 @@ public:
                 }
 
                 menu.append_separator();
-                menu.append_command(collector.add([] { speedtest(g_columns, cfg_global != 0); }), L"Speed test");
+                menu.append_command(
+                    collector.add([] { speedtest(g_columns.entries(), cfg_global != 0); }), L"Speed test");
                 menu.append_command(collector.add([wnd] {
                     preview_to_console(uGetDlgItemText(wnd, IDC_STRING),
                         cfg_globals_tab_index != WI_EnumValue(ColumnTabIndex::VariablesScript) && cfg_global);

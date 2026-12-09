@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "columns_v2.h"
 
+#include "permutation_utils.h"
+
 namespace cui::playlist_view {
 
 namespace {
@@ -250,13 +252,55 @@ void PlaylistViewColumn::write_extra(stream_writer* out, abort_callback& abortCa
     out->write_lendian_t(def.width.get().dpi, abortCallback);
 }
 
-bool ColumnList::move_up(size_t idx)
+void ColumnList::set_entries(pfc::list_t<PlaylistViewColumn::ptr> columns, const void* tag)
 {
-    const auto count = get_count();
-    if (idx > 0 && idx < count) {
-        order_helper order(count);
-        order.swap(idx, idx - 1);
-        reorder(order.get_ptr());
+    m_columns = std::move(columns);
+
+    for (const auto callbacks_copy = m_all_replaced_callbacks; auto&& callback_state : callbacks_copy)
+        if (!tag || tag != callback_state->tag)
+            callback_state->callback();
+}
+
+size_t ColumnList::insert_column(size_t index, PlaylistViewColumn::ptr column, const void* tag)
+{
+    const auto actual_index = m_columns.insert_item(std::move(column), index);
+
+    for (const auto callbacks_copy = m_added_callbacks; auto&& callback_state : callbacks_copy)
+        if (!tag || tag != callback_state->tag)
+            callback_state->callback(actual_index, m_columns[actual_index]);
+
+    return actual_index;
+}
+
+void ColumnList::remove_column(size_t index, const void* tag)
+{
+    assert(index < m_columns.size());
+
+    if (index >= m_columns.size())
+        return;
+
+    const auto column = m_columns.remove_by_idx(index);
+
+    for (const auto callbacks_copy = m_removed_callbacks; auto&& callback_state : callbacks_copy)
+        if (!tag || tag != callback_state->tag)
+            callback_state->callback(index, column);
+}
+
+void ColumnList::reorder(const size_t* permutation, const void* tag)
+{
+    m_columns.reorder(permutation);
+
+    for (const auto callbacks_copy = m_reordered_callbacks; auto&& callback_state : callbacks_copy)
+        if (!tag || tag != callback_state->tag)
+            callback_state->callback(permutation);
+}
+
+bool ColumnList::move_up(size_t index)
+{
+    const auto count = m_columns.get_count();
+    if (index > 0 && index < count) {
+        const auto permutation = cui::utils::create_shift_item_permutation(index, index - 1, size());
+        reorder(permutation.data());
         return true;
     }
     return false;
@@ -264,38 +308,45 @@ bool ColumnList::move_up(size_t idx)
 
 bool ColumnList::move(size_t from, size_t to)
 {
-    const auto count = get_count();
-    auto n = from;
-    auto idx = to;
-    bool rv = false;
+    assert(from < size());
+    assert(to < size());
 
-    order_helper order(count);
+    if (from == to || from >= size() || to >= size())
+        return false;
 
-    if (n < idx) {
-        while (n < idx && n < count) {
-            order.swap(n, n + 1);
-            n++;
-        }
-    } else if (n > idx) {
-        while (n > idx && n > 0) {
-            order.swap(n, n - 1);
-            n--;
-        }
-    }
-    if (n != from) {
-        reorder(order.get_ptr());
-        rv = true;
-    }
-    return rv;
+    const auto permutation = cui::utils::create_shift_item_permutation(from, to, size());
+    reorder(permutation.data());
+    return true;
 }
 
-bool ColumnList::move_down(size_t idx)
+mmh::EventToken::Ptr ColumnList::add_column_added_callback(const void* tag, ColumnListColumnAddedCallback callback)
 {
-    const auto count = get_count();
-    if (count > 0 && idx < count - 1) {
-        order_helper order(count);
-        order.swap(idx, idx + 1);
-        reorder(order.get_ptr());
+    return mmh::make_event_token(m_added_callbacks, CallbackState{tag, std::move(callback)});
+}
+
+mmh::EventToken::Ptr ColumnList::add_column_removed_callback(const void* tag, ColumnListColumnRemovedCallback callback)
+{
+    return mmh::make_event_token(m_removed_callbacks, CallbackState{tag, std::move(callback)});
+}
+
+mmh::EventToken::Ptr ColumnList::add_columns_reordered_callback(
+    const void* tag, ColumnListColumnsReorderedCallback callback)
+{
+    return mmh::make_event_token(m_reordered_callbacks, CallbackState{tag, std::move(callback)});
+}
+
+mmh::EventToken::Ptr ColumnList::add_column_all_replaced_callback(
+    const void* tag, ColumnListColumnAllReplacedCallback callback)
+{
+    return mmh::make_event_token(m_all_replaced_callbacks, CallbackState{tag, std::move(callback)});
+}
+
+bool ColumnList::move_down(size_t index)
+{
+    const auto count = m_columns.get_count();
+    if (count > 0 && index < count - 1) {
+        const auto permutation = cui::utils::create_shift_item_permutation(index, index + 1, size());
+        reorder(permutation.data());
         return true;
     }
     return false;
@@ -305,19 +356,19 @@ void ConfigColumns::get_data_raw(stream_writer* out, abort_callback& p_abort)
 {
     // if (!cfg_nohscroll) playlist_view::g_save_columns(); FIXME
 
-    size_t num = get_count();
+    size_t num = entries().get_count();
 
     out->write_lendian_t(gsl::narrow<uint32_t>(num), p_abort);
 
     for (size_t n = 0; n < num; n++)
-        get_item(n)->write(out, p_abort);
+        entries()[n]->write(out, p_abort);
 
     // Extra data added in version 0.5.0
     out->write_lendian_t(static_cast<uint32_t>(ColumnStreamVersion::streamVersionCurrent), p_abort);
 
     for (size_t n = 0; n < num; n++) {
         stream_writer_memblock columnExtraData;
-        get_item(n)->write_extra(&columnExtraData, p_abort);
+        entries()[n]->write_extra(&columnExtraData, p_abort);
         out->write_lendian_t(gsl::narrow<uint32_t>(columnExtraData.m_data.get_size()), p_abort);
         out->write(columnExtraData.m_data.get_ptr(), columnExtraData.m_data.get_size(), p_abort);
     }
@@ -325,7 +376,7 @@ void ConfigColumns::get_data_raw(stream_writer* out, abort_callback& p_abort)
 
 void ConfigColumns::set_data_raw(stream_reader* p_reader, size_t p_sizehint, abort_callback& p_abort)
 {
-    list_t<PlaylistViewColumn::ptr> items;
+    pfc::list_t<PlaylistViewColumn::ptr> items;
     ColumnStreamVersion streamVersion = ColumnStreamVersion::streamVersion0;
 
     uint32_t num;
@@ -354,16 +405,18 @@ void ConfigColumns::set_data_raw(stream_reader* p_reader, size_t p_sizehint, abo
             items[i]->read_extra(&columnReader, streamVersion, p_abort);
         }
     }
-    set_entries_ref(items);
+    set_entries(std::move(items));
 }
 
 void ConfigColumns::reset()
 {
-    remove_all();
+    pfc::list_t<PlaylistViewColumn::ptr> items;
 
     for (const auto& def : cui::playlist_view::default_columns) {
-        add_item(std::make_shared<PlaylistViewColumn>(def));
+        items.add_item(std::make_shared<PlaylistViewColumn>(def));
     }
+
+    set_entries(std::move(items));
 }
 
 ConfigColumns::ConfigColumns(const GUID& p_guid) : cfg_var(p_guid)

@@ -16,7 +16,7 @@ namespace {
 constexpr GUID dialog_placement_id{0x4415678c, 0xf979, 0x4d54, {0x83, 0x52, 0x51, 0x75, 0x5d, 0xb0, 0x75, 0x48}};
 
 const dark::DialogDarkModeConfig dark_mode_config{
-    .button_ids = {IDC_PLAYLIST_FILTER_SYNTAX, IDC_REVERT_CHANGES, IDC_PICK_COLOUR, IDC_TOOLS, IDOK},
+    .button_ids = {IDC_PLAYLIST_FILTER_SYNTAX, IDC_REVERT_CHANGES, IDC_PICK_COLOUR, IDC_TOOLS, IDCANCEL, IDOK},
     .checkbox_ids = {IDC_SHOW_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT},
     .combo_box_ids = {IDC_ALIGNMENT, IDC_PLAYLIST_FILTER_TYPE},
     .edit_ids = {IDC_NAME, IDC_EDIT_FIELD, IDC_PLAYLIST_FILTER_STRING, IDC_DISPLAY_SCRIPT, IDC_STYLE_SCRIPT,
@@ -24,7 +24,7 @@ const dark::DialogDarkModeConfig dark_mode_config{
 
 constexpr std::array hwnd_map_ctrl_ids = {IDC_SHOW_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT, IDC_ALIGNMENT,
     IDC_PLAYLIST_FILTER_TYPE, IDC_NAME, IDC_EDIT_FIELD, IDC_PLAYLIST_FILTER_STRING, IDC_DISPLAY_SCRIPT,
-    IDC_STYLE_SCRIPT, IDC_SORTING_SCRIPT, IDC_COLOUR};
+    IDC_STYLE_SCRIPT, IDC_SORTING_SCRIPT, IDC_COLOUR, IDC_REVERT_CHANGES, IDCANCEL, IDOK};
 
 constexpr std::array script_ctrl_ids{IDC_DISPLAY_SCRIPT, IDC_STYLE_SCRIPT, IDC_SORTING_SCRIPT};
 
@@ -75,7 +75,7 @@ void update_observable(ColumnsWidthEditorState& state, auto& original_value, aut
 
 } // namespace
 
-void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
+void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, bool is_new)
 {
     if (const auto iter = open_editor_windows.find(column); iter != open_editor_windows.end()) {
         SetForegroundWindow(iter->second);
@@ -83,7 +83,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
     }
 
     const auto wnd = dark::modeless_dialog_box(IDD_EDIT_COLUMN, dark_mode_config, playlist_view_wnd,
-        [column, state{ColumnsWidthEditorState{}}](auto wnd, auto msg, auto wp, auto lp) mutable {
+        [column, is_new, state{ColumnsWidthEditorState{}}](auto wnd, auto msg, auto wp, auto lp) mutable -> INT_PTR {
             if (state.resize_helper && state.resize_helper->handle_message(wnd, msg, wp, lp))
                 return TRUE;
 
@@ -105,6 +105,12 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                 for (const auto ctrl_id : script_ctrl_ids) {
                     Edit_LimitText(GetDlgItem(wnd, ctrl_id), 0);
                     state.editor_fonts->emplace_back(state.hwnd_map[ctrl_id]);
+                }
+
+                if (is_new) {
+                    ShowWindow(state.hwnd_map[IDC_REVERT_CHANGES], SW_HIDE);
+                    ShowWindow(state.hwnd_map[IDOK], SW_SHOW);
+                    SetWindowText(state.hwnd_map[IDCANCEL], L"Cancel");
                 }
 
                 colour_code_gen(wnd, IDC_COLOUR, true, true);
@@ -162,7 +168,6 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                         {IDC_ALIGNMENT_LABEL, utils::ResizeWeights{.x = 2. / 3., .width = 1. / 3.}},
                         {IDC_ALIGNMENT, utils::ResizeWeights{.x = 2. / 3., .width = 1. / 3.}},
                         {IDC_PLAYLIST_FILTER_STRING, utils::resize_flags::resize_width},
-                        {IDC_PLAYLIST_FILTER_HINT, utils::resize_flags::resize_width},
                         {IDC_PLAYLIST_FILTER_SYNTAX, utils::resize_flags::move_x},
                         {IDC_DISPLAY_SCRIPT, utils::ResizeWeights{.width = 1., .height = 2. / 5.}},
                         {IDC_CUSTOM_COLOUR, utils::ResizeWeights{.y = 2.5 / 6., .width = 1.}},
@@ -173,6 +178,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                         {IDC_PICK_COLOUR, utils::resize_flags::move_x_y},
                         {IDC_TOOLS, utils::resize_flags::move_x_y},
                         {IDC_REVERT_CHANGES, utils::resize_flags::move_y},
+                        {IDCANCEL, utils::resize_flags::move_x_y},
                         {IDOK, utils::resize_flags::move_x_y},
                     });
 
@@ -259,7 +265,8 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                     menu.append_command(collector.add([wnd] { utils::open_format_code_generator(wnd, items_font_id); }),
                         L"Format code generator");
                     menu.append_separator();
-                    menu.append_command(collector.add([] { speedtest(g_columns, cfg_global != 0); }), L"Speed test");
+                    menu.append_command(
+                        collector.add([] { speedtest(g_columns.entries(), cfg_global != 0); }), L"Speed test");
                     menu.append_separator();
                     menu.append_command(collector.add([wnd, &state] {
                         if (auto font = fonts::select_font(wnd, cfg_editor_font->log_font)) {
@@ -309,14 +316,22 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column)
                     return TRUE;
                 }
                 case IDCANCEL:
+                    if (is_new) {
+                        if (const auto index = fbh::as_optional(g_columns.entries().find_item(column))) {
+                            g_columns.remove_column(*index);
+                        }
+                    }
+                    [[fallthrough]];
                 case IDOK:
                     DestroyWindow(wnd);
                     return TRUE;
                 }
                 break;
             }
+            case DM_GETDEFID:
+                return MAKELRESULT(is_new ? IDOK : IDCANCEL, DC_HASDEFID);
             case WM_CLOSE:
-                DestroyWindow(wnd);
+                SendMessage(wnd, WM_COMMAND, IDCANCEL, 0);
                 return TRUE;
             case WM_DESTROY:
                 config::dialog_placement_manager.deregister_window(wnd);

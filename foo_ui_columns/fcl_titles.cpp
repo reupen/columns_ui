@@ -52,7 +52,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
         abort_callback& p_abort) const override
     {
         fbh::fcl::Writer out(p_writer, p_abort);
-        size_t count = g_columns.get_count();
+        size_t count = g_columns.size();
         pfc::string8 temp;
         out.write_raw(gsl::narrow<uint32_t>(count));
 
@@ -82,7 +82,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
     {
         fbh::fcl::Reader reader(p_reader, stream_size, p_abort);
         const auto count = reader.read_item<uint32_t>();
-        ColumnList newcolumns;
+        pfc::list_t<PlaylistViewColumn::ptr> newcolumns;
         for (size_t i = 0; i < count; i++) {
             uint32_t column_id;
             uint32_t column_size;
@@ -162,8 +162,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
             newcolumns.add_item(std::make_shared<PlaylistViewColumn>(item));
         }
 
-        g_columns.set_entries_ref(newcolumns);
-        PlaylistView::g_on_columns_change();
+        g_columns.set_entries(std::move(newcolumns));
     }
 };
 

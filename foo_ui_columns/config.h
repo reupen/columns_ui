@@ -108,7 +108,6 @@ PreferencesTab* g_get_tab_status_bar();
 PreferencesTab* g_get_tab_status_pane();
 PreferencesTab* g_get_tab_system_tray();
 
-extern cfg_uint g_last_colour;
 extern service_factory_single_t<PreferencesTabsHost> page_main;
 extern service_factory_single_t<PreferencesTabsHost> page_playlist_view;
 extern service_factory_single_t<PreferencesTabsHost> page_playlist_switcher;

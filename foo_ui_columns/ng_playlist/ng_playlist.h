@@ -440,7 +440,8 @@ private:
         const std::optional<uih::lv::SavedScrollPosition>& scroll_position = std::nullopt);
     void refresh_groups(bool b_update_columns = false);
     void refresh_columns();
-    void subscribe_to_columns_changes();
+    void subscribe_to_column_changes();
+    void subscribe_to_column_list_changes();
     void set_group_info_area_size();
     void on_groups_change();
     void on_artwork_width_change();
@@ -477,7 +478,7 @@ private:
     void notify_on_column_size_change(size_t index, int new_width) override
     {
         size_t act = column_index_display_to_actual(index);
-        if (act != pfc_infinite && act < g_columns.get_count()) {
+        if (act != pfc_infinite && act < g_columns.size()) {
             g_columns[act]->def.width = new_width;
             g_on_column_widths_change(this);
         }
@@ -488,7 +489,6 @@ private:
         size_t act_from = column_index_display_to_actual(index_from);
         size_t act_to = column_index_display_to_actual(index_to);
         g_columns.move(act_from, act_to);
-        g_on_columns_change();
     }
 
     bool notify_on_timer(UINT_PTR timerid) override
@@ -562,6 +562,7 @@ private:
     service_list_t<titleformat_object> m_scripts;
     pfc::list_t<ColumnData> m_column_data;
     std::unordered_map<PlaylistViewColumn::ptr, utils::Subscriptions> m_subscription_map;
+    std::vector<mmh::EventToken::Ptr> m_column_list_callback_tokens;
     pfc::array_t<bool> m_column_mask;
     pfc::list_t<pfc::string8> m_edit_fields;
     pfc::string8 m_edit_field;

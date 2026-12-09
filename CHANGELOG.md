@@ -4,12 +4,18 @@
 
 ### Features
 
-- A redesigned column editor is shown when using the ‘Edit column’ playlist view
-  header context menu. [[#1948](https://github.com/reupen/columns_ui/pull/1948),
-  [#1952](https://github.com/reupen/columns_ui/pull/1952)]
+- The Columns tab on the Playlist view preferences page has been redesigned,
+  with a new pop-up column editor introduced.
+  [[#1948](https://github.com/reupen/columns_ui/pull/1948),
+  [#1952](https://github.com/reupen/columns_ui/pull/1952),
+  [#1955](https://github.com/reupen/columns_ui/pull/1955)]
 
   The new editor is resizeable and the playlist view updates in real-time when
-  edits are made. The editor has no tabs so all options are visible at once.
+  edits are made. The editor has no tabs so all options and fields are visible
+  at once.
+
+  The ‘Edit column’ command in the playlist view header context menu now
+  directly opens the new column editor.
 
 - A new ‘Set width’ command was added to the playlist view column context menu.
   [[#1932](https://github.com/reupen/columns_ui/pull/1932),

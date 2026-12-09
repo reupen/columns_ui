@@ -243,7 +243,7 @@ void FilterPanel::s_on_fields_swapped(size_t index_1, size_t index_2)
     }
 }
 
-void FilterPanel::s_on_fields_reordered(mmh::Permutation& permutation, size_t old_index, size_t new_index)
+void FilterPanel::s_on_fields_reordered(const std::vector<size_t>& permutation, size_t old_index, size_t new_index)
 {
     if (g_windows.empty())
         return;
