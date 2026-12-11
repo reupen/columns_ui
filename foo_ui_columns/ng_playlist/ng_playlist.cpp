@@ -248,6 +248,7 @@ void PlaylistView::g_on_column_widths_change(const PlaylistView* p_skip)
 void PlaylistView::refresh_columns()
 {
     m_subscription_map.clear();
+    m_column_list_callback_tokens.clear();
 
     const auto p_compiler = titleformat_compiler::get();
     service_ptr_t<titleformat_object> p_script;
@@ -267,7 +268,7 @@ void PlaylistView::refresh_columns()
         p_compiler->compile_safe(m_script_global, cfg_globalstring);
     p_compiler->compile_safe(m_script_global_style, cfg_colour);
 
-    size_t count = g_columns.get_count();
+    size_t count = g_columns.size();
     m_column_mask.set_size(count);
     for (size_t i = 0; i < count; i++) {
         PlaylistViewColumn* source = g_columns[i].get();
@@ -294,12 +295,13 @@ void PlaylistView::refresh_columns()
     }
     set_columns(columns);
 
-    subscribe_to_columns_changes();
+    subscribe_to_column_changes();
+    subscribe_to_column_list_changes();
 }
 
-void PlaylistView::subscribe_to_columns_changes()
+void PlaylistView::subscribe_to_column_changes()
 {
-    for (auto&& [index, column] : std::views::enumerate(g_columns)) {
+    for (auto&& [index, column] : std::views::enumerate(g_columns.entries())) {
         m_subscription_map.emplace(column, utils::Subscriptions());
 
         auto& subscriptions = m_subscription_map.at(column);
@@ -429,6 +431,21 @@ void PlaylistView::subscribe_to_columns_changes()
             titleformat_compiler::get()->compile_safe(m_column_data[*display_index].m_sort_script, value);
         });
     }
+}
+
+void PlaylistView::subscribe_to_column_list_changes()
+{
+    m_column_list_callback_tokens.emplace_back(
+        g_columns.add_column_added_callback(this, [&](auto&& index, auto&& column) { on_columns_change(); }));
+
+    m_column_list_callback_tokens.emplace_back(
+        g_columns.add_column_removed_callback(this, [&](auto&& index, auto&& column) { on_columns_change(); }));
+
+    m_column_list_callback_tokens.emplace_back(
+        g_columns.add_columns_reordered_callback(this, [&](auto* order) { on_columns_change(); }));
+
+    m_column_list_callback_tokens.emplace_back(
+        g_columns.add_column_all_replaced_callback(this, [&] { on_columns_change(); }));
 }
 
 void PlaylistView::set_group_info_area_size()
@@ -1337,6 +1354,8 @@ void PlaylistView::notify_on_create()
 void PlaylistView::notify_on_destroy()
 {
     m_subscription_map.clear();
+    m_column_list_callback_tokens.clear();
+
     m_metadb_io_change_token.reset();
     m_use_hardware_acceleration_change_token.reset();
     m_display_change_token.reset();
@@ -1427,7 +1446,7 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
         pfc::string8_fast_aggressive filter;
         pfc::string8_fast_aggressive name;
 
-        for (const auto&& [index, column] : std::views::enumerate(g_columns)) {
+        for (const auto&& [index, column] : std::views::enumerate(g_columns.entries())) {
             const auto is_shown_on_active_playlist = string::match_wildcard_pattern(
                 playlist_name.c_str(), column->def.playlist_filter_mode, column->def.playlist_filter_pattern.get());
 

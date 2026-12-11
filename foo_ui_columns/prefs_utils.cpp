@@ -8,6 +8,16 @@
 #include "help.h"
 #include "tf_splitter_hook.h"
 
+namespace cui::prefs {
+
+namespace {
+
+cfg_uint g_last_colour(GUID{0xd352a60a, 0x4d87, 0x07b9, {0x09, 0x07, 0x03, 0xa1, 0xe0, 0x08, 0x03, 0x2f}}, 0);
+
+}
+
+} // namespace cui::prefs
+
 void preview_to_console(const char* spec, bool extra)
 {
     const auto playlist_api = playlist_manager::get();

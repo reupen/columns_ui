@@ -131,7 +131,7 @@ public:
     static void s_redraw_all();
     static void s_on_new_field(const Field& field);
     static void s_on_fields_swapped(size_t index_1, size_t index_2);
-    static void s_on_fields_reordered(mmh::Permutation& permutation, size_t old_index, size_t new_index);
+    static void s_on_fields_reordered(const std::vector<size_t>& permutation, size_t old_index, size_t new_index);
     static void s_on_field_removed(size_t index);
 
     ~FilterPanel() = default;

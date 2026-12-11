@@ -72,7 +72,6 @@ extern cfg_string cfg_playlist_switcher_tagz;
 extern ConfigMenuItem cfg_playlist_double;
 
 extern cfg_int cfg_global;
-extern cfg_int cfg_cur_prefs_col;
 extern cfg_int cfg_header_hottrack;
 extern cfg_int cfg_sortsel;
 extern cfg_int cfg_global_sort;

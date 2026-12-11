@@ -94,7 +94,6 @@
 #define IDC_SCROLL_DOWN                 215
 #define IDD_PREFS_FONTS                 216
 #define IDC_SCROLL_LEFT                 217
-#define IDD_COLUMN_OPTIONS              218
 #define IDC_SCROLL_RIGHT                218
 #define IDC_SCROLL_UP_RIGHT             219
 #define IDD_PREFS_COLUMNS               220
@@ -110,9 +109,6 @@
 #define IDD_PREFS_FILTER_BEHAVIOUR      227
 #define IDD_PREFS_PVIEW_ARTWORK         229
 #define IDD_PREFS_LAYOUT_MISC           230
-#define IDD_COLUMN_DISPLAY_SCRIPT       231
-#define IDD_COLUMN_SORTING_SCRIPT       232
-#define IDD_COLUMN_STYLE_SCRIPT         233
 #define IDD_PREFS_PLAYLIST_SWITCHER     234
 #define IDD_PREFS_DARK_MODE             235
 #define IDD_PREFS_STATUS_PANE           236
@@ -131,10 +127,8 @@
 #define IDC_NAME                        1008
 #define IDC_WIDTH                       1009
 #define IDC_APPLY                       1010
-#define IDC_PARTS                       1011
 #define IDC_HEIGHT                      1011
 #define IDC_PLHEIGHT                    1012
-#define IDC_EDITFIELD                   1012
 #define IDC_MIDDLE                      1012
 #define IDC_CUSTOM_SORT                 1013
 #define IDC_SWITCH_DELAY                1013
@@ -186,6 +180,7 @@
 #define IDC_BROWSE_ICON                 1031
 #define IDC_FILTER_HELP                 1031
 #define IDC_USE_CUSTOM_HOVER_ICON       1032
+#define IDC_DELETE                      1032
 #define IDC_AUTOSWITCH                  1034
 #define IDC_USE_TRANSPARENCY            1035
 #define IDC_PLEDGE                      1035
@@ -337,7 +332,6 @@
 #define IDC_USE_ADVANCED_COLOUR         1205
 #define IDC_HARDWARE_ACCELERATION       1207
 #define IDC_DOCUMENTATION_LINK          1208
-#define IDC_PLAYLIST_FILTER_HINT        1209
 #define IDC_ROOT_INDENTATION_STATIC     1210
 #define IDC_ROOT_INDENTATION_PX_STATIC  1211
 #define IDC_INDENTATION_AMOUNT_PX_STATIC 1212
