@@ -3,6 +3,10 @@
 #include "drop_down_list_toolbar.h"
 #include "panel_menu_item.h"
 
+namespace cui {
+
+namespace {
+
 class ReplayGainCoreSettingsNotifyLambda : public replaygain_core_settings_notify {
 public:
     using Callback = std::function<void(const t_replaygain_config&)>;
@@ -54,7 +58,7 @@ struct ReplayGainModeToolbarArgs {
     }
     static void get_menu_items(uie::menu_hook_t& p_hook)
     {
-        p_hook.add_node(new cui::panel_helpers::CommandMenuNode{
+        p_hook.add_node(new panel_helpers::CommandMenuNode{
             "ReplayGain options", [] { ui_control::get()->show_preferences(preferences_page::guid_playback); }});
     }
     static void on_first_window_created()
@@ -84,4 +88,8 @@ struct ReplayGainModeToolbarArgs {
 
 std::unique_ptr<ReplayGainCoreSettingsNotifyLambda> ReplayGainModeToolbarArgs::callback;
 
-ui_extension::window_factory<DropDownListToolbar<ReplayGainModeToolbarArgs>> replaygain_mode_toolbar;
+uie::window_factory<DropDownListToolbar<ReplayGainModeToolbarArgs>> replaygain_mode_toolbar;
+
+} // namespace
+
+} // namespace cui

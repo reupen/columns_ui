@@ -3,6 +3,10 @@
 #include "drop_down_list_toolbar.h"
 #include "fb2k_misc.h"
 
+namespace cui {
+
+namespace {
+
 struct OutputFormatToolbarArgs {
     using ID = uint32_t;
     using ItemList = std::vector<std::tuple<ID, std::string>>;
@@ -47,7 +51,7 @@ struct OutputFormatToolbarArgs {
     static void on_last_window_destroyed() { callback_handle.reset(); }
     static bool is_available() { return true; }
 
-    inline static cui::fb2k_utils::LeakyServicePtr<> callback_handle;
+    inline static fb2k_utils::LeakyServicePtr<> callback_handle;
     static constexpr bool refresh_on_click = false;
     static constexpr auto no_items_text = "Auto"sv;
     static constexpr const wchar_t* class_name{L"columns_ui_output_format_TBWOn9HkOxhkU"};
@@ -58,3 +62,7 @@ struct OutputFormatToolbarArgs {
 };
 
 uie::window_factory<DropDownListToolbar<OutputFormatToolbarArgs>> output_format_toolbar;
+
+} // namespace
+
+} // namespace cui

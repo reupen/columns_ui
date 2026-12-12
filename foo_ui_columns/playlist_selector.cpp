@@ -18,7 +18,7 @@ struct PlaylistSelectorCoreToolbarArgs {
     static constexpr GUID font_client_id{0xd42967bb, 0xd672, 0x41f3, {0x91, 0x1f, 0x45, 0x99, 0x8a, 0x46, 0x48, 0x84}};
 };
 
-ui_extension::window_factory<DropDownListToolbar<CoreDropDownToolbarArgs<PlaylistSelectorCoreToolbarArgs>>> _;
+uie::window_factory<DropDownListToolbar<CoreDropDownToolbarArgs<PlaylistSelectorCoreToolbarArgs>>> _;
 
 } // namespace
 

@@ -76,6 +76,7 @@
   [[#1938](https://github.com/reupen/columns_ui/pull/1938)]
 
 - The component is now compiled with Visual Studio 2026 toolset version 14.52.
+  [[#1957](https://github.com/reupen/columns_ui/pull/1957)]
 
 - The component now uses C++23.
   [[#1926](https://github.com/reupen/columns_ui/pull/1926)]
