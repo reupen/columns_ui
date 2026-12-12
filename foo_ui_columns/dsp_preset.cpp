@@ -3,6 +3,10 @@
 #include "drop_down_list_toolbar.h"
 #include "panel_menu_item.h"
 
+namespace cui {
+
+namespace {
+
 struct DspPresetToolbarArgs {
     using ID = size_t;
     using ItemList = std::vector<std::tuple<ID, std::string>>;
@@ -40,7 +44,7 @@ struct DspPresetToolbarArgs {
     }
     static void get_menu_items(uie::menu_hook_t& p_hook)
     {
-        p_hook.add_node(new cui::panel_helpers::CommandMenuNode{
+        p_hook.add_node(new panel_helpers::CommandMenuNode{
             "DSP Manager", [] { ui_control::get()->show_preferences(preferences_page::guid_dsp); }});
     }
     static constexpr void on_first_window_created() {}
@@ -56,7 +60,7 @@ struct DspPresetToolbarArgs {
     static constexpr GUID font_client_id{0x4f145326, 0xeda6, 0x4f80, {0xbd, 0xf8, 0x91, 0x92, 0xf2, 0x28, 0xa0, 0x77}};
 };
 
-ui_extension::window_factory<DropDownListToolbar<DspPresetToolbarArgs>> dsp_preset_toolbar;
+uie::window_factory<DropDownListToolbar<DspPresetToolbarArgs>> dsp_preset_toolbar;
 
 class DspPresetToolbarConfigCallback : public dsp_config_callback {
 public:
@@ -66,4 +70,6 @@ public:
     }
 };
 
-static service_factory_single_t<DspPresetToolbarConfigCallback> dsp_preset_toolbar_config_callback;
+} // namespace
+
+} // namespace cui

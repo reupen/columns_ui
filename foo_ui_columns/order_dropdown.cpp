@@ -2,6 +2,10 @@
 
 #include "drop_down_list_toolbar.h"
 
+namespace cui {
+
+namespace {
+
 struct PlaybackOrderToolbarArgs {
     using ID = GUID;
     using ItemList = std::vector<std::tuple<ID, std::string>>;
@@ -48,7 +52,7 @@ struct PlaybackOrderToolbarArgs {
     static constexpr GUID font_client_id{0xb1ace74e, 0xddc0, 0x451f, {0x9a, 0x9a, 0xfc, 0x49, 0xdc, 0x4d, 0x5c, 0xfc}};
 };
 
-ui_extension::window_factory<DropDownListToolbar<PlaybackOrderToolbarArgs>> playback_order_toolbar;
+uie::window_factory<DropDownListToolbar<PlaybackOrderToolbarArgs>> playback_order_toolbar;
 
 class OrderToolbarPlaylistCallback : public playlist_callback_single_static {
 public:
@@ -80,3 +84,7 @@ public:
 };
 
 service_factory_single_t<OrderToolbarPlaylistCallback> order_toolbar_playlist_callback;
+
+} // namespace
+
+} // namespace cui

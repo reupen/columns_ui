@@ -3,6 +3,10 @@
 #include "drop_down_list_toolbar.h"
 #include "fb2k_misc.h"
 
+namespace cui {
+
+namespace {
+
 struct OutputDeviceToolbarArgs {
     using ID = std::tuple<GUID, GUID>;
     using ItemList = std::vector<std::tuple<ID, std::string>>;
@@ -59,7 +63,7 @@ struct OutputDeviceToolbarArgs {
     static void on_last_window_destroyed() { callback_handle.reset(); }
     static bool is_available() { return static_api_test_t<output_manager_v2>(); }
 
-    inline static cui::fb2k_utils::LeakyServicePtr<> callback_handle;
+    inline static fb2k_utils::LeakyServicePtr<> callback_handle;
     static constexpr bool refresh_on_click = true;
     static constexpr auto no_items_text = ""sv;
     static constexpr const wchar_t* class_name{L"columns_ui_output_device_DQLvIKXzFVY"};
@@ -70,3 +74,7 @@ struct OutputDeviceToolbarArgs {
 };
 
 uie::window_factory<DropDownListToolbar<OutputDeviceToolbarArgs>> output_device_toolbar;
+
+} // namespace
+
+} // namespace cui

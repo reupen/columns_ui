@@ -18,7 +18,7 @@ struct AudioTrackCoreToolbarArgs {
     static constexpr GUID font_client_id{0xe547f854, 0x1efe, 0x4fca, {0x8d, 0x42, 0xe4, 0x24, 0x99, 0x12, 0xbc, 0x9a}};
 };
 
-ui_extension::window_factory<DropDownListToolbar<CoreDropDownToolbarArgs<AudioTrackCoreToolbarArgs>>> _;
+uie::window_factory<DropDownListToolbar<CoreDropDownToolbarArgs<AudioTrackCoreToolbarArgs>>> _;
 
 } // namespace
 
