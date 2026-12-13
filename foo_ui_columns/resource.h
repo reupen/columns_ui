@@ -138,6 +138,7 @@
 #define IDC_GLOBAL                      1015
 #define IDC_HEADER                      1015
 #define IDC_AUTOSEND                    1015
+#define IDC_AUTO_APPLY_SCRIPTS          1015
 #define IDC_GLOBALSORT                  1016
 #define IDC_SHOWEMPTY                   1016
 #define IDC_CUSTOM_COLOUR               1017
