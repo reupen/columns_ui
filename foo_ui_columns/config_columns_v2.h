@@ -39,10 +39,6 @@ private:
         explicit ColumnsListView(TabColumns* tab) : m_tab(*tab) {}
 
     private:
-        void notify_on_initialisation() override;
-
-        void notify_on_create() override;
-
         void notify_on_destroy() override { RevokeDragDrop(get_wnd()); }
 
         bool do_drag_drop(WPARAM wp) override;
@@ -87,14 +83,21 @@ private:
         return fbh::as_optional(m_columns_list_view.get_selected_item_single());
     }
 
+    pfc::bit_array_bittable get_selection_mask() const;
+
+    void create_columns_list_view();
     void add_column_subscriptions(const PlaylistViewColumn::ptr& column);
     void add_column_list_subscriptions();
     void update_item_text(size_t index, ColumnListColumn list_column, const PlaylistViewColumn::ptr& playlist_column);
+    void enable_or_disable_edit_button() const;
 
     bool on_column_list_contextmenu(const POINT& pt, bool from_keyboard);
     void on_column_list_reorder(size_t old_index, size_t new_index);
+    bool can_move_selection_by_offset(int offset) const;
+    void move_selection_by_offset(int offset);
+    void move_selection_to_index(const pfc::bit_array& mask, size_t insert_mark);
     void add_column();
-    void delete_column(size_t index);
+    void delete_selection();
 
     HWND m_wnd{};
     PreferencesTabHelper m_helper{{IDC_TITLE1}};

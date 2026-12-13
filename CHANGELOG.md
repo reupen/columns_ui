@@ -9,7 +9,8 @@
   [[#1948](https://github.com/reupen/columns_ui/pull/1948),
   [#1952](https://github.com/reupen/columns_ui/pull/1952),
   [#1955](https://github.com/reupen/columns_ui/pull/1955),
-  [#1958](https://github.com/reupen/columns_ui/pull/1958)]
+  [#1958](https://github.com/reupen/columns_ui/pull/1958),
+- [#1961](https://github.com/reupen/columns_ui/pull/1961)]
 
   The new editor is resizeable and the playlist view updates in real-time when
   edits are made. The editor has no tabs so all options and fields are visible
@@ -53,7 +54,8 @@
 - A regression in version 3.5.0 that caused the playlist view, Filter panel,
   Item properties and the playlist switcher to show their own context menu when
   right-clicking on scroll bars instead of the scroll bar’s context menu was
-  fixed. [[#1951](https://github.com/reupen/columns_ui/pull/1951)]
+  fixed. [[#1951](https://github.com/reupen/columns_ui/pull/1951),
+  [#1960](https://github.com/reupen/columns_ui/pull/1960)]
 
 - The ‘Options – Buttons’ and ‘Select a command – Buttons’ dialogues no longer
   flicker when resized.
