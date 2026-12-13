@@ -8,7 +8,8 @@
   with a new pop-up column editor introduced.
   [[#1948](https://github.com/reupen/columns_ui/pull/1948),
   [#1952](https://github.com/reupen/columns_ui/pull/1952),
-  [#1955](https://github.com/reupen/columns_ui/pull/1955)]
+  [#1955](https://github.com/reupen/columns_ui/pull/1955),
+  [#1958](https://github.com/reupen/columns_ui/pull/1958)]
 
   The new editor is resizeable and the playlist view updates in real-time when
   edits are made. The editor has no tabs so all options and fields are visible

@@ -14,19 +14,23 @@ namespace cui::panels::playlist_view {
 namespace {
 
 constexpr GUID dialog_placement_id{0x4415678c, 0xf979, 0x4d54, {0x83, 0x52, 0x51, 0x75, 0x5d, 0xb0, 0x75, 0x48}};
+constexpr auto MSG_SAVE_CHANGES = WM_USER + 3;
 
-const dark::DialogDarkModeConfig dark_mode_config{
-    .button_ids = {IDC_PLAYLIST_FILTER_SYNTAX, IDC_REVERT_CHANGES, IDC_PICK_COLOUR, IDC_TOOLS, IDCANCEL, IDOK},
-    .checkbox_ids = {IDC_SHOW_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT},
+const dark::DialogDarkModeConfig dark_mode_config{.button_ids
+    = {IDC_PLAYLIST_FILTER_SYNTAX, IDC_REVERT_CHANGES, IDC_PICK_COLOUR, IDC_TOOLS, IDC_APPLY, IDCANCEL, IDOK},
+    .checkbox_ids = {IDC_SHOW_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT, IDC_AUTO_APPLY_SCRIPTS},
     .combo_box_ids = {IDC_ALIGNMENT, IDC_PLAYLIST_FILTER_TYPE},
     .edit_ids = {IDC_NAME, IDC_EDIT_FIELD, IDC_PLAYLIST_FILTER_STRING, IDC_DISPLAY_SCRIPT, IDC_STYLE_SCRIPT,
         IDC_SORTING_SCRIPT, IDC_COLOUR}};
 
-constexpr std::array hwnd_map_ctrl_ids = {IDC_SHOW_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT, IDC_ALIGNMENT,
-    IDC_PLAYLIST_FILTER_TYPE, IDC_NAME, IDC_EDIT_FIELD, IDC_PLAYLIST_FILTER_STRING, IDC_DISPLAY_SCRIPT,
-    IDC_STYLE_SCRIPT, IDC_SORTING_SCRIPT, IDC_COLOUR, IDC_REVERT_CHANGES, IDCANCEL, IDOK};
+constexpr std::array hwnd_map_ctrl_ids
+    = {IDC_SHOW_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT, IDC_ALIGNMENT, IDC_PLAYLIST_FILTER_TYPE, IDC_NAME,
+        IDC_EDIT_FIELD, IDC_PLAYLIST_FILTER_STRING, IDC_DISPLAY_SCRIPT, IDC_STYLE_SCRIPT, IDC_SORTING_SCRIPT,
+        IDC_COLOUR, IDC_AUTO_APPLY_SCRIPTS, IDC_APPLY, IDC_REVERT_CHANGES, IDCANCEL, IDOK};
 
 constexpr std::array script_ctrl_ids{IDC_DISPLAY_SCRIPT, IDC_STYLE_SCRIPT, IDC_SORTING_SCRIPT};
+
+cfg_bool last_auto_apply_scripts{{0x46a924f1, 0x71cd, 0x410b, {0x8f, 0x50, 0xcb, 0x39, 0xc8, 0x1c, 0x8c, 0x68}}, true};
 
 std::unordered_map<PlaylistViewColumn::ptr, HWND> open_editor_windows;
 
@@ -44,33 +48,107 @@ struct OriginalValues {
     std::optional<pfc::string8> playlist_filter_pattern;
 };
 
+struct DirtyFlags {
+    bool display_script{};
+    bool use_custom_style_script{};
+    bool style_script{};
+    bool use_custom_sorting_script{};
+    bool sorting_script{};
+
+    bool any_set() const
+    {
+        return display_script || use_custom_style_script || style_script || use_custom_sorting_script || sorting_script;
+    }
+};
+
+template <typename Value>
+struct Setting {
+    std::reference_wrapper<utils::Observable<Value>> column_value;
+    std::reference_wrapper<std::optional<Value>> original_value;
+    std::optional<std::reference_wrapper<bool>> dirty_flag;
+};
+
 struct ColumnsWidthEditorState {
     OriginalValues original_values{};
-    bool can_revert_changes{};
+    DirtyFlags dirty_flags{};
+    utils::Observable<bool> auto_apply_scripts{last_auto_apply_scripts};
+    utils::Observable<bool> can_revert_changes{};
     std::unordered_map<int, HWND> hwnd_map;
-    HWND revert_changes_wnd{};
     bool initialised{};
     std::shared_ptr<std::vector<EditorFontNotify>> editor_fonts;
     std::optional<utils::WindowResizeHelper> resize_helper;
     std::shared_ptr<utils::Subscriptions> subscriptions;
+    std::unordered_map<int, Setting<pfc::string8>> string_settings;
+    std::unordered_map<int, Setting<bool>> bool_settings;
 };
 
-void update_observable(ColumnsWidthEditorState& state, auto& original_value, auto& observable, const auto& value)
+void save_original_value(ColumnsWidthEditorState& state, auto& original_value, auto& observable)
 {
-    assert(!state.initialised || observable.get() != value);
+    if (original_value)
+        return;
+
+    original_value.emplace(observable.get());
+    state.can_revert_changes = true;
+}
+
+void update_observable(
+    ColumnsWidthEditorState& state, auto& original_value, auto& observable, auto&& value, bool was_dirty = false)
+{
+    assert(!state.initialised || observable.get() != value || was_dirty);
 
     if (!state.initialised || observable.get() == value)
         return;
 
-    if (!original_value)
-        original_value.emplace(observable.get());
+    save_original_value(state, original_value, observable);
+    observable.set(std::forward<decltype(value)>(value), &state);
+}
 
-    if (!state.can_revert_changes) {
-        EnableWindow(state.revert_changes_wnd, TRUE);
-        state.can_revert_changes = true;
+template <typename Value>
+void handle_setting_update(ColumnsWidthEditorState& state, Setting<Value>& setting, auto&& new_value)
+{
+    if (state.auto_apply_scripts || !setting.dirty_flag) {
+        update_observable(state, setting.original_value.get(), setting.column_value.get(),
+            std::forward<decltype(new_value)>(new_value));
+        return;
     }
 
-    observable.set(value, &state);
+    save_original_value(state, setting.original_value.get(), setting.column_value.get());
+
+    if (!state.dirty_flags.any_set())
+        EnableWindow(state.hwnd_map[IDC_APPLY], TRUE);
+
+    if (setting.dirty_flag)
+        setting.dirty_flag->get() = true;
+}
+
+void apply_scripts(ColumnsWidthEditorState& state)
+{
+    for (auto&& [id, setting] : state.bool_settings)
+        if (setting.dirty_flag && setting.dirty_flag->get())
+            update_observable(state, setting.original_value.get(), setting.column_value.get(),
+                Button_GetCheck(state.hwnd_map[id]) == BST_CHECKED, true);
+
+    for (auto&& [id, setting] : state.string_settings)
+        if (setting.dirty_flag && setting.dirty_flag->get())
+            update_observable(state, setting.original_value.get(), setting.column_value.get(),
+                uGetWindowText(state.hwnd_map[id]), true);
+
+    state.dirty_flags = {};
+}
+
+void set_control_value(HWND ctrl_wnd, const auto& value)
+{
+    if constexpr (std::is_same_v<std::decay_t<decltype(value)>, bool>)
+        Button_SetCheck(ctrl_wnd, value ? BST_CHECKED : BST_UNCHECKED);
+    else if constexpr (std::is_same_v<std::decay_t<decltype(value)>, pfc::string8>)
+        uSetWindowText(ctrl_wnd, value.c_str());
+    else
+        static_assert(false, "Unexpected type");
+}
+
+void enable_window_for_checkbox(HWND button_wnd, HWND enable_wnd)
+{
+    EnableWindow(enable_wnd, Button_GetCheck(button_wnd) == BST_CHECKED);
 }
 
 } // namespace
@@ -100,6 +178,29 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                 for (const auto id : dark_mode_config.edit_ids)
                     uih::enhance_edit_control(state.hwnd_map[id]);
 
+                state.bool_settings.insert_range(std::initializer_list<std::pair<int, Setting<bool>>>{
+                    {IDC_SHOW_COLUMN, {column->def.is_shown, state.original_values.is_shown, {}}},
+                    {IDC_CUSTOM_COLOUR,
+                        {column->def.use_custom_style_script, state.original_values.use_custom_style_script,
+                            state.dirty_flags.use_custom_style_script}},
+                    {IDC_CUSTOM_SORT,
+                        {column->def.use_custom_sorting_script, state.original_values.use_custom_sorting_script,
+                            state.dirty_flags.use_custom_sorting_script}}});
+
+                state.string_settings.insert_range(std::initializer_list<std::pair<int, Setting<pfc::string8>>>{
+                    {IDC_NAME, {column->def.title, state.original_values.title, {}}},
+                    {IDC_EDIT_FIELD, {column->def.edit_field, state.original_values.edit_field, {}}},
+                    {IDC_PLAYLIST_FILTER_STRING,
+                        {column->def.playlist_filter_pattern, state.original_values.playlist_filter_pattern, {}}},
+                    {IDC_DISPLAY_SCRIPT,
+                        {column->def.display_script, state.original_values.display_script,
+                            state.dirty_flags.display_script}},
+                    {IDC_STYLE_SCRIPT,
+                        {column->def.style_script, state.original_values.style_script, state.dirty_flags.style_script}},
+                    {IDC_SORTING_SCRIPT,
+                        {column->def.sorting_script, state.original_values.sorting_script,
+                            state.dirty_flags.sorting_script}}});
+
                 state.editor_fonts = std::make_shared<std::vector<EditorFontNotify>>();
 
                 for (const auto ctrl_id : script_ctrl_ids) {
@@ -120,32 +221,21 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                 for (const auto text : {L"Show on all playlists", L"Show only on playlists:", L"Hide on playlists:"})
                     SendDlgItemMessage(wnd, IDC_PLAYLIST_FILTER_TYPE, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(text));
 
-                const auto bind_edit_control = [&](auto& value, int id) {
+                const auto bind_control = [&](auto& value, int id) {
+                    const auto ctrl_wnd = state.hwnd_map[id];
+
                     state.subscriptions->bind(
-                        value, &state, [wnd, id](const auto& text) { uSetWindowText(GetDlgItem(wnd, id), text); });
+                        value, &state, [ctrl_wnd](const auto& value) { set_control_value(ctrl_wnd, value); });
                 };
 
-                bind_edit_control(column->def.title, IDC_NAME);
-                bind_edit_control(column->def.edit_field, IDC_EDIT_FIELD);
-                bind_edit_control(column->def.playlist_filter_pattern, IDC_PLAYLIST_FILTER_STRING);
-                bind_edit_control(column->def.display_script, IDC_DISPLAY_SCRIPT);
-                bind_edit_control(column->def.style_script, IDC_STYLE_SCRIPT);
-                bind_edit_control(column->def.sorting_script, IDC_SORTING_SCRIPT);
+                for (auto&& [id, setting] : state.string_settings)
+                    bind_control(setting.column_value.get(), id);
 
-                const auto bind_checkbox = [&](auto& value, int id) {
-                    state.subscriptions->bind(value, &state,
-                        [wnd, id](bool checked) { CheckDlgButton(wnd, id, checked ? BST_CHECKED : BST_UNCHECKED); });
-                };
+                for (auto&& [id, setting] : state.bool_settings)
+                    bind_control(setting.column_value.get(), id);
 
-                bind_checkbox(column->def.is_shown, IDC_SHOW_COLUMN);
-                bind_checkbox(column->def.use_custom_style_script, IDC_CUSTOM_COLOUR);
-                bind_checkbox(column->def.use_custom_sorting_script, IDC_CUSTOM_SORT);
-
-                state.subscriptions->bind(column->def.use_custom_style_script, nullptr,
-                    [wnd](bool enabled) { EnableWindow(GetDlgItem(wnd, IDC_STYLE_SCRIPT), enabled); });
-
-                state.subscriptions->bind(column->def.use_custom_sorting_script, nullptr,
-                    [wnd](bool enabled) { EnableWindow(GetDlgItem(wnd, IDC_SORTING_SCRIPT), enabled); });
+                enable_window_for_checkbox(state.hwnd_map[IDC_CUSTOM_COLOUR], state.hwnd_map[IDC_STYLE_SCRIPT]);
+                enable_window_for_checkbox(state.hwnd_map[IDC_CUSTOM_SORT], state.hwnd_map[IDC_SORTING_SCRIPT]);
 
                 state.subscriptions->bind(column->def.alignment, &state, [wnd](auto value) {
                     SendDlgItemMessage(wnd, IDC_ALIGNMENT, CB_SETCURSEL, static_cast<WPARAM>(value), 0);
@@ -158,7 +248,18 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                         EnableWindow(GetDlgItem(wnd, ctrl_id), value != WildcardFilterType::FILTER_NONE);
                 });
 
-                state.revert_changes_wnd = GetDlgItem(wnd, IDC_REVERT_CHANGES);
+                Button_SetCheck(
+                    state.hwnd_map[IDC_AUTO_APPLY_SCRIPTS], state.auto_apply_scripts ? BST_CHECKED : BST_UNCHECKED);
+
+                state.subscriptions->bind(state.auto_apply_scripts, &state, [&](bool value) {
+                    if (value)
+                        apply_scripts(state);
+
+                    EnableWindow(state.hwnd_map[IDC_APPLY], state.dirty_flags.any_set());
+                });
+
+                state.subscriptions->subscribe(state.can_revert_changes, &state,
+                    [&](bool value) { EnableWindow(state.hwnd_map[IDC_REVERT_CHANGES], value); });
 
                 state.resize_helper.emplace(wnd,
                     utils::WindowResizeHelper::ResizeConfigMap{
@@ -177,6 +278,8 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                         {IDC_COLOUR, utils::resize_flags::move_y},
                         {IDC_PICK_COLOUR, utils::resize_flags::move_y},
                         {IDC_TOOLS, utils::resize_flags::move_y},
+                        {IDC_AUTO_APPLY_SCRIPTS, utils::resize_flags::move_x_y},
+                        {IDC_APPLY, utils::resize_flags::move_x_y},
                         {IDC_REVERT_CHANGES, utils::resize_flags::move_y},
                         {IDCANCEL, utils::resize_flags::move_x_y},
                         {IDOK, utils::resize_flags::move_x_y},
@@ -188,19 +291,29 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                 return TRUE;
             }
             case WM_COMMAND: {
+                if (const auto iter = state.bool_settings.find(LOWORD(wp));
+                    iter != state.bool_settings.end() && HIWORD(wp) == BN_CLICKED) {
+                    auto& setting = iter->second;
+                    const auto new_value = Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED;
+                    handle_setting_update(state, setting, new_value);
+
+                    if (wp == IDC_CUSTOM_COLOUR)
+                        enable_window_for_checkbox(state.hwnd_map[IDC_CUSTOM_COLOUR], state.hwnd_map[IDC_STYLE_SCRIPT]);
+                    else if (wp == IDC_CUSTOM_SORT)
+                        enable_window_for_checkbox(state.hwnd_map[IDC_CUSTOM_SORT], state.hwnd_map[IDC_SORTING_SCRIPT]);
+
+                    return TRUE;
+                }
+
+                if (const auto iter = state.string_settings.find(LOWORD(wp));
+                    iter != state.string_settings.end() && HIWORD(wp) == EN_CHANGE) {
+                    auto& setting = iter->second;
+                    auto new_value = uGetWindowText(reinterpret_cast<HWND>(lp));
+                    handle_setting_update(state, setting, std::move(new_value));
+                    return TRUE;
+                }
+
                 switch (wp) {
-                case IDC_SHOW_COLUMN:
-                    update_observable(state, state.original_values.is_shown, column->def.is_shown,
-                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED);
-                    return TRUE;
-                case IDC_NAME | EN_CHANGE << 16:
-                    update_observable(state, state.original_values.title, column->def.title,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)));
-                    return TRUE;
-                case IDC_EDIT_FIELD | EN_CHANGE << 16:
-                    update_observable(state, state.original_values.edit_field, column->def.edit_field,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)));
-                    return TRUE;
                 case IDC_ALIGNMENT | CBN_SELCHANGE << 16:
                     if (const auto index = ComboBox_GetCurSel(reinterpret_cast<HWND>(lp)); index != CB_ERR)
                         update_observable(state, state.original_values.alignment, column->def.alignment,
@@ -211,38 +324,12 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                         update_observable(state, state.original_values.playlist_filter_mode,
                             column->def.playlist_filter_mode, static_cast<WildcardFilterType>(index));
                     return TRUE;
-                case IDC_PLAYLIST_FILTER_STRING | EN_CHANGE << 16:
-                    update_observable(state, state.original_values.playlist_filter_pattern,
-                        column->def.playlist_filter_pattern, uGetWindowText(reinterpret_cast<HWND>(lp)));
-                    return TRUE;
                 case IDC_PLAYLIST_FILTER_SYNTAX:
                     dark::modeless_info_box(wnd, "Playlist filter syntax",
                         "Enter the playlist names to match, separated by semicolons (;).\n"
                         "\n"
                         "Matching is case-insensitive. Wildcards (* and ?) are allowed.",
                         uih::InfoBoxType::Neutral);
-                    return TRUE;
-                case IDC_DISPLAY_SCRIPT | EN_CHANGE << 16:
-                    update_observable(state, state.original_values.display_script, column->def.display_script,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)));
-                    return TRUE;
-                case IDC_CUSTOM_COLOUR:
-                    update_observable(state, state.original_values.use_custom_style_script,
-                        column->def.use_custom_style_script,
-                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED);
-                    return TRUE;
-                case IDC_STYLE_SCRIPT | EN_CHANGE << 16:
-                    update_observable(state, state.original_values.style_script, column->def.style_script,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)));
-                    return TRUE;
-                case IDC_CUSTOM_SORT:
-                    update_observable(state, state.original_values.use_custom_sorting_script,
-                        column->def.use_custom_sorting_script,
-                        Button_GetCheck(reinterpret_cast<HWND>(lp)) == BST_CHECKED);
-                    return TRUE;
-                case IDC_SORTING_SCRIPT | EN_CHANGE << 16:
-                    update_observable(state, state.original_values.sorting_script, column->def.sorting_script,
-                        uGetWindowText(reinterpret_cast<HWND>(lp)));
                     return TRUE;
                 case IDC_PICK_COLOUR:
                     colour_code_gen(wnd, IDC_COLOUR, true, false);
@@ -282,6 +369,14 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                     collector.execute(menu.run(wnd, {rect.left, rect.bottom}));
                     return TRUE;
                 }
+                case IDC_AUTO_APPLY_SCRIPTS:
+                    state.auto_apply_scripts = Button_GetCheck(state.hwnd_map[LOWORD(wp)]) == BST_CHECKED;
+                    last_auto_apply_scripts = state.auto_apply_scripts;
+                    return TRUE;
+                case IDC_APPLY:
+                    apply_scripts(state);
+                    EnableWindow(state.hwnd_map[LOWORD(wp)], FALSE);
+                    return TRUE;
                 case IDC_REVERT_CHANGES: {
                     if (!state.can_revert_changes)
                         return TRUE;
@@ -293,26 +388,44 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                             target = *original;
                     };
 
-                    revert_value(column->def.title, state.original_values.title);
-                    revert_value(column->def.is_shown, state.original_values.is_shown);
-                    revert_value(column->def.edit_field, state.original_values.edit_field);
+                    const auto revert_value_with_dirty_flag
+                        = [&](int ctrl_id, auto&& target, auto&& original, auto&& dirty_flag) {
+                              if (!original)
+                                  return;
+
+                              if (dirty_flag && dirty_flag->get() && target.get() == *original) {
+                                  const auto ctrl_wnd = state.hwnd_map[ctrl_id];
+                                  set_control_value(ctrl_wnd, *original);
+                                  dirty_flag->get() = false;
+                                  return;
+                              }
+
+                              target = *original;
+                          };
+
+                    for (auto&& [id, setting] : state.bool_settings)
+                        revert_value_with_dirty_flag(
+                            id, setting.column_value.get(), setting.original_value.get(), setting.dirty_flag);
+
+                    for (auto&& [id, setting] : state.string_settings)
+                        revert_value_with_dirty_flag(
+                            id, setting.column_value.get(), setting.original_value.get(), setting.dirty_flag);
+
                     revert_value(column->def.alignment, state.original_values.alignment);
                     revert_value(column->def.playlist_filter_mode, state.original_values.playlist_filter_mode);
-                    revert_value(column->def.playlist_filter_pattern, state.original_values.playlist_filter_pattern);
-                    revert_value(column->def.display_script, state.original_values.display_script);
-                    revert_value(column->def.use_custom_style_script, state.original_values.use_custom_style_script);
-                    revert_value(column->def.style_script, state.original_values.style_script);
-                    revert_value(
-                        column->def.use_custom_sorting_script, state.original_values.use_custom_sorting_script);
-                    revert_value(column->def.sorting_script, state.original_values.sorting_script);
 
                     state.initialised = true;
 
-                    state.original_values = OriginalValues{};
+                    state.original_values = {};
+                    state.dirty_flags = {};
                     state.can_revert_changes = false;
-                    EnableWindow(state.revert_changes_wnd, FALSE);
 
-                    PlaylistView::g_on_columns_change();
+                    if (!state.auto_apply_scripts)
+                        EnableWindow(state.hwnd_map[IDC_APPLY], FALSE);
+
+                    enable_window_for_checkbox(state.hwnd_map[IDC_CUSTOM_COLOUR], state.hwnd_map[IDC_STYLE_SCRIPT]);
+                    enable_window_for_checkbox(state.hwnd_map[IDC_CUSTOM_SORT], state.hwnd_map[IDC_SORTING_SCRIPT]);
+
                     return TRUE;
                 }
                 case IDCANCEL:
@@ -321,8 +434,12 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                             g_columns.remove_column(*index);
                         }
                     }
-                    [[fallthrough]];
+                    DestroyWindow(wnd);
+                    return TRUE;
                 case IDOK:
+                    if (is_new)
+                        apply_scripts(state);
+
                     DestroyWindow(wnd);
                     return TRUE;
                 }
@@ -333,7 +450,14 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
             case WM_CLOSE:
                 SendMessage(wnd, WM_COMMAND, IDCANCEL, 0);
                 return TRUE;
+            case MSG_SAVE_CHANGES:
+                if (!is_new)
+                    apply_scripts(state);
+                return TRUE;
             case WM_DESTROY:
+                if (!is_new)
+                    apply_scripts(state);
+
                 config::dialog_placement_manager.deregister_window(wnd);
                 state.subscriptions.reset();
                 open_editor_windows.erase(column);
@@ -348,6 +472,12 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
 
     ShowWindow(wnd, SW_SHOWNORMAL);
     open_editor_windows.insert_or_assign(column, wnd);
+}
+
+void save_column_editors_before_shutdown()
+{
+    for (const auto wnd : open_editor_windows | std::ranges::views::values)
+        SendMessage(wnd, MSG_SAVE_CHANGES, 0, 0);
 }
 
 } // namespace cui::panels::playlist_view

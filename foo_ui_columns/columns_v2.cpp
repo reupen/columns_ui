@@ -2,6 +2,7 @@
 #include "columns_v2.h"
 
 #include "permutation_utils.h"
+#include "ng_playlist/column_editor.h"
 
 namespace cui::playlist_view {
 
@@ -354,7 +355,8 @@ bool ColumnList::move_down(size_t index)
 
 void ConfigColumns::get_data_raw(stream_writer* out, abort_callback& p_abort)
 {
-    // if (!cfg_nohscroll) playlist_view::g_save_columns(); FIXME
+    if (core_api::is_shutting_down())
+        cui::panels::playlist_view::save_column_editors_before_shutdown();
 
     size_t num = entries().get_count();
 
