@@ -19,12 +19,8 @@ uih::ListView::InsertItem make_insert_item(const PlaylistViewColumn::ptr& column
 
 } // namespace
 
-cfg_uint saved_selected_column(GUID{0x6b77648d, 0x35ec, 0xb125, {0x49, 0xea, 0xa2, 0xe6, 0xd8, 0xa8, 0xed, 0x0c}}, 0);
-
 void TabColumns::repopulate_column_list(bool is_initial)
 {
-    const auto selected_index = is_initial ? saved_selected_column : m_columns_list_view.get_selected_item_single();
-
     m_subscription_map.clear();
     m_columns_list_view.remove_all_items();
 
@@ -42,10 +38,7 @@ void TabColumns::repopulate_column_list(bool is_initial)
     for (auto&& column : g_columns.entries())
         add_column_subscriptions(column);
 
-    if (selected_index < g_columns.size()) {
-        m_columns_list_view.set_item_selected_single(gsl::narrow<size_t>(selected_index), false);
-        m_columns_list_view.ensure_visible(gsl::narrow<size_t>(selected_index));
-    }
+    enable_or_disable_edit_button();
 }
 
 INT_PTR TabColumns::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
@@ -54,27 +47,16 @@ INT_PTR TabColumns::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
     case WM_INITDIALOG: {
         m_wnd = wnd;
 
-        LOGFONT font{};
-        GetObject(GetWindowFont(wnd), sizeof(font), &font);
-        m_columns_list_view.set_font_from_log_font(font);
-        m_columns_list_view.create(wnd, {7, 30, 313, 215}, true);
-
+        create_columns_list_view();
         repopulate_column_list(true);
         add_column_list_subscriptions();
 
         ShowWindow(m_columns_list_view.get_wnd(), SW_SHOWNORMAL);
+        break;
     }
-
-    break;
     case WM_DESTROY: {
         m_subscription_map.clear();
         m_column_list_callback_tokens.clear();
-
-        const auto index = m_columns_list_view.get_selected_item_single();
-        if (index != std::numeric_limits<size_t>::max()) {
-            saved_selected_column = gsl::narrow<int>(index);
-        }
-
         m_columns_list_view.destroy();
         m_wnd = nullptr;
         break;
@@ -89,37 +71,17 @@ INT_PTR TabColumns::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
                 panels::playlist_view::show_column_editor(wnd, g_columns[*index]);
             break;
         case IDC_UP:
-            if (const auto index = get_selected_item_index())
-                g_columns.move_up(*index);
+            move_selection_by_offset(-1);
             break;
         case IDC_DOWN:
-            if (const auto index = get_selected_item_index())
-                g_columns.move_down(*index);
+            move_selection_by_offset(1);
             break;
         case IDC_DELETE:
-            if (const auto index = get_selected_item_index())
-                delete_column(*index);
+            delete_selection();
             break;
         }
     }
     return 0;
-}
-
-void TabColumns::ColumnsListView::notify_on_initialisation()
-{
-    CoreDarkListView::notify_on_initialisation();
-
-    set_selection_mode(SelectionMode::SingleRelaxed);
-    set_show_tooltips(false);
-    set_columns({{"Title", 105_spx}, {"Position", 60_spx}, {"Shown", 50_spx}, {"Display script", 200_spx}});
-}
-
-void TabColumns::ColumnsListView::notify_on_create()
-{
-    wil::com_ptr drop_target(new utils::SimpleListViewDropTarget(
-        this, [this](size_t old_index, size_t new_index) { m_tab.on_column_list_reorder(old_index, new_index); }));
-
-    RegisterDragDrop(get_wnd(), drop_target.get());
 }
 
 bool TabColumns::ColumnsListView::do_drag_drop(WPARAM wp)
@@ -132,20 +94,7 @@ bool TabColumns::ColumnsListView::do_drag_drop(WPARAM wp)
 
 void TabColumns::ColumnsListView::move_selection(int delta)
 {
-    const auto selection_index = fbh::as_optional(get_selected_item_single());
-
-    if (!selection_index)
-        return;
-
-    const auto new_index = std::clamp(
-        gsl::narrow<ptrdiff_t>(*selection_index) + delta, ptrdiff_t{}, gsl::narrow<ptrdiff_t>(get_item_count() - 1));
-
-    if (new_index == *selection_index)
-        return;
-
-    m_tab.on_column_list_reorder(*selection_index, gsl::narrow<size_t>(new_index));
-    set_item_selected_single(new_index, false);
-    ensure_visible(new_index);
+    m_tab.move_selection_by_offset(delta);
 }
 
 bool TabColumns::ColumnsListView::notify_create_inline_edit(const pfc::list_base_const_t<size_t>& indices,
@@ -170,6 +119,36 @@ void TabColumns::ColumnsListView::notify_save_inline_edit(const char* value)
         return;
 
     m_inline_edit_column->def.title = value;
+}
+
+pfc::bit_array_bittable TabColumns::get_selection_mask() const
+{
+    pfc::bit_array_bittable mask(m_columns_list_view.get_item_count());
+    m_columns_list_view.get_selection_state(mask);
+    return mask;
+}
+
+void TabColumns::create_columns_list_view()
+{
+    LOGFONT font{};
+    GetObject(GetWindowFont(m_wnd), sizeof(font), &font);
+    m_columns_list_view.set_font_from_log_font(font);
+
+    m_columns_list_view.set_selection_mode(uih::ListView::SelectionMode::Multiple);
+    m_columns_list_view.set_show_tooltips(false);
+    m_columns_list_view.set_columns(
+        {{"Title", 105_spx}, {"Position", 60_spx}, {"Shown", 50_spx}, {"Display script", 200_spx}});
+    m_columns_list_view.set_selection_changed_callback(
+        [this](const pfc::bit_array&, const pfc::bit_array&, uih::lv::notification_source_t) {
+            enable_or_disable_edit_button();
+        });
+
+    m_columns_list_view.create(m_wnd, {7, 30, 313, 215}, true);
+
+    wil::com_ptr drop_target(new utils::SimpleListViewDropTarget(&m_columns_list_view,
+        [this](const pfc::bit_array& mask, size_t insert_mark) { move_selection_to_index(mask, insert_mark); }));
+
+    RegisterDragDrop(m_columns_list_view.get_wnd(), drop_target.get());
 }
 
 void TabColumns::add_column_subscriptions(const PlaylistViewColumn::ptr& column)
@@ -206,37 +185,46 @@ void TabColumns::add_column_list_subscriptions()
             m_columns_list_view.invalidate_column(WI_EnumValue(ColumnListColumn::Index));
         }));
 
-    m_column_list_callback_tokens.emplace_back(
-        g_columns.add_column_removed_callback(this, [this](auto&& index, auto&& column) {
-            assert(index < m_columns_list_view.get_item_count());
+    m_column_list_callback_tokens.emplace_back(g_columns.add_columns_removed_callback(
+        this, [this](const pfc::bit_array& mask, const std::span<const PlaylistViewColumn::ptr>& removed_columns) {
+            const auto item_count = m_columns_list_view.get_item_count();
 
-            const auto selected_item_index = m_columns_list_view.get_selected_item_single();
-            m_columns_list_view.remove_item(index);
-            m_subscription_map.erase(column);
+            assert(mask.calc_count(true, 0, item_count) == removed_columns.size());
 
-            if (index < g_columns.size()) {
-                for (auto iter_index : std::views::iota(index, m_columns_list_view.get_item_count()))
-                    update_item_text(iter_index, ColumnListColumn::Index, g_columns[iter_index]);
+            const auto selected_count = m_columns_list_view.get_selection_count();
 
-                m_columns_list_view.invalidate_column(WI_EnumValue(ColumnListColumn::Index));
+            m_columns_list_view.remove_items(mask);
+
+            for (const auto& column : removed_columns)
+                m_subscription_map.erase(column);
+
+            enable_or_disable_edit_button();
+
+            const auto new_item_count = m_columns_list_view.get_item_count();
+
+            for (const auto index : std::views::iota(size_t{}, new_item_count))
+                update_item_text(index, ColumnListColumn::Index, g_columns[index]);
+
+            m_columns_list_view.invalidate_column(WI_EnumValue(ColumnListColumn::Index));
+
+            if (new_item_count > 0 && selected_count > 0 && m_columns_list_view.get_selection_count() == 0) {
+                const auto first_removed = mask.find_first(true, 0, item_count);
+
+                m_columns_list_view.set_item_selected_single(
+                    std::min(first_removed > 0 ? first_removed - 1 : 0, new_item_count - 1));
             }
-
-            if (selected_item_index != index)
-                return;
-
-            if (index > 0)
-                m_columns_list_view.set_item_selected_single(index - 1);
-            else if (m_columns_list_view.get_item_count() > 0)
-                m_columns_list_view.set_item_selected_single(0);
         }));
 
     m_column_list_callback_tokens.emplace_back(
-        g_columns.add_columns_reordered_callback(this, [&](const size_t* new_order) {
+        g_columns.add_columns_reordered_callback(this, [this](const size_t* new_order) {
             assert(g_columns.size() == m_columns_list_view.get_item_count());
 
-            const auto selected_item = m_columns_list_view.get_selected_item_single();
-
             const auto count = g_columns.size();
+            const auto focused_before = m_columns_list_view.get_focus_item_optional();
+
+            pfc::bit_array_bittable selected_before(count);
+            m_columns_list_view.get_selection_state(selected_before);
+
             for (size_t index{}; index < count;) {
                 if (new_order[index] == index) {
                     ++index;
@@ -255,15 +243,31 @@ void TabColumns::add_column_list_subscriptions()
                 m_columns_list_view.replace_items(first, insert_items.size(), insert_items.data());
             }
 
-            if (selected_item < g_columns.size() && new_order[selected_item] != selected_item) {
-                std::span new_order_span(new_order, g_columns.size());
-                const auto iter = ranges::find(new_order_span, selected_item);
-                m_columns_list_view.set_item_selected_single(iter - new_order_span.begin());
+            std::vector<size_t> new_positions(count);
+            for (const auto index : std::views::iota(0uz, count))
+                new_positions[new_order[index]] = index;
+
+            pfc::bit_array_bittable selected_after(count);
+
+            for (const auto index : std::views::iota(0uz, count)) {
+                if (!selected_before[index])
+                    continue;
+
+                const auto new_index = new_positions[index];
+                selected_after.set(new_index, true);
+            }
+
+            m_columns_list_view.set_selection_state(pfc::bit_array_true(), selected_after);
+
+            if (focused_before && *focused_before < count) {
+                const auto focused_after = new_positions[*focused_before];
+                m_columns_list_view.set_focus_item(focused_after);
+                m_columns_list_view.ensure_visible(focused_after);
             }
         }));
 
     m_column_list_callback_tokens.emplace_back(
-        g_columns.add_column_all_replaced_callback(this, [&]() { repopulate_column_list(); }));
+        g_columns.add_all_columns_replaced_callback(this, [&]() { repopulate_column_list(); }));
 }
 
 void TabColumns::update_item_text(
@@ -290,9 +294,14 @@ void TabColumns::update_item_text(
     }();
 }
 
+void TabColumns::enable_or_disable_edit_button() const
+{
+    EnableWindow(GetDlgItem(m_wnd, IDC_EDIT), m_columns_list_view.get_selection_count() == 1);
+}
+
 bool TabColumns::on_column_list_contextmenu(const POINT& pt, bool from_keyboard)
 {
-    auto get_selected_item_index = [&] { return fbh::as_optional(m_columns_list_view.get_selected_item_single()); };
+    const auto selection_count = m_columns_list_view.get_selection_count();
     const auto initial_item_index = get_selected_item_index();
 
     uih::Menu menu;
@@ -303,36 +312,27 @@ bool TabColumns::on_column_list_contextmenu(const POINT& pt, bool from_keyboard)
         menu.append_command(collector.add([this, column] { panels::playlist_view::show_column_editor(m_wnd, column); }),
             L"Edit", {.is_default = true});
 
-        if (*initial_item_index > 0)
-            menu.append_command(collector.add([this, &get_selected_item_index, initial_item_index] {
-                if (const auto updated_index = get_selected_item_index(); updated_index == initial_item_index)
-                    g_columns.move_up(*updated_index);
-            }),
-                L"Move up");
-
-        if (*initial_item_index + 1 < g_columns.size())
-            menu.append_command(collector.add([this, &get_selected_item_index, initial_item_index] {
-                if (const auto updated_index = get_selected_item_index(); updated_index == initial_item_index)
-                    g_columns.move_down(*updated_index);
-            }),
-                L"Move down");
-
-        menu.append_command(collector.add([this, &get_selected_item_index, &initial_item_index] {
-            if (const auto updated_index = get_selected_item_index(); updated_index == initial_item_index)
-                m_columns_list_view.activate_inline_editing(*updated_index, 0);
+        menu.append_command(collector.add([this, index = *initial_item_index] {
+            m_columns_list_view.activate_inline_editing(index, 0);
         }),
             L"Rename");
-
-        menu.append_command(collector.add([this, &get_selected_item_index, initial_item_index] {
-            if (const auto updated_index = get_selected_item_index(); updated_index == initial_item_index)
-                delete_column(*updated_index);
-        }),
-            L"Delete");
 
         menu.append_separator();
     }
 
-    menu.append_command(collector.add([this, &get_selected_item_index] { add_column(); }), L"New…");
+    if (selection_count) {
+        if (can_move_selection_by_offset(-1))
+            menu.append_command(collector.add([this] { move_selection_by_offset(-1); }), L"Move up");
+
+        if (can_move_selection_by_offset(1))
+            menu.append_command(collector.add([this] { move_selection_by_offset(1); }), L"Move down");
+
+        menu.append_command(collector.add([this] { delete_selection(); }), L"Delete");
+
+        menu.append_separator();
+    }
+
+    menu.append_command(collector.add([this] { add_column(); }), L"New…");
 
     menu_helpers::win32_auto_mnemonics(menu.get());
 
@@ -350,32 +350,102 @@ void TabColumns::on_column_list_reorder(size_t old_index, size_t new_index)
     g_columns.reorder(permutation.data());
 }
 
+bool TabColumns::can_move_selection_by_offset(int offset) const
+{
+    const auto count = m_columns_list_view.get_item_count();
+
+    if (count == 0)
+        return false;
+
+    const auto mask = get_selection_mask();
+
+    std::vector<size_t> permutation(count);
+    pfc::create_move_items_permutation(permutation.data(), count, mask, offset);
+
+    return !std::ranges::equal(permutation, std::views::iota(0uz, count));
+}
+
+void TabColumns::move_selection_by_offset(int offset)
+{
+    const auto count = m_columns_list_view.get_item_count();
+
+    if (count == 0)
+        return;
+
+    const auto mask = get_selection_mask();
+
+    std::vector<size_t> permutation(count);
+    pfc::create_move_items_permutation(permutation.data(), count, mask, offset);
+
+    if (std::ranges::equal(permutation, std::views::iota(0uz, count)))
+        return;
+
+    g_columns.reorder(permutation.data());
+}
+
+void TabColumns::move_selection_to_index(const pfc::bit_array& mask, size_t insert_mark)
+{
+    const auto count = m_columns_list_view.get_item_count();
+
+    std::vector<size_t> permutation(count);
+
+    if (!pfc::create_drop_permutation(permutation.data(), count, mask, insert_mark))
+        return;
+
+    g_columns.reorder(permutation.data());
+}
+
 void TabColumns::add_column()
 {
     const PlaylistViewColumn::ptr column = std::make_shared<PlaylistViewColumn>();
     column->def.title = "New column";
 
-    const auto index = get_selected_item_index();
-    const size_t insert_index = g_columns.insert_column(index ? *index + 1 : g_columns.size(), column);
+    size_t insert_index = g_columns.size();
 
-    m_columns_list_view.set_item_selected_single(insert_index);
-    m_columns_list_view.ensure_visible(insert_index);
+    for (const auto index : std::views::iota(0uz, m_columns_list_view.get_item_count()) | std::views::reverse) {
+        if (m_columns_list_view.get_item_selected(index)) {
+            insert_index = index + 1;
+            break;
+        }
+    }
+
+    const size_t new_index = g_columns.insert_column(insert_index, column);
+
+    m_columns_list_view.set_item_selected_single(new_index);
+    m_columns_list_view.ensure_visible(new_index);
 
     panels::playlist_view::show_column_editor(m_wnd, column, true);
 }
 
-void TabColumns::delete_column(size_t index)
+void TabColumns::delete_selection()
 {
-    assert(index < g_columns.size());
+    const auto item_count = m_columns_list_view.get_item_count();
+    const auto mask = get_selection_mask();
+    const auto selection = std::views::iota(0uz, item_count)
+        | std::views::filter([&](auto index) { return mask[index]; })
+        | std::views::transform([&](auto index) { return g_columns[index]; }) | std::ranges::to<std::vector>();
 
-    const auto column = g_columns[index];
+    if (selection.size() == 0)
+        return;
 
-    if (dark::modal_info_box(m_wnd, "Delete column",
-            std::format("Are you sure you want to delete the column ‘{}’?", column->def.title.get().c_str()).c_str(),
-            uih::InfoBoxType::Neutral, uih::InfoBoxModalType::YesNo)) {
-        if (const auto refreshed_index = fbh::as_optional(g_columns.entries().find_item(column)))
-            g_columns.remove_column(*refreshed_index);
-    }
+    const auto message = [&] {
+        if (selection.size() == 1)
+            return std::format(
+                "Are you sure you want to delete the column ‘{}’?", selection[0]->def.title.get().c_str());
+
+        if (selection.size() == 2)
+            return std::format("Are you sure you want to delete columns ‘{}’ and ‘{}’?",
+                selection[0]->def.title.get().c_str(), selection[1]->def.title.get().c_str());
+
+        return std::format("Are you sure you want to delete ‘{}’ and {} more columns?",
+            selection[0]->def.title.get().c_str(), selection.size() - 1);
+    }();
+
+    if (!dark::modal_info_box(m_wnd, selection.size() == 1 ? "Delete column" : "Delete columns", message.c_str(),
+            uih::InfoBoxType::Neutral, uih::InfoBoxModalType::YesNo))
+        return;
+
+    g_columns.remove_columns(mask);
 }
 
 } // namespace cui::prefs

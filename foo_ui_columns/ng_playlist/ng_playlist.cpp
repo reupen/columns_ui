@@ -439,13 +439,13 @@ void PlaylistView::subscribe_to_column_list_changes()
         g_columns.add_column_added_callback(this, [&](auto&& index, auto&& column) { on_columns_change(); }));
 
     m_column_list_callback_tokens.emplace_back(
-        g_columns.add_column_removed_callback(this, [&](auto&& index, auto&& column) { on_columns_change(); }));
+        g_columns.add_columns_removed_callback(this, [&](auto&& mask, auto&& columns) { on_columns_change(); }));
 
     m_column_list_callback_tokens.emplace_back(
         g_columns.add_columns_reordered_callback(this, [&](auto* order) { on_columns_change(); }));
 
     m_column_list_callback_tokens.emplace_back(
-        g_columns.add_column_all_replaced_callback(this, [&] { on_columns_change(); }));
+        g_columns.add_all_columns_replaced_callback(this, [&] { on_columns_change(); }));
 }
 
 void PlaylistView::set_group_info_area_size()

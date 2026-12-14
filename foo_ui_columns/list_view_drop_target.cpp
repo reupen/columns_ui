@@ -164,44 +164,57 @@ HRESULT STDMETHODCALLTYPE SimpleListViewDropTarget::DragLeave()
 HRESULT STDMETHODCALLTYPE SimpleListViewDropTarget::Drop(
     IDataObject* pDataObj, DWORD grfKeyState, POINTL ptl, DWORD* pdwEffect)
 {
+    auto _ = wil::scope_exit([&] {
+        m_data_object.reset();
+        m_list_view->remove_insert_mark();
+        m_list_view->destroy_timer_scroll_up();
+        m_list_view->destroy_timer_scroll_down();
+    });
+
     POINT screen_pt{ptl.x, ptl.y};
 
     if (m_drop_target_helper)
         m_drop_target_helper->Drop(pDataObj, &screen_pt, *pdwEffect);
 
     *pdwEffect = DROPEFFECT_NONE;
-    if (check_data_object(pDataObj)) {
-        *pdwEffect = DROPEFFECT_MOVE;
-        const auto old_index = fbh::as_optional(m_list_view->get_selected_item_single());
 
-        uih::ListView::HitTestResult hit_result{};
+    if (!check_data_object(pDataObj) || m_list_view->get_selection_count(1) == 0)
+        return S_OK;
 
-        POINT client_pt{screen_pt};
-        ScreenToClient(m_list_view->get_wnd(), &client_pt);
+    *pdwEffect = DROPEFFECT_MOVE;
 
-        m_list_view->hit_test_ex(client_pt, hit_result);
+    uih::ListView::HitTestResult hit_result{};
 
-        std::optional<size_t> new_index;
+    POINT client_pt{screen_pt};
+    ScreenToClient(m_list_view->get_wnd(), &client_pt);
 
-        if (should_drop(hit_result))
-            new_index = hit_result.insertion_index;
+    m_list_view->hit_test_ex(client_pt, hit_result);
 
-        if (new_index && new_index > old_index)
-            --*new_index;
+    if (!should_drop(hit_result))
+        return S_OK;
 
-        const auto item_count = m_list_view->get_item_count();
-
-        if (new_index && old_index && new_index != old_index && old_index < item_count) {
-            m_on_order_changed(*old_index, *new_index);
-            m_list_view->set_item_selected_single(*new_index);
-            m_list_view->ensure_visible(*new_index);
-        }
+    if (m_on_multi_select_order_changed) {
+        pfc::bit_array_bittable mask(m_list_view->get_item_count());
+        m_list_view->get_selection_state(mask);
+        m_on_multi_select_order_changed(mask, hit_result.insertion_index);
+        return S_OK;
     }
 
-    m_data_object.reset();
-    m_list_view->remove_insert_mark();
-    m_list_view->destroy_timer_scroll_up();
-    m_list_view->destroy_timer_scroll_down();
+    const auto old_index = m_list_view->get_selected_item_single();
+
+    auto new_index = hit_result.insertion_index;
+
+    if (new_index > old_index)
+        --new_index;
+
+    const auto item_count = m_list_view->get_item_count();
+
+    if (new_index != old_index && old_index < item_count) {
+        m_on_single_select_order_changed(old_index, new_index);
+        m_list_view->set_item_selected_single(new_index);
+        m_list_view->ensure_visible(new_index);
+    }
+
     return S_OK;
 }
 

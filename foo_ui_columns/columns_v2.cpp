@@ -280,11 +280,29 @@ void ColumnList::remove_column(size_t index, const void* tag)
     if (index >= m_columns.size())
         return;
 
-    const auto column = m_columns.remove_by_idx(index);
+    pfc::bit_array_bittable mask(m_columns.size());
+    mask.set(index, true);
+
+    remove_columns(mask, tag);
+}
+
+void ColumnList::remove_columns(const pfc::bit_array& mask, const void* tag)
+{
+    const auto removed_columns = std::views::iota(0uz, m_columns.size())
+        | std::views::filter([&](auto index) { return mask[index]; })
+        | std::views::transform([&](auto index) { return g_columns[index]; }) | std::ranges::to<std::vector>();
+
+    if (removed_columns.size() == 0)
+        return;
+
+    for (const auto index : std::views::iota(0uz, m_columns.size()) | std::views::reverse) {
+        if (mask[index])
+            m_columns.remove_by_idx(index);
+    }
 
     for (const auto callbacks_copy = m_removed_callbacks; auto&& callback_state : callbacks_copy)
         if (!tag || tag != callback_state->tag)
-            callback_state->callback(index, column);
+            callback_state->callback(mask, removed_columns);
 }
 
 void ColumnList::reorder(const size_t* permutation, const void* tag)
@@ -294,17 +312,6 @@ void ColumnList::reorder(const size_t* permutation, const void* tag)
     for (const auto callbacks_copy = m_reordered_callbacks; auto&& callback_state : callbacks_copy)
         if (!tag || tag != callback_state->tag)
             callback_state->callback(permutation);
-}
-
-bool ColumnList::move_up(size_t index)
-{
-    const auto count = m_columns.get_count();
-    if (index > 0 && index < count) {
-        const auto permutation = cui::utils::create_shift_item_permutation(index, index - 1, size());
-        reorder(permutation.data());
-        return true;
-    }
-    return false;
 }
 
 bool ColumnList::move(size_t from, size_t to)
@@ -325,7 +332,8 @@ mmh::EventToken::Ptr ColumnList::add_column_added_callback(const void* tag, Colu
     return mmh::make_event_token(m_added_callbacks, CallbackState{tag, std::move(callback)});
 }
 
-mmh::EventToken::Ptr ColumnList::add_column_removed_callback(const void* tag, ColumnListColumnRemovedCallback callback)
+mmh::EventToken::Ptr ColumnList::add_columns_removed_callback(
+    const void* tag, ColumnListColumnsRemovedCallback callback)
 {
     return mmh::make_event_token(m_removed_callbacks, CallbackState{tag, std::move(callback)});
 }
@@ -336,21 +344,10 @@ mmh::EventToken::Ptr ColumnList::add_columns_reordered_callback(
     return mmh::make_event_token(m_reordered_callbacks, CallbackState{tag, std::move(callback)});
 }
 
-mmh::EventToken::Ptr ColumnList::add_column_all_replaced_callback(
-    const void* tag, ColumnListColumnAllReplacedCallback callback)
+mmh::EventToken::Ptr ColumnList::add_all_columns_replaced_callback(
+    const void* tag, ColumnListAllColumnsReplacedCallback callback)
 {
     return mmh::make_event_token(m_all_replaced_callbacks, CallbackState{tag, std::move(callback)});
-}
-
-bool ColumnList::move_down(size_t index)
-{
-    const auto count = m_columns.get_count();
-    if (count > 0 && index < count - 1) {
-        const auto permutation = cui::utils::create_shift_item_permutation(index, index + 1, size());
-        reorder(permutation.data());
-        return true;
-    }
-    return false;
 }
 
 void ConfigColumns::get_data_raw(stream_writer* out, abort_callback& p_abort)

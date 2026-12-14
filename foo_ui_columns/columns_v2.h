@@ -60,9 +60,10 @@ private:
 using ColumnListCRef = const pfc::list_base_const_t<PlaylistViewColumn::ptr>&;
 
 using ColumnListColumnAddedCallback = std::function<void(size_t index, const PlaylistViewColumn::ptr& column)>;
-using ColumnListColumnRemovedCallback = std::function<void(size_t index, const PlaylistViewColumn::ptr& column)>;
+using ColumnListColumnsRemovedCallback
+    = std::function<void(const pfc::bit_array& mask, const std::span<const PlaylistViewColumn::ptr>& removed_columns)>;
 using ColumnListColumnsReorderedCallback = std::function<void(const size_t* new_order)>;
-using ColumnListColumnAllReplacedCallback = std::function<void()>;
+using ColumnListAllColumnsReplacedCallback = std::function<void()>;
 
 class ColumnList {
 public:
@@ -74,17 +75,16 @@ public:
     void set_entries(pfc::list_t<PlaylistViewColumn::ptr> columns, const void* tag = nullptr);
     size_t insert_column(size_t index, PlaylistViewColumn::ptr column, const void* tag = nullptr);
     void remove_column(size_t index, const void* tag = nullptr);
+    void remove_columns(const pfc::bit_array& mask, const void* tag = nullptr);
 
     void reorder(const size_t* permutation, const void* tag = nullptr);
-    bool move_up(size_t index);
-    bool move_down(size_t index);
     bool move(size_t from, size_t to);
 
     mmh::EventToken::Ptr add_column_added_callback(const void* tag, ColumnListColumnAddedCallback callback);
-    mmh::EventToken::Ptr add_column_removed_callback(const void* tag, ColumnListColumnRemovedCallback callback);
+    mmh::EventToken::Ptr add_columns_removed_callback(const void* tag, ColumnListColumnsRemovedCallback callback);
     mmh::EventToken::Ptr add_columns_reordered_callback(const void* tag, ColumnListColumnsReorderedCallback callback);
-    mmh::EventToken::Ptr add_column_all_replaced_callback(
-        const void* tag, ColumnListColumnAllReplacedCallback callback);
+    mmh::EventToken::Ptr add_all_columns_replaced_callback(
+        const void* tag, ColumnListAllColumnsReplacedCallback callback);
 
 private:
     template <typename Callback>
@@ -98,9 +98,9 @@ private:
     pfc::list_t<PlaylistViewColumn::ptr> m_columns;
 
     std::vector<CallbackState<ColumnListColumnAddedCallback>::Ptr> m_added_callbacks;
-    std::vector<CallbackState<ColumnListColumnRemovedCallback>::Ptr> m_removed_callbacks;
+    std::vector<CallbackState<ColumnListColumnsRemovedCallback>::Ptr> m_removed_callbacks;
     std::vector<CallbackState<ColumnListColumnsReorderedCallback>::Ptr> m_reordered_callbacks;
-    std::vector<CallbackState<ColumnListColumnAllReplacedCallback>::Ptr> m_all_replaced_callbacks;
+    std::vector<CallbackState<ColumnListAllColumnsReplacedCallback>::Ptr> m_all_replaced_callbacks;
 };
 
 class ConfigColumns
