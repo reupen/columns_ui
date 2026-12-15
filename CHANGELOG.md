@@ -32,6 +32,25 @@
   in real-time. This is primarily intended to be used when auto-sizing columns
   is enabled.
 
+- A new ‘Pin column to header context menu’ option has been added to playlist
+  view columns. [[#1969](https://github.com/reupen/columns_ui/pull/1969)]
+
+  This controls which columns appear at the top level in the playlist view
+  header context menu.
+
+  In the playlist view header context menu, the column right-clicked on appears
+  at the top level in the header context menu, followed by pinned columns sorted
+  alphabetically.
+
+  Any other unpinned columns appear in a submenu, sorted alphabetically.
+
+  Column menu items are also now shown when right-clicking in empty space in the
+  header.
+
+- Selection sorting commands in the playlist view header context menu are now
+  shown only if Shift is held while right-clicking.
+  [[#1969](https://github.com/reupen/columns_ui/pull/1969)]
+
 - Some improvements were made to the fallback main menu (shown when pressing Alt
   without the menu toolbar enabled)
   [[#1928](https://github.com/reupen/columns_ui/pull/1928)]:

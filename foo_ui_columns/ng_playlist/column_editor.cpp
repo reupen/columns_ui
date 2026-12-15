@@ -18,14 +18,14 @@ constexpr auto MSG_SAVE_CHANGES = WM_USER + 3;
 
 const dark::DialogDarkModeConfig dark_mode_config{.button_ids
     = {IDC_PLAYLIST_FILTER_SYNTAX, IDC_REVERT_CHANGES, IDC_PICK_COLOUR, IDC_TOOLS, IDC_APPLY, IDCANCEL, IDOK},
-    .checkbox_ids = {IDC_SHOW_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT, IDC_AUTO_APPLY_SCRIPTS},
+    .checkbox_ids = {IDC_SHOW_COLUMN, IDC_PIN_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT, IDC_AUTO_APPLY_SCRIPTS},
     .combo_box_ids = {IDC_ALIGNMENT, IDC_PLAYLIST_FILTER_TYPE},
     .edit_ids = {IDC_NAME, IDC_EDIT_FIELD, IDC_PLAYLIST_FILTER_STRING, IDC_DISPLAY_SCRIPT, IDC_STYLE_SCRIPT,
         IDC_SORTING_SCRIPT, IDC_COLOUR}};
 
 constexpr std::array hwnd_map_ctrl_ids
-    = {IDC_SHOW_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT, IDC_ALIGNMENT, IDC_PLAYLIST_FILTER_TYPE, IDC_NAME,
-        IDC_EDIT_FIELD, IDC_PLAYLIST_FILTER_STRING, IDC_DISPLAY_SCRIPT, IDC_STYLE_SCRIPT, IDC_SORTING_SCRIPT,
+    = {IDC_SHOW_COLUMN, IDC_PIN_COLUMN, IDC_CUSTOM_COLOUR, IDC_CUSTOM_SORT, IDC_ALIGNMENT, IDC_PLAYLIST_FILTER_TYPE,
+        IDC_NAME, IDC_EDIT_FIELD, IDC_PLAYLIST_FILTER_STRING, IDC_DISPLAY_SCRIPT, IDC_STYLE_SCRIPT, IDC_SORTING_SCRIPT,
         IDC_COLOUR, IDC_AUTO_APPLY_SCRIPTS, IDC_APPLY, IDC_REVERT_CHANGES, IDCANCEL, IDOK};
 
 constexpr std::array script_ctrl_ids{IDC_DISPLAY_SCRIPT, IDC_STYLE_SCRIPT, IDC_SORTING_SCRIPT};
@@ -37,6 +37,7 @@ std::unordered_map<PlaylistViewColumn::ptr, HWND> open_editor_windows;
 struct OriginalValues {
     std::optional<pfc::string8> title;
     std::optional<bool> is_shown;
+    std::optional<bool> is_pinned;
     std::optional<pfc::string8> display_script;
     std::optional<pfc::string8> edit_field;
     std::optional<bool> use_custom_style_script;
@@ -180,6 +181,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
 
                 state.bool_settings.insert_range(std::initializer_list<std::pair<int, Setting<bool>>>{
                     {IDC_SHOW_COLUMN, {column->def.is_shown, state.original_values.is_shown, {}}},
+                    {IDC_PIN_COLUMN, {column->def.is_pinned, state.original_values.is_pinned, {}}},
                     {IDC_CUSTOM_COLOUR,
                         {column->def.use_custom_style_script, state.original_values.use_custom_style_script,
                             state.dirty_flags.use_custom_style_script}},

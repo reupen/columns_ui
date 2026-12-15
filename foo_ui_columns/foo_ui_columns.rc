@@ -822,6 +822,8 @@ CAPTION " "
 FONT 8, "Segoe UI", 400, 0, 0x0
 BEGIN
     CONTROL         "Show column",IDC_SHOW_COLUMN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,7,57,10
+    CONTROL         "Pin column to header context menu",IDC_PIN_COLUMN,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,83,7,138,10
     LTEXT           "Title",IDC_STATIC,12,20,19,8
     EDITTEXT        IDC_NAME,12,30,100,12,ES_AUTOHSCROLL
     LTEXT           "Inline editing field",IDC_EDIT_FIELD_LABEL,119,20,77,8

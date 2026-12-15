@@ -38,7 +38,8 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
         identifier_resize,
         identifier_show,
         identifier_edit_field,
-        identifier_width_dpi
+        identifier_width_dpi,
+        identifier_is_pinned
     };
     void get_name(pfc::string_base& p_out) const override { p_out = "Columns"; }
     const GUID& get_group() const override { return fcl::groups::titles_playlist_view_id; }
@@ -73,6 +74,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
             w.write_item(identifier_resize, g_columns[i]->def.weight.get());
             w.write_item(identifier_width, g_columns[i]->def.width.get().value);
             w.write_item(identifier_width_dpi, g_columns[i]->def.width.get().dpi);
+            w.write_item(identifier_is_pinned, g_columns[i]->def.is_pinned.get());
 
             out.write_item(identifier_column, sw.m_data.get_ptr(), gsl::narrow<uint32_t>(sw.m_data.get_size()));
         }
@@ -150,6 +152,9 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
                     break;
                 case identifier_show:
                     reader2.read_item(item.is_shown);
+                    break;
+                case identifier_is_pinned:
+                    reader2.read_item(item.is_pinned);
                     break;
                 default:
                     reader2.skip(element_size);
