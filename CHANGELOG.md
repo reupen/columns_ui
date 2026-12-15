@@ -10,7 +10,8 @@
   [#1952](https://github.com/reupen/columns_ui/pull/1952),
   [#1955](https://github.com/reupen/columns_ui/pull/1955),
   [#1958](https://github.com/reupen/columns_ui/pull/1958),
-- [#1961](https://github.com/reupen/columns_ui/pull/1961)]
+  [#1961](https://github.com/reupen/columns_ui/pull/1961),
+  [#1964](https://github.com/reupen/columns_ui/pull/1964)]
 
   The new editor is resizeable and the playlist view updates in real-time when
   edits are made. The editor has no tabs so all options and fields are visible
@@ -57,7 +58,7 @@
   fixed. [[#1951](https://github.com/reupen/columns_ui/pull/1951),
   [#1960](https://github.com/reupen/columns_ui/pull/1960)]
 
-- A bug where buttons in some dialogues had unwanted borders was fixed.
+- A bug where buttons in some dialogues had an unwanted second border was fixed.
   [[#1963](https://github.com/reupen/columns_ui/pull/1963)]
 
   (This was more noticeable in dark mode.)
