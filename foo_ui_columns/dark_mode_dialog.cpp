@@ -16,6 +16,7 @@ public:
 
 private:
     [[nodiscard]] std::optional<INT_PTR> handle_wm_notify(HWND wnd, LPNMHDR lpnm);
+    void create_background_brushes();
     void on_dark_mode_change();
     void apply_dark_mode_attributes();
     void set_combobox_theme(auto&& ids, bool is_dark) const;
@@ -30,11 +31,23 @@ private:
 
     HWND m_wnd{};
     wil::unique_hbrush m_main_background_brush;
+    wil::unique_hbrush m_bottom_background_brush;
     wil::unique_hbrush m_edit_background_brush;
     wil::unique_htheme m_button_theme;
     DialogDarkModeConfig m_config;
     mmh::EventToken::Ptr m_dark_mode_status_callback;
 };
+
+void DialogDarkModeHelper::create_background_brushes()
+{
+    const auto is_dark = is_active_ui_dark();
+
+    if (!m_main_background_brush)
+        m_main_background_brush = get_system_colour_brush(COLOR_WINDOW, is_dark);
+
+    if (!m_bottom_background_brush)
+        m_bottom_background_brush = get_system_colour_brush(COLOR_3DFACE, is_dark);
+}
 
 void DialogDarkModeHelper::set_tree_view_theme(auto&& ids, bool is_dark) const
 {
@@ -178,7 +191,9 @@ std::optional<INT_PTR> DialogDarkModeHelper::handle_message(HWND wnd, UINT msg, 
         SetWindowLongPtr(wnd, DWLP_MSGRESULT, TRUE);
         return TRUE;
     case WM_PAINT:
-        handle_modern_background_paint(wnd, GetDlgItem(wnd, m_config.last_button_id), is_active_ui_dark());
+        create_background_brushes();
+        uih::handle_modern_background_paint(wnd, GetDlgItem(wnd, m_config.last_button_id),
+            m_main_background_brush.get(), m_bottom_background_brush.get());
         return TRUE;
     case WM_WINDOWPOSCHANGED:
         if ((reinterpret_cast<LPWINDOWPOS>(lp)->flags & SWP_NOSIZE) == 0)
@@ -188,6 +203,21 @@ std::optional<INT_PTR> DialogDarkModeHelper::handle_message(HWND wnd, UINT msg, 
         if (const auto result = handle_wm_notify(wnd, reinterpret_cast<LPNMHDR>(lp)))
             return result;
         break;
+    case WM_CTLCOLORBTN: {
+        create_background_brushes();
+
+        if (const auto last_button_wnd = GetDlgItem(wnd, m_config.last_button_id)) {
+            RECT button_rect{};
+            RECT last_button_rect{};
+            GetWindowRect(reinterpret_cast<HWND>(lp), &button_rect);
+            GetWindowRect(last_button_wnd, &last_button_rect);
+
+            if (button_rect.top >= last_button_rect.top)
+                return reinterpret_cast<INT_PTR>(m_bottom_background_brush.get());
+        }
+
+        return reinterpret_cast<INT_PTR>(m_main_background_brush.get());
+    }
     case WM_CTLCOLOREDIT: {
         const auto is_dark = is_active_ui_dark();
 
@@ -209,11 +239,8 @@ std::optional<INT_PTR> DialogDarkModeHelper::handle_message(HWND wnd, UINT msg, 
     case WM_CTLCOLORLISTBOX:
     case WM_CTLCOLORSTATIC: {
         const auto is_dark = is_active_ui_dark();
-
-        if (!m_main_background_brush)
-            m_main_background_brush = get_system_colour_brush(COLOR_WINDOW, is_dark);
-
         const auto dc = reinterpret_cast<HDC>(wp);
+        create_background_brushes();
         SetBkColor(dc, get_system_colour(COLOR_WINDOW, is_dark));
         SetTextColor(dc, get_system_colour(COLOR_WINDOWTEXT, is_dark));
         return reinterpret_cast<INT_PTR>(m_main_background_brush.get());
@@ -281,6 +308,7 @@ void DialogDarkModeHelper::on_dark_mode_change()
         return;
 
     m_main_background_brush.reset();
+    m_bottom_background_brush.reset();
 
     SetWindowRedraw(m_wnd, FALSE);
     apply_dark_mode_attributes();
