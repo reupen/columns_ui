@@ -17,7 +17,7 @@ jobs:
 
     strategy:
       matrix:
-        toolset: ["v145", "clang"]
+        toolset: ["v145"]
         platform: ["win32", "x64"]
         configuration: ["release", "debug"]
         run-code-analysis: [false]
@@ -31,17 +31,6 @@ jobs:
             platform: x64
             enable-annotations: true
             publish-artefacts: true
-          - toolset: clang
-            additional-build-args: '"/p:PlatformToolset=ClangCL;LinkToolExe=link.exe;VcpkgAutoLink=true"'
-            allowed-failure: true
-        exclude:
-          - toolset: v145
-            configuration: debug
-            platform: win32
-          - toolset: clang
-            configuration: debug
-          - toolset: clang
-            platform: win32
 
     steps:
       - uses: actions/checkout@v7.0.1
