@@ -57,6 +57,11 @@
   fixed. [[#1951](https://github.com/reupen/columns_ui/pull/1951),
   [#1960](https://github.com/reupen/columns_ui/pull/1960)]
 
+- A bug where buttons in some dialogues had unwanted borders was fixed.
+  [[#1963](https://github.com/reupen/columns_ui/pull/1963)]
+
+  (This was more noticeable in dark mode.)
+
 - The ‘Options – Buttons’ and ‘Select a command – Buttons’ dialogues no longer
   flicker when resized.
   [[#1937](https://github.com/reupen/columns_ui/pull/1937)]
