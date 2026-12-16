@@ -97,7 +97,7 @@ public:
 const dark::DialogDarkModeConfig dark_mode_config{.button_ids = {IDOK, IDCANCEL},
     .checkbox_ids = {IDC_SMOOTH_VALUES},
     .combo_box_ids = {IDC_APPEARANCE, IDC_FRAME_COMBO, IDC_SCALE, IDC_FFT_SIZE},
-    .edit_ids = {IDC_MIN_FREQUENCY, IDC_MAX_FREQUENCY},
+    .edit_ids = {IDC_BAR_WIDTH, IDC_MIN_FREQUENCY, IDC_MAX_FREQUENCY},
     .spin_ids = {IDC_BAR_WIDTH_SPIN, IDC_MIN_FREQUENCY_SPIN, IDC_MAX_FREQUENCY_SPIN}};
 
 template <bool IsModal>

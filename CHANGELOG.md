@@ -87,6 +87,12 @@
   flicker when resized.
   [[#1937](https://github.com/reupen/columns_ui/pull/1937)]
 
+- The up and down buttons for numeric inputs in dialogues are now positioned
+  next to rather than inside the edit control.
+  [[#1970](https://github.com/reupen/columns_ui/pull/1970)]
+
+  This is to avoid Windows 11 theming bugs.
+
 - Columns UI main menu commands that are hidden unless the Shift key is held
   down now indicate to foobar2000 that they should be hidden by default, instead
   of directly checking the Shift key state and managing the hidden state
