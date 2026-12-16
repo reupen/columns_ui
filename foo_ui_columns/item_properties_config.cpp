@@ -21,16 +21,11 @@ INT_PTR CALLBACK ItemPropertiesConfig::on_message(HWND wnd, UINT msg, WPARAM wp,
 
     switch (msg) {
     case WM_INITDIALOG: {
-        pfc::vartoggle_t init(m_initialising, true);
-
         HWND wnd_fields = m_field_list.create(wnd, uih::WindowPosition(14, 17, 240, 150), true, false, IDC_FIELD_LIST);
         SetWindowPos(wnd_fields, HWND_TOP, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
         ShowWindow(wnd_fields, SW_SHOWNORMAL);
 
         const auto wnd_sections_tree = GetDlgItem(wnd, IDC_INFOSECTIONS);
-
-        const auto current_styles = GetWindowLongPtr(wnd_sections_tree, GWL_STYLE);
-        SetWindowLongPtr(wnd_sections_tree, GWL_STYLE, current_styles | TVS_CHECKBOXES);
 
         for (auto&& [index, section] : ranges::views::reverse(ranges::views::enumerate(g_info_sections))) {
             const auto is_enabled = (m_info_sections_mask & 1 << section.id) != 0;
@@ -76,17 +71,12 @@ INT_PTR CALLBACK ItemPropertiesConfig::on_message(HWND wnd, UINT msg, WPARAM wp,
 
         config::dialog_placement_manager.register_window(dialog_placement_id, wnd);
 
+        m_initialised = true;
         break;
     }
     case WM_DESTROY: {
         config::dialog_placement_manager.deregister_window(wnd);
         m_resize_helper.reset();
-
-        const auto wnd_sections_tree = GetDlgItem(wnd, IDC_INFOSECTIONS);
-        HIMAGELIST state_image_list = TreeView_GetImageList(wnd_sections_tree, TVSIL_STATE);
-        TreeView_SetImageList(wnd_sections_tree, nullptr, TVSIL_STATE);
-        ImageList_Destroy(state_image_list);
-
         m_field_list.destroy();
         break;
     }
@@ -99,7 +89,7 @@ INT_PTR CALLBACK ItemPropertiesConfig::on_message(HWND wnd, UINT msg, WPARAM wp,
             case TVN_ITEMCHANGED: {
                 auto lpnmtvic = reinterpret_cast<NMTVITEMCHANGE*>(lp);
 
-                if (m_initialising || lpnmtvic->lParam < 0 || lpnmtvic->lParam >= std::ssize(g_info_sections))
+                if (!m_initialised || lpnmtvic->lParam < 0 || lpnmtvic->lParam >= std::ssize(g_info_sections))
                     break;
 
                 auto& section = g_info_sections[lpnmtvic->lParam];
@@ -219,7 +209,7 @@ bool ItemPropertiesConfig::run_modal(HWND wnd)
         .button_ids = {IDC_NEW, IDC_REMOVE, IDC_UP, IDC_DOWN, IDOK, IDCANCEL},
         .checkbox_ids = {IDC_SHOWCOLUMNS, IDC_SHOWGROUPS},
         .combo_box_ids = {IDC_EDGESTYLE},
-        .tree_view_ids = {IDC_INFOSECTIONS}};
+        .checkbox_tree_view_ids = {IDC_INFOSECTIONS}};
     const auto dialog_result = modal_dialog_box(IDD_ITEM_PROPS_OPTIONS, dark_mode_config, wnd,
         [this](auto&&... args) { return on_message(std::forward<decltype(args)>(args)...); });
     return dialog_result > 0;
@@ -232,7 +222,7 @@ ItemPropertiesConfig::ItemPropertiesConfig(pfc::list_t<Field> p_fields, uint32_t
     , m_info_sections_mask(info_sections_mask)
     , m_show_columns(b_show_columns)
     , m_show_groups(b_show_groups)
-    , m_initialising(false)
+    , m_initialised(false)
     , m_field_list(m_fields)
 {
 }

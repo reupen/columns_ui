@@ -13,6 +13,7 @@ struct DialogDarkModeConfig {
     std::unordered_set<int> list_box_ids;
     std::unordered_set<int> spin_ids;
     std::unordered_set<int> tree_view_ids;
+    std::unordered_set<int> checkbox_tree_view_ids;
     int last_button_id{IDOK};
     bool use_dark_edit_background{};
 };

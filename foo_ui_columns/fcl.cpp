@@ -84,10 +84,6 @@ public:
                 SetWindowText(wnd, _T("Select settings to import"));
 
             const HWND wnd_tree = GetDlgItem(wnd, IDC_TREE);
-
-            const auto current_styles = GetWindowLongPtr(wnd_tree, GWL_STYLE);
-            SetWindowLongPtr(wnd_tree, GWL_STYLE, current_styles | TVS_CHECKBOXES);
-
             TreeView_SetExtendedStyle(wnd_tree, TVS_EX_DOUBLEBUFFER, TVS_EX_DOUBLEBUFFER);
 
             const HWND wnd_combo = m_import ? nullptr : GetDlgItem(wnd, IDC_DEST);
@@ -174,18 +170,9 @@ public:
         case WM_CLOSE:
             EndDialog(wnd, 0);
             return 0;
-        case WM_DESTROY: {
-            cui::config::dialog_placement_manager.deregister_window(wnd);
+        case WM_DESTROY:
+            config::dialog_placement_manager.deregister_window(wnd);
             m_resize_helper.reset();
-
-            HWND wnd_tree = GetDlgItem(wnd, IDC_TREE);
-            HIMAGELIST il = TreeView_GetImageList(wnd_tree, TVSIL_STATE);
-            TreeView_SetImageList(wnd_tree, NULL, TVSIL_STATE);
-            ImageList_Destroy(il);
-            DestroyWindow(wnd_tree);
-            break;
-        }
-        case WM_NCDESTROY:
             break;
         }
 
@@ -400,7 +387,7 @@ void g_import_layout(HWND wnd, const char* path, bool quiet)
             FCLDialog pFCLDialog(true, std::move(datasetsguids));
             if (!quiet) {
                 const cui::dark::DialogDarkModeConfig dark_mode_config{
-                    .button_ids = {IDOK, IDCANCEL}, .tree_view_ids = {IDC_TREE}};
+                    .button_ids = {IDOK, IDCANCEL}, .checkbox_tree_view_ids = {IDC_TREE}};
 
                 const auto dialog_result
                     = modal_dialog_box(IDD_FCL_IMPORT, dark_mode_config, wnd, [&pFCLDialog](auto&&... args) {
@@ -476,7 +463,7 @@ void g_export_layout(HWND wnd, pfc::string8 path, bool is_quiet)
     FCLDialog pFCLDialog;
     if (!is_quiet) {
         const cui::dark::DialogDarkModeConfig dark_mode_config{
-            .button_ids = {IDOK, IDCANCEL}, .combo_box_ids = {IDC_DEST}, .tree_view_ids = {IDC_TREE}};
+            .button_ids = {IDOK, IDCANCEL}, .combo_box_ids = {IDC_DEST}, .checkbox_tree_view_ids = {IDC_TREE}};
 
         const auto dialog_result = modal_dialog_box(IDD_FCL_EXPORT, dark_mode_config, wnd,
             [&pFCLDialog](auto&&... args) { return pFCLDialog.FCLDialogProc(std::forward<decltype(args)>(args)...); });

@@ -93,6 +93,14 @@
 
   This is to avoid Windows 11 theming bugs.
 
+- Tree and list tick boxes in the following dialogues are now correctly dark
+  themed on Windows 11
+  [[#1971](https://github.com/reupen/columns_ui/pull/1971)]:
+
+  - Options – Item properties
+  - Export settings
+  - Select settings to import
+
 - Columns UI main menu commands that are hidden unless the Shift key is held
   down now indicate to foobar2000 that they should be hidden by default, instead
   of directly checking the Shift key state and managing the hidden state
