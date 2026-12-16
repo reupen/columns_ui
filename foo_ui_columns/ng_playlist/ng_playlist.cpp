@@ -1400,114 +1400,110 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
 {
     uie::window_ptr p_this_temp = this;
 
-    enum {
-        IDM_ASC = 1,
-        IDM_DES = 2,
-        IDM_SEL_ASC,
-        IDM_SEL_DES,
-        IDM_AUTOSIZE,
-        IDM_PREFS,
-        IDM_SET_WIDTH,
-        IDM_EDIT_COLUMN,
-        IDM_ARTWORK,
-        IDM_CUSTOM_BASE
-    };
+    uih::Menu menu;
+    uih::MenuCommandCollector collector;
 
-    HMENU menu = CreatePopupMenu();
-    HMENU selection_menu = CreatePopupMenu();
     const auto column_index = (hittest.flags & HHT_NOWHERE) ? std::nullopt : get_real_column_index(hittest.iItem);
-    PlaylistViewColumn::ptr column;
+    PlaylistViewColumn::ptr column = column_index ? g_columns[column_index_display_to_actual(*column_index)] : nullptr;
 
-    std::vector<PlaylistViewColumn::ptr> show_hide_columns;
+    if (column) {
+        const auto is_shift_down = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
 
-    if (column_index) {
-        column = g_columns[column_index_display_to_actual(*column_index)];
+        const auto sort_column = [this, column](bool descending, bool selection_only) {
+            if (const auto display_index = find_display_index_for_column(column))
+                this->sort_by_column(*display_index, descending, selection_only);
+        };
 
-        uAppendMenu(menu, (MF_STRING), IDM_ASC, "&Sort ascending");
-        uAppendMenu(menu, (MF_STRING), IDM_DES, "Sort &descending");
-        uAppendMenu(selection_menu, (MF_STRING), IDM_SEL_ASC, "Sort a&scending");
-        uAppendMenu(selection_menu, (MF_STRING), IDM_SEL_DES, "Sort d&escending");
-        uAppendMenu(menu, MF_STRING | MF_POPUP, reinterpret_cast<UINT_PTR>(selection_menu), "Se&lection");
-        uAppendMenu(menu, (MF_SEPARATOR), 0, "");
-        uAppendMenu(menu, MF_STRING, IDM_SET_WIDTH, "Set &width");
-        uAppendMenu(menu, (MF_STRING), IDM_EDIT_COLUMN, "&Edit column");
-        uAppendMenu(menu, (MF_SEPARATOR), 0, "");
-        uAppendMenu(
-            menu, (MF_STRING | (cfg_nohscroll ? MF_CHECKED : MF_UNCHECKED)), IDM_AUTOSIZE, "&Auto-sizing columns");
-        uAppendMenu(menu, (MF_STRING), IDM_PREFS, "&Preferences");
-        uAppendMenu(menu, (MF_SEPARATOR), 0, "");
-        uAppendMenu(menu, (MF_STRING | (cfg_show_artwork ? MF_CHECKED : MF_UNCHECKED)), IDM_ARTWORK, "&Artwork");
-        uAppendMenu(menu, (MF_SEPARATOR), 0, "");
+        menu.append_command(collector.add([sort_column] { sort_column(false, false); }), L"&Sort ascending");
+        menu.append_command(collector.add([sort_column] { sort_column(true, false); }), L"Sort &descending");
 
-        pfc::string8 playlist_name;
-        const auto playlist_api = playlist_manager::get();
-        playlist_api->activeplaylist_get_name(playlist_name);
-
-        pfc::string8_fast_aggressive filter;
-        pfc::string8_fast_aggressive name;
-
-        for (const auto&& [index, column] : std::views::enumerate(g_columns.entries())) {
-            const auto is_shown_on_active_playlist = string::match_wildcard_pattern(
-                playlist_name.c_str(), column->def.playlist_filter_mode, column->def.playlist_filter_pattern.get());
-
-            if (!is_shown_on_active_playlist)
-                continue;
-
-            show_hide_columns.emplace_back(column);
-
-            uAppendMenu(menu, MF_STRING | (column->def.is_shown ? MF_CHECKED : MF_UNCHECKED), IDM_CUSTOM_BASE + index,
-                column->def.title.get());
+        if (is_shift_down) {
+            uih::Menu selection_menu;
+            selection_menu.append_command(
+                collector.add([sort_column] { sort_column(false, true); }), L"Sort a&scending");
+            selection_menu.append_command(
+                collector.add([sort_column] { sort_column(true, true); }), L"Sort d&escending");
+            menu.append_submenu(std::move(selection_menu), L"Se&lection");
         }
-    } else {
-        uAppendMenu(
-            menu, (MF_STRING | (cfg_nohscroll ? MF_CHECKED : MF_UNCHECKED)), IDM_AUTOSIZE, "&Auto-sizing columns");
-        uAppendMenu(menu, (MF_STRING), IDM_PREFS, "&Preferences");
-        uAppendMenu(menu, (MF_SEPARATOR), 0, "");
-        uAppendMenu(menu, (MF_STRING | (cfg_show_artwork ? MF_CHECKED : MF_UNCHECKED)), IDM_ARTWORK, "&Artwork");
+
+        menu.append_separator();
+        menu.append_command(
+            collector.add([this, column] { show_column_width_editor(get_wnd(), column); }), L"Set &width");
+        menu.append_command(collector.add([this, column] { show_column_editor(get_wnd(), column); }), L"&Edit column");
+        menu.append_separator();
     }
 
-    menu_helpers::win32_auto_mnemonics(menu);
-
-    int cmd = TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_NONOTIFY | TPM_RETURNCMD, pt.x, pt.y, 0, get_wnd(), nullptr);
-    DestroyMenu(menu);
-
-    const auto new_display_index = column_index ? find_display_index_for_column(column) : std::nullopt;
-
-    if (column_index && new_display_index) {
-        if (cmd == IDM_ASC) {
-            sort_by_column(*new_display_index, false);
-        } else if (cmd == IDM_DES) {
-            sort_by_column(*new_display_index, true);
-        } else if (cmd == IDM_SEL_ASC) {
-            sort_by_column(*new_display_index, false, true);
-        } else if (cmd == IDM_SEL_DES) {
-            sort_by_column(*new_display_index, true, true);
-        } else if (cmd == IDM_SET_WIDTH) {
-            show_column_width_editor(get_wnd(), column);
-        } else if (cmd == IDM_EDIT_COLUMN) {
-            show_column_editor(get_wnd(), column);
-        }
-    }
-
-    if (cmd == IDM_AUTOSIZE) {
+    menu.append_command(collector.add([] {
         cfg_nohscroll = cfg_nohscroll == 0;
         g_on_autosize_change();
-    } else if (cmd == IDM_PREFS) {
-        ui_control::get()->show_preferences(columns::config_get_playlist_view_guid());
-    } else if (cmd == IDM_ARTWORK) {
+    }),
+        L"&Auto-sizing columns", {.is_checked = cfg_nohscroll != 0});
+
+    menu.append_command(collector.add([] {
         cfg_show_artwork = !cfg_show_artwork;
         g_on_show_artwork_change();
-    } else if (cmd >= IDM_CUSTOM_BASE) {
-        const auto show_hide_index = static_cast<size_t>(cmd - IDM_CUSTOM_BASE);
+    }),
+        L"&Artwork", {.is_checked = cfg_show_artwork});
 
-        if (show_hide_index < show_hide_columns.size()) {
-            auto& show_hide_column = show_hide_columns[show_hide_index];
-            show_hide_column->def.is_shown = !show_hide_column->def.is_shown;
-        }
+    menu.append_separator();
+
+    pfc::string8 playlist_name;
+    const auto playlist_api = playlist_manager::get();
+    playlist_api->activeplaylist_get_name(playlist_name);
+
+    auto playlist_columns = g_columns.entries() | std::views::filter([&](auto&& candidate_column) {
+        return (!column || candidate_column != column)
+            && string::match_wildcard_pattern(playlist_name.c_str(), candidate_column->def.playlist_filter_mode,
+                candidate_column->def.playlist_filter_pattern.get());
+    }) | std::ranges::to<std::vector>();
+
+    std::ranges::sort(playlist_columns, [](auto&& left, auto&& right) {
+        return StrCmpLogicalW(mmh::to_utf16(left->def.title.get().c_str()).c_str(),
+                   mmh::to_utf16(right->def.title.get().c_str()).c_str())
+            < 0;
+    });
+
+    auto pinned_columns = playlist_columns
+        | std::views::filter([&](auto&& candidate_column) { return candidate_column->def.is_pinned; })
+        | std::ranges::to<std::vector>();
+
+    auto unpinned_columns = playlist_columns
+        | std::views::filter([&](auto&& candidate_column) { return !candidate_column->def.is_pinned; })
+        | std::ranges::to<std::vector>();
+
+    const auto append_column_item = [&collector](auto& menu_, auto& column_) {
+        const auto title = mmh::to_utf16(column_->def.title.get().c_str());
+        menu_.append_command(collector.add([column_] { column_->def.is_shown = !column_->def.is_shown; }), title,
+            {.is_checked = column_->def.is_shown});
+    };
+
+    if (column)
+        append_column_item(menu, column);
+
+    for (const auto& playlist_column : pinned_columns)
+        append_column_item(menu, playlist_column);
+
+    if (unpinned_columns.size() > 0) {
+        uih::Menu more_columns_submenu;
+
+        for (const auto& playlist_column : unpinned_columns)
+            append_column_item(more_columns_submenu, playlist_column);
+
+        menu.append_submenu(
+            std::move(more_columns_submenu), pinned_columns.size() > 0 ? L"More &columns" : L"&Columns");
     }
+
+    menu.append_separator();
+    menu.append_command(
+        collector.add([] { ui_control::get()->show_preferences(columns::config_get_playlist_view_guid()); }),
+        L"&Preferences");
+
+    menu_helpers::win32_auto_mnemonics(menu.get());
+    collector.execute(menu.run(get_wnd(), pt));
 
     return true;
 }
+
 void PlaylistView::notify_on_menu_select(WPARAM wp, LPARAM lp)
 {
     if (HIWORD(wp) & MF_POPUP) {

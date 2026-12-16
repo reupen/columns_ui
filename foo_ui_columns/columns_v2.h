@@ -8,6 +8,7 @@ namespace cui::playlist_view {
 struct ColumnDefinition {
     utils::Observable<pfc::string8> title;
     utils::Observable<bool> is_shown{true};
+    utils::Observable<bool> is_pinned{};
     utils::Observable<pfc::string8> display_script;
     utils::Observable<pfc::string8> edit_field;
     utils::Observable<bool> use_custom_style_script;
@@ -24,9 +25,10 @@ struct ColumnDefinition {
 } // namespace cui::playlist_view
 
 enum class ColumnStreamVersion {
-    streamVersion0 = 0,
-    streamVersion1 = 1,
-    streamVersionCurrent = streamVersion1
+    v0 = 0,
+    v1 = 1,
+    v2 = 2,
+    current = v2
 };
 
 class PlaylistViewColumn {

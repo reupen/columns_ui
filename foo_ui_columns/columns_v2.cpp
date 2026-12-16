@@ -226,9 +226,11 @@ void PlaylistViewColumn::read(stream_reader* reader, abort_callback& abortCallba
 void PlaylistViewColumn::read_extra(
     stream_reader* reader, ColumnStreamVersion streamVersion, abort_callback& abortCallback)
 {
-    if (streamVersion >= ColumnStreamVersion::streamVersion1) {
+    if (streamVersion >= ColumnStreamVersion::v1)
         def.width.modify([&](auto& value) { value.dpi = reader->read_lendian_t<uint32_t>(abortCallback); });
-    }
+
+    if (streamVersion >= ColumnStreamVersion::v2)
+        def.is_pinned = reader->read_lendian_t<bool>(abortCallback);
 }
 
 void PlaylistViewColumn::write(stream_writer* out, abort_callback& abortCallback) const
@@ -251,6 +253,7 @@ void PlaylistViewColumn::write(stream_writer* out, abort_callback& abortCallback
 void PlaylistViewColumn::write_extra(stream_writer* out, abort_callback& abortCallback) const
 {
     out->write_lendian_t(def.width.get().dpi, abortCallback);
+    out->write_lendian_t(def.is_pinned.get(), abortCallback);
 }
 
 void ColumnList::set_entries(pfc::list_t<PlaylistViewColumn::ptr> columns, const void* tag)
@@ -363,7 +366,7 @@ void ConfigColumns::get_data_raw(stream_writer* out, abort_callback& p_abort)
         entries()[n]->write(out, p_abort);
 
     // Extra data added in version 0.5.0
-    out->write_lendian_t(static_cast<uint32_t>(ColumnStreamVersion::streamVersionCurrent), p_abort);
+    out->write_lendian_t(static_cast<uint32_t>(ColumnStreamVersion::current), p_abort);
 
     for (size_t n = 0; n < num; n++) {
         stream_writer_memblock columnExtraData;
@@ -376,7 +379,7 @@ void ConfigColumns::get_data_raw(stream_writer* out, abort_callback& p_abort)
 void ConfigColumns::set_data_raw(stream_reader* p_reader, size_t p_sizehint, abort_callback& p_abort)
 {
     pfc::list_t<PlaylistViewColumn::ptr> items;
-    ColumnStreamVersion streamVersion = ColumnStreamVersion::streamVersion0;
+    ColumnStreamVersion streamVersion = ColumnStreamVersion::v0;
 
     uint32_t num;
     p_reader->read_lendian_t(num, p_abort);
@@ -394,7 +397,7 @@ void ConfigColumns::set_data_raw(stream_reader* p_reader, size_t p_sizehint, abo
     } catch (const exception_io_data_truncation&) {
     }
 
-    if (streamVersion >= ColumnStreamVersion::streamVersion1) {
+    if (streamVersion >= ColumnStreamVersion::v1) {
         for (size_t i = 0; i < num; i++) {
             uint32_t columnExtraDataSize;
             p_reader->read_lendian_t(columnExtraDataSize, p_abort);

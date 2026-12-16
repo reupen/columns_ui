@@ -316,11 +316,34 @@ bool TabColumns::on_column_list_contextmenu(const POINT& pt, bool from_keyboard)
             m_columns_list_view.activate_inline_editing(index, 0);
         }),
             L"Rename");
-
-        menu.append_separator();
     }
 
-    if (selection_count) {
+    if (selection_count > 0) {
+        auto selected_columns = std::views::iota(0uz, g_columns.size())
+            | std::views::filter([&](auto index) { return m_columns_list_view.get_item_selected(index); })
+            | std::views::transform([&](auto index) { return g_columns[index]; }) | std::ranges::to<std::vector>();
+
+        const auto any_pinned
+            = std::ranges::any_of(selected_columns, [](const auto& column) { return column->def.is_pinned.get(); });
+        const auto any_unpinned
+            = std::ranges::any_of(selected_columns, [](const auto& column) { return !column->def.is_pinned.get(); });
+
+        if (any_unpinned)
+            menu.append_command(collector.add([selected_columns] {
+                for (const auto& column : selected_columns)
+                    column->def.is_pinned = true;
+            }),
+                L"Pin to header menu");
+
+        if (any_pinned)
+            menu.append_command(collector.add([selected_columns{std::move(selected_columns)}] {
+                for (const auto& column : selected_columns)
+                    column->def.is_pinned = false;
+            }),
+                L"Unpin from header menu");
+
+        menu.append_separator();
+
         if (can_move_selection_by_offset(-1))
             menu.append_command(collector.add([this] { move_selection_by_offset(-1); }), L"Move up");
 

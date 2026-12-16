@@ -141,6 +141,7 @@
 #define IDC_AUTO_APPLY_SCRIPTS          1015
 #define IDC_GLOBALSORT                  1016
 #define IDC_SHOWEMPTY                   1016
+#define IDC_PIN_COLUMN                  1016
 #define IDC_CUSTOM_COLOUR               1017
 #define IDC_DROP_AT_END                 1017
 #define IDC_FCL_IMPORT                  1017
