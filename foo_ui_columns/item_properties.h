@@ -93,7 +93,7 @@ public:
     uint32_t m_info_sections_mask;
     bool m_show_columns, m_show_groups;
 
-    bool m_initialising;
+    bool m_initialised{true};
     ItemPropertiesConfig(pfc::list_t<Field> p_fields, uint32_t edge_style, uint32_t info_sections_mask,
         bool b_show_columns, bool b_show_groups);
 

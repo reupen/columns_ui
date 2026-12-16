@@ -3,6 +3,7 @@
 #include "dark_mode_dialog.h"
 
 #include "dark_mode_spin.h"
+#include "dark_mode_tree_view.h"
 
 namespace cui::dark {
 
@@ -18,7 +19,7 @@ private:
     [[nodiscard]] std::optional<INT_PTR> handle_wm_notify(HWND wnd, LPNMHDR lpnm);
     void create_background_brushes();
     void on_dark_mode_change();
-    void apply_dark_mode_attributes();
+    void apply_dark_mode_attributes(bool is_init);
     void set_combobox_theme(auto&& ids, bool is_dark) const;
     void set_combobox_theme(bool is_dark) const;
     void set_edit_theme(auto&& ids, bool is_dark) const;
@@ -27,6 +28,9 @@ private:
     void set_spin_theme(bool is_dark) const;
     void set_tree_view_theme(auto&& ids, bool is_dark) const;
     void set_tree_view_theme(bool is_dark) const;
+    void update_checkbox_tree_views(auto&& ids, bool is_dark, bool is_init) const;
+    void update_checkbox_tree_views(bool is_dark, bool is_init) const;
+    void deinitialise_checkbox_tree_views() const;
     void set_window_theme(auto&& ids, const wchar_t* dark_class, bool is_dark);
 
     HWND m_wnd{};
@@ -65,6 +69,45 @@ void DialogDarkModeHelper::set_tree_view_theme(auto&& ids, bool is_dark) const
 void DialogDarkModeHelper::set_tree_view_theme(bool is_dark) const
 {
     set_tree_view_theme(m_config.tree_view_ids, is_dark);
+    set_tree_view_theme(m_config.checkbox_tree_view_ids, is_dark);
+}
+
+void DialogDarkModeHelper::update_checkbox_tree_views(auto&& ids, bool is_dark, bool is_init) const
+{
+    if (!m_wnd)
+        return;
+
+    for (const auto id : ids) {
+        const auto tree_view_wnd = GetDlgItem(m_wnd, id);
+
+        if (is_init) {
+            const auto current_styles = GetWindowLongPtr(tree_view_wnd, GWL_STYLE);
+            SetWindowLongPtr(tree_view_wnd, GWL_STYLE, current_styles | TVS_CHECKBOXES);
+        }
+
+        if (is_init && !is_dark)
+            continue;
+
+        update_tree_view_checkbox_state_image_list(tree_view_wnd);
+    }
+}
+
+void DialogDarkModeHelper::update_checkbox_tree_views(bool is_dark, bool is_init) const
+{
+    update_checkbox_tree_views(m_config.checkbox_tree_view_ids, is_dark, is_init);
+}
+
+void DialogDarkModeHelper::deinitialise_checkbox_tree_views() const
+{
+    if (!m_wnd)
+        return;
+
+    for (const auto id : m_config.checkbox_tree_view_ids) {
+        const auto tree_view_wnd = GetDlgItem(m_wnd, id);
+
+        if (const auto old_image_list = TreeView_SetImageList(tree_view_wnd, nullptr, TVSIL_STATE))
+            ImageList_Destroy(old_image_list);
+    }
 }
 
 void DialogDarkModeHelper::set_combobox_theme(auto&& ids, bool is_dark) const
@@ -138,7 +181,7 @@ void DialogDarkModeHelper::set_window_theme(auto&& ids, const wchar_t* dark_clas
             SetWindowTheme(control_wnd, is_dark ? dark_class : nullptr, nullptr);
 }
 
-void DialogDarkModeHelper::apply_dark_mode_attributes()
+void DialogDarkModeHelper::apply_dark_mode_attributes(bool is_init)
 {
     const auto is_dark = is_active_ui_dark();
     set_titlebar_mode(m_wnd, is_dark);
@@ -149,6 +192,7 @@ void DialogDarkModeHelper::apply_dark_mode_attributes()
     set_window_theme(m_config.list_box_ids, L"DarkMode_Explorer", is_dark);
     set_spin_theme(is_dark);
     set_tree_view_theme(is_dark);
+    update_checkbox_tree_views(is_active_ui_dark(), is_init);
 }
 
 std::optional<INT_PTR> DialogDarkModeHelper::handle_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
@@ -156,8 +200,11 @@ std::optional<INT_PTR> DialogDarkModeHelper::handle_message(HWND wnd, UINT msg, 
     switch (msg) {
     case WM_INITDIALOG:
         m_wnd = wnd;
-        apply_dark_mode_attributes();
+        apply_dark_mode_attributes(true);
         m_dark_mode_status_callback = add_status_callback([this] { on_dark_mode_change(); });
+        break;
+    case WM_DESTROY:
+        deinitialise_checkbox_tree_views();
         break;
     case WM_NCDESTROY:
         m_dark_mode_status_callback.reset();
@@ -182,6 +229,10 @@ std::optional<INT_PTR> DialogDarkModeHelper::handle_message(HWND wnd, UINT msg, 
                 set_spin_theme(ids, is_dark);
             else if (m_config.tree_view_ids.contains(id))
                 set_tree_view_theme(ids, is_dark);
+            else if (m_config.checkbox_tree_view_ids.contains(id)) {
+                set_tree_view_theme(ids, is_dark);
+                update_checkbox_tree_views(ids, is_dark, true);
+            }
         }
         break;
     case WM_THEMECHANGED:
@@ -311,7 +362,7 @@ void DialogDarkModeHelper::on_dark_mode_change()
     m_bottom_background_brush.reset();
 
     SetWindowRedraw(m_wnd, FALSE);
-    apply_dark_mode_attributes();
+    apply_dark_mode_attributes(false);
     SetWindowRedraw(m_wnd, TRUE);
     RedrawWindow(m_wnd, nullptr, nullptr,
         RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME | RDW_UPDATENOW | RDW_ERASENOW);
