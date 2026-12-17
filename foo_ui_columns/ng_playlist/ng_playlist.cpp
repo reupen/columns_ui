@@ -2002,12 +2002,23 @@ size_t PlaylistView::storage_get_selection_count(size_t max) const
 void PlaylistView::execute_default_action(size_t index, size_t column, bool b_keyboard, bool b_ctrl)
 {
     if (b_keyboard && b_ctrl) {
-        size_t active = m_playlist_api->get_active_playlist();
-        if (active != -1)
-            m_playlist_api->queue_add_item_playlist(active, index);
-    } else {
-        m_playlist_api->activeplaylist_execute_default_action(index);
+        const auto playlist_index = fbh::as_optional(m_playlist_api->get_active_playlist());
+
+        if (!playlist_index)
+            return;
+
+        m_playlist_api->playlist_enum_items(
+            *playlist_index,
+            [&](size_t index_, const metadb_handle_ptr&, bool is_selected) {
+                if (is_selected)
+                    m_playlist_api->queue_add_item_playlist(*playlist_index, index_);
+                return true;
+            },
+            bit_array_true());
+        return;
     }
+
+    m_playlist_api->activeplaylist_execute_default_action(index);
 }
 void PlaylistView::move_selection(int delta)
 {
