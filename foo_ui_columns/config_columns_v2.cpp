@@ -5,6 +5,7 @@
 #include "dark_mode_dialog.h"
 #include "permutation_utils.h"
 #include "ng_playlist/column_editor.h"
+#include "ng_playlist/column_width_editor.h"
 
 namespace cui::prefs {
 
@@ -311,6 +312,10 @@ bool TabColumns::on_column_list_contextmenu(const POINT& pt, bool from_keyboard)
         const auto column = g_columns[*initial_item_index];
         menu.append_command(collector.add([this, column] { panels::playlist_view::show_column_editor(m_wnd, column); }),
             L"Edit", {.is_default = true});
+
+        menu.append_command(
+            collector.add([this, column] { panels::playlist_view::show_column_width_editor(m_wnd, column); }),
+            L"Set width");
 
         menu.append_command(collector.add([this, index = *initial_item_index] {
             m_columns_list_view.activate_inline_editing(index, 0);
