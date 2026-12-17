@@ -41,7 +41,8 @@
   is enabled.
 
 - A new ‘Pin column to header context menu’ option has been added to playlist
-  view columns. [[#1969](https://github.com/reupen/columns_ui/pull/1969)]
+  view columns. [[#1969](https://github.com/reupen/columns_ui/pull/1969),
+  [#1974](https://github.com/reupen/columns_ui/pull/1974)]
 
   This controls which columns appear at the top level in the playlist view
   header context menu.
