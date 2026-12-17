@@ -1486,7 +1486,7 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
             append_column_item(more_columns_submenu, playlist_column);
 
         menu.append_submenu(
-            std::move(more_columns_submenu), pinned_columns.size() > 0 ? L"More &columns" : L"&Columns");
+            std::move(more_columns_submenu), column || pinned_columns.size() > 0 ? L"More &columns" : L"&Columns");
     }
 
     menu.append_separator();
