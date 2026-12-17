@@ -238,13 +238,6 @@ void PlaylistView::on_column_widths_change()
     set_column_widths_and_weights(new_values);
 }
 
-void PlaylistView::g_on_column_widths_change(const PlaylistView* p_skip)
-{
-    for (auto& window : s_windows)
-        if (window != p_skip)
-            window->on_column_widths_change();
-}
-
 void PlaylistView::refresh_columns()
 {
     m_subscription_map.clear();
@@ -339,6 +332,9 @@ void PlaylistView::subscribe_to_column_changes()
         subscriptions.subscribe(column->def.playlist_filter_mode, this, handle_is_shown_or_playlist_filters_change);
         subscriptions.subscribe(
             column->def.playlist_filter_pattern, this, std::move(handle_is_shown_or_playlist_filters_change));
+
+        subscriptions.subscribe(column->def.width, this, [this](auto&&) { on_column_widths_change(); });
+        subscriptions.subscribe(column->def.weight, this, [this](auto&&) { on_column_widths_change(); });
 
         subscriptions.subscribe(column->def.display_script, this, [this, column](auto&& value) {
             const auto display_index = find_display_index_for_column(column);
