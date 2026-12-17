@@ -6,7 +6,7 @@
 namespace cui::playlist_view {
 
 struct ColumnDefinition {
-    utils::Observable<pfc::string8> title;
+    utils::Observable<pfc::string8> name;
     utils::Observable<bool> is_shown{true};
     utils::Observable<bool> is_pinned{};
     utils::Observable<pfc::string8> display_script;

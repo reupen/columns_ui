@@ -35,7 +35,7 @@ cfg_bool last_auto_apply_scripts{{0x46a924f1, 0x71cd, 0x410b, {0x8f, 0x50, 0xcb,
 std::unordered_map<PlaylistViewColumn::ptr, HWND> open_editor_windows;
 
 struct OriginalValues {
-    std::optional<pfc::string8> title;
+    std::optional<pfc::string8> name;
     std::optional<bool> is_shown;
     std::optional<bool> is_pinned;
     std::optional<pfc::string8> display_script;
@@ -168,7 +168,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
 
             switch (msg) {
             case WM_INITDIALOG: {
-                const auto title = std::format(L"{} – Edit column", mmh::to_utf16(column->def.title.get().c_str()));
+                const auto title = std::format(L"{} – Edit column", mmh::to_utf16(column->def.name.get().c_str()));
                 SetWindowText(wnd, title.c_str());
                 state.subscriptions = std::make_shared<utils::Subscriptions>();
 
@@ -190,7 +190,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                             state.dirty_flags.use_custom_sorting_script}}});
 
                 state.string_settings.insert_range(std::initializer_list<std::pair<int, Setting<pfc::string8>>>{
-                    {IDC_NAME, {column->def.title, state.original_values.title, {}}},
+                    {IDC_NAME, {column->def.name, state.original_values.name, {}}},
                     {IDC_EDIT_FIELD, {column->def.edit_field, state.original_values.edit_field, {}}},
                     {IDC_PLAYLIST_FILTER_STRING,
                         {column->def.playlist_filter_pattern, state.original_values.playlist_filter_pattern, {}}},

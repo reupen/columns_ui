@@ -9,14 +9,14 @@ namespace cui::playlist_view {
 namespace {
 const std::initializer_list default_columns{
     ColumnDefinition{
-        .title{"Artist"},
+        .name{"Artist"},
         .display_script{"[%artist%]"},
         .edit_field{"ARTIST"},
         .width{180},
         .weight{100},
     },
     ColumnDefinition{
-        .title{"#"},
+        .name{"#"},
         .display_script{"$ifgreater(%totaldiscs%,1,%disc%.,)[%tracknumber%]"},
         .edit_field{"TRACKNUMBER"},
         .width{22},
@@ -24,14 +24,14 @@ const std::initializer_list default_columns{
         .alignment{ALIGN_RIGHT},
     },
     ColumnDefinition{
-        .title{"Title"},
+        .name{"Title"},
         .display_script{"[%title%]"},
         .edit_field{"TITLE"},
         .width{300},
         .weight{150},
     },
     ColumnDefinition{
-        .title{"Album artist"},
+        .name{"Album artist"},
         .is_shown{false},
         .display_script{"[%album artist%]"},
         .edit_field{"ALBUM ARTIST"},
@@ -39,14 +39,14 @@ const std::initializer_list default_columns{
         .weight{100},
     },
     ColumnDefinition{
-        .title{"Album"},
+        .name{"Album"},
         .display_script{"[%album%]"},
         .edit_field{"ALBUM"},
         .width{200},
         .weight{100},
     },
     ColumnDefinition{
-        .title{"Composer"},
+        .name{"Composer"},
         .is_shown{false},
         .display_script{"[%composer%]"},
         .edit_field{"COMPOSER"},
@@ -54,7 +54,7 @@ const std::initializer_list default_columns{
         .weight{100},
     },
     ColumnDefinition{
-        .title{"Comments"},
+        .name{"Comments"},
         .is_shown{false},
         .display_script{"[%comment%]"},
         .edit_field{"COMMENT"},
@@ -62,7 +62,7 @@ const std::initializer_list default_columns{
         .weight{100},
     },
     ColumnDefinition{
-        .title{"Genre"},
+        .name{"Genre"},
         .is_shown{false},
         .display_script{"[%genre%]"},
         .edit_field{"GENRE"},
@@ -70,7 +70,7 @@ const std::initializer_list default_columns{
         .weight{20},
     },
     ColumnDefinition{
-        .title{"Year"},
+        .name{"Year"},
         .display_script{"$if3(%year%,$year($meta(date,0)),)"},
         .edit_field{"DATE"},
         .width{40},
@@ -78,7 +78,7 @@ const std::initializer_list default_columns{
         .alignment{ALIGN_RIGHT},
     },
     ColumnDefinition{
-        .title{"Date"},
+        .name{"Date"},
         .is_shown{false},
         .display_script{"[%date%]"},
         .edit_field{"DATE"},
@@ -86,7 +86,7 @@ const std::initializer_list default_columns{
         .weight{20},
     },
     ColumnDefinition{
-        .title{"Rating"},
+        .name{"Rating"},
         .is_shown{false},
         .display_script{"$if(%rating%,$repeat(★,%rating%)$repeat(☆,$sub(5,%rating%)),)"},
         .edit_field{"RATING"},
@@ -96,14 +96,14 @@ const std::initializer_list default_columns{
         .weight{10},
     },
     ColumnDefinition{
-        .title{"Codec"},
+        .name{"Codec"},
         .is_shown{false},
         .display_script{"%codec%[ · %codec_profile%]"},
         .width{100},
         .weight{20},
     },
     ColumnDefinition{
-        .title{"Channels"},
+        .name{"Channels"},
         .is_shown{false},
         .display_script{"[$caps(%channels%)]"},
         .use_custom_sorting_script{true},
@@ -113,7 +113,7 @@ const std::initializer_list default_columns{
 
     },
     ColumnDefinition{
-        .title{"Sample rate"},
+        .name{"Sample rate"},
         .is_shown{false},
         .display_script{"[%samplerate% Hz]"},
         .use_custom_sorting_script{true},
@@ -123,7 +123,7 @@ const std::initializer_list default_columns{
         .alignment{ALIGN_RIGHT},
     },
     ColumnDefinition{
-        .title{"Bit rate"},
+        .name{"Bit rate"},
         .is_shown{false},
         .display_script{"[%bitrate% kbps]"},
         .use_custom_sorting_script{true},
@@ -133,7 +133,7 @@ const std::initializer_list default_columns{
         .alignment{ALIGN_RIGHT},
     },
     ColumnDefinition{
-        .title{"Track gain"},
+        .name{"Track gain"},
         .is_shown{false},
         .display_script{"[%replaygain_track_gain%]"},
         .use_custom_sorting_script{true},
@@ -143,7 +143,7 @@ const std::initializer_list default_columns{
         .alignment{ALIGN_RIGHT},
     },
     ColumnDefinition{
-        .title{"Album gain"},
+        .name{"Album gain"},
         .is_shown{false},
         .display_script{"[%replaygain_album_gain%]"},
         .use_custom_sorting_script{true},
@@ -153,21 +153,21 @@ const std::initializer_list default_columns{
         .alignment{ALIGN_RIGHT},
     },
     ColumnDefinition{
-        .title{"Path"},
+        .name{"Path"},
         .is_shown{false},
         .display_script{"[%path%]"},
         .width{200},
         .weight{150},
     },
     ColumnDefinition{
-        .title{"Last modified"},
+        .name{"Last modified"},
         .is_shown{false},
         .display_script{"[%last_modified%]"},
         .width{120},
         .weight{10},
     },
     ColumnDefinition{
-        .title{"Size"},
+        .name{"Size"},
         .is_shown{false},
         .display_script{"[%filesize_natural%]"},
         .use_custom_sorting_script{true},
@@ -177,7 +177,7 @@ const std::initializer_list default_columns{
         .alignment{ALIGN_RIGHT},
     },
     ColumnDefinition{
-        .title{"Play count"},
+        .name{"Play count"},
         .is_shown{false},
         .display_script{"[%play_count%]"},
         .width{70},
@@ -185,14 +185,14 @@ const std::initializer_list default_columns{
         .alignment{ALIGN_RIGHT},
     },
     ColumnDefinition{
-        .title{"Last played"},
+        .name{"Last played"},
         .is_shown{false},
         .display_script{"[%last_played%]"},
         .width{120},
         .weight{10},
     },
     ColumnDefinition{
-        .title{"Length"},
+        .name{"Length"},
         .display_script{"[%playback_time%$char(8200)/$char(8200)]%length%"},
         .use_custom_sorting_script{true},
         .sorting_script{"[%length_seconds%]"},
@@ -208,7 +208,7 @@ const std::initializer_list default_columns{
 
 void PlaylistViewColumn::read(stream_reader* reader, abort_callback& abortCallback)
 {
-    def.title = reader->read_string(abortCallback);
+    def.name = reader->read_string(abortCallback);
     def.display_script = reader->read_string(abortCallback);
     def.use_custom_style_script = reader->read_lendian_t<bool>(abortCallback);
     def.style_script = reader->read_string(abortCallback);
@@ -235,7 +235,7 @@ void PlaylistViewColumn::read_extra(
 
 void PlaylistViewColumn::write(stream_writer* out, abort_callback& abortCallback) const
 {
-    out->write_string(def.title.get().get_ptr(), abortCallback);
+    out->write_string(def.name.get().get_ptr(), abortCallback);
     out->write_string(def.display_script.get().get_ptr(), abortCallback);
     out->write_lendian_t(def.use_custom_style_script.get(), abortCallback);
     out->write_string(def.style_script.get(), abortCallback);

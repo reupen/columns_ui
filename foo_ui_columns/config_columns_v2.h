@@ -9,7 +9,7 @@ namespace cui::prefs {
 class TabColumns : public PreferencesTab {
 public:
     enum class ColumnListColumn : uint32_t {
-        Title,
+        Name,
         Index,
         Shown,
         DisplayScript,

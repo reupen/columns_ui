@@ -279,7 +279,7 @@ void PlaylistView::refresh_columns()
 
         if (is_shown) {
             ColumnData temp;
-            columns.emplace_back(source->def.title.get(), source->def.width.get(), source->def.weight.get(),
+            columns.emplace_back(source->def.name.get(), source->def.width.get(), source->def.weight.get(),
                 (uih::alignment)source->def.alignment.get());
             p_compiler->compile_safe(temp.m_display_script, source->def.display_script.get());
             if (source->def.use_custom_style_script)
@@ -306,7 +306,7 @@ void PlaylistView::subscribe_to_column_changes()
 
         auto& subscriptions = m_subscription_map.at(column);
 
-        subscriptions.subscribe(column->def.title, this, [this, column](auto&& value) {
+        subscriptions.subscribe(column->def.name, this, [this, column](auto&& value) {
             if (const auto display_index = find_display_index_for_column(column))
                 set_column_title(*display_index, value.c_str());
         });
@@ -1458,8 +1458,8 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
     }) | std::ranges::to<std::vector>();
 
     std::ranges::sort(playlist_columns, [](auto&& left, auto&& right) {
-        return StrCmpLogicalW(mmh::to_utf16(left->def.title.get().c_str()).c_str(),
-                   mmh::to_utf16(right->def.title.get().c_str()).c_str())
+        return StrCmpLogicalW(mmh::to_utf16(left->def.name.get().c_str()).c_str(),
+                   mmh::to_utf16(right->def.name.get().c_str()).c_str())
             < 0;
     });
 
@@ -1472,7 +1472,7 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
         | std::ranges::to<std::vector>();
 
     const auto append_column_item = [&collector](auto& menu_, auto& column_) {
-        const auto title = mmh::to_utf16(column_->def.title.get().c_str());
+        const auto title = mmh::to_utf16(column_->def.name.get().c_str());
         menu_.append_command(collector.add([column_] { column_->def.is_shown = !column_->def.is_shown; }), title,
             {.is_checked = column_->def.is_shown});
     };

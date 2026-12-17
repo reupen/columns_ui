@@ -294,11 +294,12 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,68,125,10
     CONTROL         "Allow mouse-activated inline editing",IDC_INLINE_MODE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,87,133,10
-    CONTROL         "Show column titles",IDC_HEADER,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,157,30,80,10
-    CONTROL         "Allow sorting using column titles",IDC_HHTRACK,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,157,49,123,10
+    CONTROL         "Show header with column names",IDC_HEADER,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,157,30,140,10
+    CONTROL         "Allow sorting by clicking header items",IDC_HHTRACK,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,157,49,147,10
     CONTROL         "Put dropped files at the end of the playlist",IDC_DROP_AT_END,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,157,87,163,10
-    CONTROL         "Show sort indicators",IDC_SORT_ARROWS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,157,68,87,10
+    CONTROL         "Show sort indicators in header",IDC_SORT_ARROWS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,157,68,125,10
     LTEXT           "Vertical item padding",IDC_STATIC,7,125,75,8
     EDITTEXT        IDC_HEIGHT,7,136,25,12,ES_AUTOHSCROLL | ES_NUMBER
     CONTROL         "Spin1",IDC_SPIN1,"msctls_updown32",UDS_SETBUDDYINT | UDS_AUTOBUDDY | UDS_ARROWKEYS | UDS_NOTHOUSANDS,32,136,9,12
@@ -824,7 +825,7 @@ BEGIN
     CONTROL         "Show column",IDC_SHOW_COLUMN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,12,7,57,10
     CONTROL         "Pin column to header context menu",IDC_PIN_COLUMN,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,83,7,138,10
-    LTEXT           "Title",IDC_STATIC,12,20,19,8
+    LTEXT           "Name",IDC_STATIC,12,20,29,8
     EDITTEXT        IDC_NAME,12,30,100,12,ES_AUTOHSCROLL
     LTEXT           "Inline editing field",IDC_EDIT_FIELD_LABEL,119,20,77,8
     EDITTEXT        IDC_EDIT_FIELD,119,30,100,12,ES_UPPERCASE | ES_AUTOHSCROLL

@@ -20,6 +20,13 @@
   The ‘Edit column’ command in the playlist view header context menu now
   directly opens the new column editor.
 
+- Playlist view column titles are now referred to as column names in Preferences
+  and the column editor.
+  [[#1972](https://github.com/reupen/columns_ui/pull/1972)]
+
+  The labels for options relating to the playlist view header have also been
+  updated for clarity.
+
 - A new ‘Set width’ command was added to the playlist view column context menu.
   [[#1932](https://github.com/reupen/columns_ui/pull/1932),
   [#1934](https://github.com/reupen/columns_ui/pull/1934),
