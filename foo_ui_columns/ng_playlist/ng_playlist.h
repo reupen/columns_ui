@@ -188,7 +188,6 @@ public:
     static void s_on_group_indentation_amount_change();
     static void s_on_root_group_indentation_amount_change();
     static void g_on_columns_change();
-    static void g_on_column_widths_change(const PlaylistView* p_skip = nullptr);
     static void s_update_all_items();
     static void g_on_autosize_change();
     static void g_on_show_artwork_change();
@@ -477,11 +476,10 @@ private:
 
     void notify_on_column_size_change(size_t index, int new_width) override
     {
-        size_t act = column_index_display_to_actual(index);
-        if (act != pfc_infinite && act < g_columns.size()) {
-            g_columns[act]->def.width = new_width;
-            g_on_column_widths_change(this);
-        }
+        const auto actual_index = fbh::as_optional(column_index_display_to_actual(index));
+
+        if (actual_index && *actual_index < g_columns.size())
+            g_columns[*actual_index]->def.width.set(new_width, this);
     }
 
     void notify_on_header_rearrange(size_t index_from, size_t index_to) override

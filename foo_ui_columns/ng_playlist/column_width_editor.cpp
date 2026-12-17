@@ -25,18 +25,19 @@ void initialise_edit_and_spin(HWND edit_wnd, HWND spin_wnd)
 }
 
 struct OriginalValues {
-    uih::IntegerAndDpi<int32_t> width{};
-    uint32_t weight{};
+    std::optional<uih::IntegerAndDpi<int32_t>> width;
+    std::optional<uint32_t> weight;
 };
 
 struct ColumnsWidthEditorState {
-    std::optional<OriginalValues> original_values{};
+    OriginalValues original_values{};
     HWND width_edit_wnd{};
     HWND width_spin_wnd{};
     HWND weight_edit_wnd{};
     HWND weight_spin_wnd{};
     HWND revert_changes_wnd{};
     bool initialised{};
+    utils::Observable<bool> can_revert_changes;
     std::shared_ptr<utils::Subscriptions> subscriptions;
 };
 
@@ -75,6 +76,9 @@ void show_column_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr co
 
                 state.revert_changes_wnd = GetDlgItem(wnd, IDC_REVERT_CHANGES);
 
+                state.subscriptions->subscribe(state.can_revert_changes, &state,
+                    [&](bool value) { EnableWindow(state.revert_changes_wnd, value); });
+
                 config::dialog_placement_manager.register_window(dialog_placement_id, wnd);
 
                 state.initialised = true;
@@ -89,13 +93,12 @@ void show_column_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr co
                     const auto new_value = get_edit_value(reinterpret_cast<HWND>(lp));
 
                     if (new_value && *new_value != column->def.width.get().get_scaled_value()) {
-                        if (!state.original_values) {
-                            state.original_values.emplace(column->def.width, column->def.weight);
-                            EnableWindow(state.revert_changes_wnd, TRUE);
+                        if (!state.original_values.width) {
+                            state.original_values.width.emplace(column->def.width);
+                            state.can_revert_changes = true;
                         }
 
                         column->def.width.set(*new_value, &state);
-                        PlaylistView::g_on_column_widths_change();
                     }
 
                     return TRUE;
@@ -107,13 +110,12 @@ void show_column_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr co
                     const auto new_value = get_edit_value(reinterpret_cast<HWND>(lp));
 
                     if (new_value && *new_value != static_cast<int>(column->def.weight)) {
-                        if (!state.original_values) {
-                            state.original_values.emplace(column->def.width, column->def.weight);
-                            EnableWindow(state.revert_changes_wnd, TRUE);
+                        if (!state.original_values.weight) {
+                            state.original_values.weight.emplace(column->def.weight);
+                            state.can_revert_changes = true;
                         }
 
                         column->def.weight.set(*new_value, &state);
-                        PlaylistView::g_on_column_widths_change();
                     }
 
                     return TRUE;
@@ -123,15 +125,18 @@ void show_column_width_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr co
                     DestroyWindow(wnd);
                     return TRUE;
                 case IDC_REVERT_CHANGES:
-                    if (!state.original_values)
+                    if (!state.can_revert_changes)
                         return TRUE;
 
-                    column->def.width = state.original_values->width;
-                    column->def.weight = state.original_values->weight;
-                    state.original_values.reset();
-                    EnableWindow(state.revert_changes_wnd, FALSE);
+                    if (state.original_values.width)
+                        column->def.width = *state.original_values.width;
 
-                    PlaylistView::g_on_column_widths_change();
+                    if (state.original_values.weight)
+                        column->def.weight = *state.original_values.weight;
+
+                    state.original_values = {};
+                    state.can_revert_changes = false;
+
                     return TRUE;
                 }
                 break;
