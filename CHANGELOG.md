@@ -81,6 +81,10 @@
 
 ### Bug fixes
 
+- Pressing Ctrl+Enter in the playlist view now adds all selected items to the
+  playback queue, instead of only the focused item.
+  [[#1975](https://github.com/reupen/columns_ui/pull/1975)]
+
 - A regression in version 3.5.0 that caused the playlist view, Filter panel,
   Item properties and the playlist switcher to show their own context menu when
   right-clicking on scroll bars instead of the scroll bar’s context menu was
