@@ -12,7 +12,7 @@ namespace {
 
 uih::ListView::InsertItem make_insert_item(const PlaylistViewColumn::ptr& column, size_t index)
 {
-    return uih::ListView::InsertItem{{column->def.title.get().c_str(), std::format("{}", index + 1).c_str(),
+    return uih::ListView::InsertItem{{column->def.name.get().c_str(), std::format("{}", index + 1).c_str(),
                                          column->def.is_shown ? "Yes" : "No", column->def.display_script.get().c_str()},
         {}};
 }
@@ -107,7 +107,7 @@ bool TabColumns::ColumnsListView::notify_create_inline_edit(const pfc::list_base
 
     const auto edit_index = indices[0];
     m_inline_edit_column = g_columns[edit_index];
-    p_text = m_inline_edit_column->def.title.get();
+    p_text = m_inline_edit_column->def.name.get();
     return true;
 }
 
@@ -118,7 +118,7 @@ void TabColumns::ColumnsListView::notify_save_inline_edit(const char* value)
     if (!m_inline_edit_column)
         return;
 
-    m_inline_edit_column->def.title = value;
+    m_inline_edit_column->def.name = value;
 }
 
 pfc::bit_array_bittable TabColumns::get_selection_mask() const
@@ -137,7 +137,7 @@ void TabColumns::create_columns_list_view()
     m_columns_list_view.set_selection_mode(uih::ListView::SelectionMode::Multiple);
     m_columns_list_view.set_show_tooltips(false);
     m_columns_list_view.set_columns(
-        {{"Title", 105_spx}, {"Position", 60_spx}, {"Shown", 50_spx}, {"Display script", 200_spx}});
+        {{"Name", 105_spx}, {"Position", 60_spx}, {"Shown", 50_spx}, {"Display script", 200_spx}});
     m_columns_list_view.set_selection_changed_callback(
         [this](const pfc::bit_array&, const pfc::bit_array&, uih::lv::notification_source_t) {
             enable_or_disable_edit_button();
@@ -162,7 +162,7 @@ void TabColumns::add_column_subscriptions(const PlaylistViewColumn::ptr& column)
         };
     };
 
-    m_subscription_map[column].subscribe(column->def.title, this, make_handler(ColumnListColumn::Title));
+    m_subscription_map[column].subscribe(column->def.name, this, make_handler(ColumnListColumn::Name));
     m_subscription_map[column].subscribe(column->def.is_shown, this, make_handler(ColumnListColumn::Shown));
     m_subscription_map[column].subscribe(
         column->def.display_script, this, make_handler(ColumnListColumn::DisplayScript));
@@ -281,8 +281,8 @@ void TabColumns::update_item_text(
     item->m_subitems[WI_EnumValue(list_column)] = [&] {
         switch (list_column) {
         default:
-        case ColumnListColumn::Title:
-            return playlist_column->def.title.get().c_str();
+        case ColumnListColumn::Name:
+            return playlist_column->def.name.get().c_str();
         case ColumnListColumn::Index:
             std::format_to(std::back_inserter(position), "{}", index + 1);
             return position.c_str();
@@ -421,7 +421,7 @@ void TabColumns::move_selection_to_index(const pfc::bit_array& mask, size_t inse
 void TabColumns::add_column()
 {
     const PlaylistViewColumn::ptr column = std::make_shared<PlaylistViewColumn>();
-    column->def.title = "New column";
+    column->def.name = "New column";
 
     size_t insert_index = g_columns.size();
 
@@ -454,14 +454,14 @@ void TabColumns::delete_selection()
     const auto message = [&] {
         if (selection.size() == 1)
             return std::format(
-                "Are you sure you want to delete the column ‘{}’?", selection[0]->def.title.get().c_str());
+                "Are you sure you want to delete the column ‘{}’?", selection[0]->def.name.get().c_str());
 
         if (selection.size() == 2)
             return std::format("Are you sure you want to delete columns ‘{}’ and ‘{}’?",
-                selection[0]->def.title.get().c_str(), selection[1]->def.title.get().c_str());
+                selection[0]->def.name.get().c_str(), selection[1]->def.name.get().c_str());
 
         return std::format("Are you sure you want to delete ‘{}’ and {} more columns?",
-            selection[0]->def.title.get().c_str(), selection.size() - 1);
+            selection[0]->def.name.get().c_str(), selection.size() - 1);
     }();
 
     if (!dark::modal_info_box(m_wnd, selection.size() == 1 ? "Delete column" : "Delete columns", message.c_str(),

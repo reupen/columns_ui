@@ -60,7 +60,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
         for (size_t i = 0; i < count; i++) {
             stream_writer_memblock sw;
             fbh::fcl::Writer w(&sw, p_abort);
-            w.write_item(identifier_name, g_columns[i]->def.title.get());
+            w.write_item(identifier_name, g_columns[i]->def.name.get());
             w.write_item(identifier_display, g_columns[i]->def.display_script.get());
             w.write_item(identifier_style, g_columns[i]->def.style_script.get());
             w.write_item(identifier_edit_field, g_columns[i]->def.edit_field.get());
@@ -107,7 +107,7 @@ class PlaylistViewColumnsDataSet : public fcl::dataset {
 
                 switch (element_id) {
                 case identifier_name:
-                    reader2.read_item(item.title, element_size);
+                    reader2.read_item(item.name, element_size);
                     break;
                 case identifier_filter:
                     reader2.read_item(item.playlist_filter_pattern, element_size);
