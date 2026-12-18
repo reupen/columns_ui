@@ -88,6 +88,7 @@ void ConfigFontDescription::set_data_raw(stream_reader* stream, size_t size_hint
     m_font_description.estimate_point_and_dip_size();
     try {
         stream->read_lendian_t(m_font_description.point_size_tenths, aborter);
+        m_font_description.recalculate_log_font_height();
     } catch (const exception_io_data_truncation&) {
     }
 }
@@ -162,8 +163,11 @@ std::optional<FontDescription> select_font(HWND wnd_parent, LOGFONT initial_font
     cf.Flags = CF_SCREENFONTS | CF_FORCEFONTEXIST | CF_INITTOLOGFONTSTRUCT;
     cf.nFontType = SCREEN_FONTTYPE;
 
-    if (ChooseFont(&cf))
-        return {{lf, cf.iPointSize}};
+    if (ChooseFont(&cf)) {
+        FontDescription font_description{lf, cf.iPointSize};
+        font_description.recalculate_log_font_height();
+        return font_description;
+    }
 
     return {};
 }

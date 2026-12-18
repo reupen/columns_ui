@@ -130,6 +130,10 @@
 
   These are now fully drawn inside the relevant cell.
 
+- The size of the font used in title formatting script edit controls now updates
+  correctly if the system display scale has changed since the font was last
+  configured. [[#1978](https://github.com/reupen/columns_ui/pull/1978)]
+
 ### Internal changes
 
 - The component is now compiled using foobar2000 SDK 2026-12-03.
