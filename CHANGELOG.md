@@ -60,6 +60,18 @@
   shown only if Shift is held while right-clicking.
   [[#1969](https://github.com/reupen/columns_ui/pull/1969)]
 
+- The playlist view title-formatting speed test was reworked.
+  [[#1979](https://github.com/reupen/columns_ui/pull/1979)]
+
+  It now includes grouping scripts for the current playlist, shows column names,
+  and only includes columns shown on the current playlist. It also now more
+  closely matches the actual playlist view behaviour.
+
+  The structure of the report was also changed so that the columns are
+  compilation and execution times, with there now being separate sections for
+  display and style scripts. Timings are now shown in microseconds. (Previously,
+  timings were shown in milliseconds but incorrectly stated to be in seconds.)
+
 - Some improvements were made to the fallback main menu (shown when pressing Alt
   without the menu toolbar enabled)
   [[#1928](https://github.com/reupen/columns_ui/pull/1928)]:

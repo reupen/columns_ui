@@ -84,8 +84,6 @@ private:
     HWND m_wnd{};
 };
 
-void speedtest(ColumnListCRef columns, bool b_global);
-
 extern EditorFontNotify g_editor_font_notify;
 extern const GUID g_guid_columns_ui_preferences_page;
 
