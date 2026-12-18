@@ -79,6 +79,10 @@
   updated to be aware of Unicode 18 emojis.
   [[#1927](https://github.com/reupen/columns_ui/pull/1927)]
 
+- The dark mode colour of the bottom bar in some Columns UI dialogues was
+  darkened to improve contrast with buttons.
+  [[#1977](https://github.com/reupen/columns_ui/pull/1977)]
+
 ### Bug fixes
 
 - Pressing Ctrl+Enter in the playlist view now adds all selected items to the

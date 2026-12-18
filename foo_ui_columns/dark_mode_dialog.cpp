@@ -47,10 +47,10 @@ void DialogDarkModeHelper::create_background_brushes()
     const auto is_dark = is_active_ui_dark();
 
     if (!m_main_background_brush)
-        m_main_background_brush = get_system_colour_brush(COLOR_WINDOW, is_dark);
+        m_main_background_brush = get_colour_brush(ColourID::DialogMainBackground, is_dark);
 
     if (!m_bottom_background_brush)
-        m_bottom_background_brush = get_system_colour_brush(COLOR_3DFACE, is_dark);
+        m_bottom_background_brush = get_colour_brush(ColourID::DialogBottomBackground, is_dark);
 }
 
 void DialogDarkModeHelper::set_tree_view_theme(auto&& ids, bool is_dark) const
