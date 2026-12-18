@@ -87,6 +87,7 @@ consteval COLORREF create_grey(const int value)
 
 enum class DarkColourID : COLORREF {
     DARK_000,
+    DARK_100,
     DARK_200,
     DARK_250,
     DARK_300,
@@ -104,6 +105,8 @@ COLORREF get_base_dark_colour(DarkColourID colour_id)
     switch (colour_id) {
     case DarkColourID::DARK_000:
         return win32::is_windows_11_rtm_or_newer() ? create_grey(25) : create_grey(32);
+    case DarkColourID::DARK_100:
+        return win32::is_windows_11_rtm_or_newer() ? create_grey(35) : create_grey(42);
     case DarkColourID::DARK_200:
         return create_grey(51);
     case DarkColourID::DARK_250:
@@ -137,6 +140,10 @@ wil::unique_hbrush get_dark_colour_brush(ColourID colour_id)
 int get_light_colour_system_id(ColourID colour_id)
 {
     switch (colour_id) {
+    case ColourID::DialogBottomBackground:
+        return COLOR_3DFACE;
+    case ColourID::DialogMainBackground:
+        return COLOR_WINDOW;
     case ColourID::HyperlinkText:
         return COLOR_HOTLIGHT;
     case ColourID::LayoutBackground:
@@ -195,6 +202,10 @@ COLORREF get_dark_colour(ColourID colour_id)
         return get_base_dark_colour(DarkColourID::DARK_200);
     case ColourID::ComboBoxEditText:
         return get_base_dark_colour(DarkColourID::DARK_999);
+    case ColourID::DialogBottomBackground:
+        return get_base_dark_colour(DarkColourID::DARK_100);
+    case ColourID::DialogMainBackground:
+        return get_base_dark_colour(DarkColourID::DARK_000);
     case ColourID::EditBackground:
         return get_base_dark_colour(DarkColourID::DARK_200);
     case ColourID::HyperlinkText:
@@ -367,13 +378,6 @@ void draw_layout_background(HWND wnd, HDC dc)
 
     const auto brush = get_colour_brush(ColourID::LayoutBackground, colours::is_dark_mode_active());
     FillRect(dc, &rc, brush.get());
-}
-
-void handle_modern_background_paint(HWND wnd, HWND wnd_button, bool is_dark)
-{
-    const auto top_background_brush = get_system_colour_brush(COLOR_WINDOW, is_dark);
-    const auto bottom_background_brush = get_system_colour_brush(COLOR_3DFACE, is_dark);
-    uih::handle_modern_background_paint(wnd, wnd_button, top_background_brush.get(), bottom_background_brush.get());
 }
 
 } // namespace cui::dark

@@ -12,6 +12,8 @@ enum class ColourID {
     CheckboxText,
     ComboBoxEditBackground,
     ComboBoxEditText,
+    DialogMainBackground,
+    DialogBottomBackground,
     EditBackground,
     HyperlinkText,
     LayoutBackground,
@@ -115,6 +117,5 @@ void force_titlebar_redraw(HWND wnd);
 [[nodiscard]] wil::unique_hbrush get_system_colour_brush(int system_colour_id, bool is_dark);
 
 void draw_layout_background(HWND wnd, HDC dc);
-void handle_modern_background_paint(HWND wnd, HWND wnd_button, bool is_dark);
 
 } // namespace cui::dark
