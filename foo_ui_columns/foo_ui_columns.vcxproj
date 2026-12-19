@@ -424,7 +424,7 @@
     <ClCompile Include="config.cpp" />
     <ClCompile Include="config_appearance.cpp" />
     <ClCompile Include="config_artwork.cpp" />
-    <ClCompile Include="config_columns.cpp" />
+    <ClCompile Include="columns_speed_test.cpp" />
     <ClCompile Include="config_columns_v2.cpp" />
     <ClCompile Include="config_filter.cpp" />
     <ClCompile Include="config_layout.cpp" />
@@ -462,6 +462,7 @@
     <ClInclude Include="buttons_config.h" />
     <ClInclude Include="colour_manager_data.h" />
     <ClInclude Include="colour_utils.h" />
+    <ClInclude Include="columns_speed_test.h" />
     <ClInclude Include="columns_v2.h" />
     <ClInclude Include="config_appearance.h" />
     <ClInclude Include="config_defaults.h" />

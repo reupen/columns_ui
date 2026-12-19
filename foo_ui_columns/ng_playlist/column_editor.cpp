@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "columns_v2.h"
+#include "columns_speed_test.h"
 #include "config.h"
 #include "dark_mode_dialog.h"
 #include "dialog_placement.h"
@@ -354,8 +355,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                     menu.append_command(collector.add([wnd] { utils::open_format_code_generator(wnd, items_font_id); }),
                         L"Format code generator");
                     menu.append_separator();
-                    menu.append_command(
-                        collector.add([] { speedtest(g_columns.entries(), cfg_global != 0); }), L"Speed test");
+                    menu.append_command(collector.add([wnd] { prefs::speed_test(wnd); }), L"Speed test");
                     menu.append_separator();
                     menu.append_command(collector.add([wnd, &state] {
                         if (auto font = fonts::select_font(wnd, cfg_editor_font->log_font)) {

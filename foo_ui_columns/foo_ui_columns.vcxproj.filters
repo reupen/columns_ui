@@ -141,7 +141,7 @@
     <ClCompile Include="config_artwork.cpp">
       <Filter>Config UI</Filter>
     </ClCompile>
-    <ClCompile Include="config_columns.cpp">
+    <ClCompile Include="columns_speed_test.cpp">
       <Filter>Config UI</Filter>
     </ClCompile>
     <ClCompile Include="config_columns_v2.cpp">
@@ -1084,6 +1084,9 @@
     </ClInclude>
     <ClInclude Include="dark_mode_tree_view.h">
       <Filter>Dark mode</Filter>
+    </ClInclude>
+    <ClInclude Include="columns_speed_test.h">
+      <Filter>Config UI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
