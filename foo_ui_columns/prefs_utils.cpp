@@ -18,57 +18,6 @@ cfg_uint g_last_colour(GUID{0xd352a60a, 0x4d87, 0x07b9, {0x09, 0x07, 0x03, 0xa1,
 
 } // namespace cui::prefs
 
-void preview_to_console(const char* spec, bool extra)
-{
-    const auto playlist_api = playlist_manager::get();
-
-    const auto count = playlist_api->activeplaylist_get_item_count();
-
-    if (!count)
-        popup_message::g_show("Activate a non-empty playlist and try again", "No track to preview");
-    else {
-        auto idx = playlist_api->activeplaylist_get_focus_item();
-        if (idx >= count)
-            idx = 0;
-
-        pfc::string8 temp;
-
-        SYSTEMTIME st{};
-        GetLocalTime(&st);
-
-        auto extra_fields_provider_tf_hook = cui::panels::playlist_view::create_extra_fields_provider_tf_hook();
-
-        GlobalVariableList extra_items;
-        if (extra) {
-            pfc::string8_fast_aggressive str_dummy;
-            service_ptr_t<titleformat_object> to_global;
-            titleformat_compiler::get()->compile_safe(to_global, cfg_globalstring);
-
-            DateTitleformatHook tf_hook_date(&st);
-            SetGlobalTitleformatHook<true, false> tf_hook_set_global(extra_items);
-            cui::tf::SplitterTitleformatHook tf_hook(
-                &tf_hook_set_global, &tf_hook_date, &extra_fields_provider_tf_hook);
-            playlist_api->activeplaylist_item_format_title(
-                idx, &tf_hook, str_dummy, to_global, nullptr, play_control::display_level_all);
-        }
-
-        service_ptr_t<titleformat_object> to_temp;
-        titleformat_compiler::get()->compile_safe(to_temp, spec);
-
-        SetGlobalTitleformatHook<false, true> tf_hook_set_global(extra_items);
-        DateTitleformatHook tf_hook_date(&st);
-
-        cui::tf::SplitterTitleformatHook tf_hook(&tf_hook_set_global, &tf_hook_date, &extra_fields_provider_tf_hook);
-
-        playlist_api->activeplaylist_item_format_title(
-            idx, &tf_hook, temp, to_temp, nullptr, play_control::display_level_all);
-
-        pfc::string_formatter formatter;
-        popup_message::g_show(temp, formatter << "Preview of track " << (idx + 1));
-    }
-    // console::popup();
-}
-
 void colour_code_gen(HWND parent, UINT edit, bool markers, bool init)
 {
     COLORREF COLOR = cui::prefs::g_last_colour;

@@ -4,7 +4,7 @@ hidden:
 maxdepth: 2
 caption: Playlist view
 ---
-playlist-view/global-variables
+playlist-view/track-values
 playlist-view/style-script
 Title formatting<playlist-view/title-formatting>
 Keyboard shortcuts<playlist-view/keyboard-shortcuts>

@@ -15,9 +15,9 @@ void open_style_script_help(HWND wnd)
     helpers::open_web_page(wnd, urls::style_script_help.data());
 }
 
-void open_global_variables_help(HWND wnd)
+void open_track_values_help(HWND wnd)
 {
-    helpers::open_web_page(wnd, urls::global_variables_help.data());
+    helpers::open_web_page(wnd, urls::track_values_help.data());
 }
 
 void open_playlist_switcher_title_formatting_help(HWND wnd)
