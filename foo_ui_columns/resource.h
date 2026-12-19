@@ -5,8 +5,8 @@
 #define IDC_TOOLS                       3
 #define IDC_ADD                         4
 #define IDD_PREFS_MAIN_WINDOW           101
-#define IDD_PREFS_PVIEW_GLOBALS         102
 #define IDC_PICK                        102
+#define IDD_PREFS_PVIEW_TRACK_VALUES    102
 #define IDD_BUTTONS_OPTIONS             105
 #define IDB_BLANK                       117
 #define IDD_QUICK_SETUP                 129
@@ -120,6 +120,7 @@
 #define IDD_LAYOUT_PROPERTIES           242
 #define IDD_EDIT_COLUMN_WIDTH           243
 #define IDD_EDIT_COLUMN                 244
+#define IDD_PREFS_PVIEW_STYLE           245
 #define IDC_INFOSECTIONS                1003
 #define IDC_STRING                      1006
 #define IDC_COLOUR                      1007
@@ -135,11 +136,11 @@
 #define IDC_PADDING                     1013
 #define IDC_SORT                        1014
 #define IDC_SHOW_COLUMN                 1014
-#define IDC_GLOBAL                      1015
+#define IDC_USE_TRACK_VALUES            1015
 #define IDC_HEADER                      1015
 #define IDC_AUTOSEND                    1015
 #define IDC_AUTO_APPLY_SCRIPTS          1015
-#define IDC_GLOBALSORT                  1016
+#define IDC_USE_TRACK_VALUES_SORTING    1016
 #define IDC_SHOWEMPTY                   1016
 #define IDC_PIN_COLUMN                  1016
 #define IDC_CUSTOM_COLOUR               1017

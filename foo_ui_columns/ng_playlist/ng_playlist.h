@@ -266,8 +266,9 @@ private:
 
     class PlaylistViewSearchContext : public ListViewSearchContextBase {
     public:
-        explicit PlaylistViewSearchContext(titleformat_object::ptr global_script, titleformat_object::ptr column_script)
-            : m_global_script(std::move(global_script))
+        explicit PlaylistViewSearchContext(
+            titleformat_object::ptr track_values_script, titleformat_object::ptr column_script)
+            : m_track_values_script(std::move(track_values_script))
             , m_column_script(std::move(column_script))
         {
         }
@@ -281,7 +282,7 @@ private:
         std::optional<size_t> m_start_index;
         playlist_manager_v4::ptr m_playlist_manager{playlist_manager_v4::get()};
         metadb_v2::ptr m_metadb{metadb_v2::get()};
-        titleformat_object::ptr m_global_script{};
+        titleformat_object::ptr m_track_values_script{};
         titleformat_object::ptr m_column_script{};
     };
 
@@ -397,7 +398,7 @@ private:
             return ListViewPanelBase::create_search_context();
         }
 
-        return std::make_unique<PlaylistViewSearchContext>(m_script_global, m_column_data[0].m_display_script);
+        return std::make_unique<PlaylistViewSearchContext>(m_track_values_script, m_column_data[0].m_display_script);
     }
 
     const style_data_t& get_style_data(size_t index);
@@ -565,7 +566,7 @@ private:
     pfc::list_t<pfc::string8> m_edit_fields;
     pfc::string8 m_edit_field;
     metadb_handle_list m_edit_handles;
-    service_ptr_t<titleformat_object> m_script_global, m_script_global_style;
+    service_ptr_t<titleformat_object> m_track_values_script, m_style_script;
     service_ptr_t<playlist_manager_v4> m_playlist_api;
     bool m_ignore_callback{false};
     mmh::EventToken::Ptr m_metadb_io_change_token;

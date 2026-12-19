@@ -316,6 +316,7 @@
     <ClCompile Include="tab_playlist_swticher.cpp" />
     <ClCompile Include="tab_setup.cpp" />
     <ClCompile Include="tab_status_pane.cpp" />
+    <ClCompile Include="tab_style.cpp" />
     <ClCompile Include="tab_text_rendering.cpp" />
     <ClCompile Include="tf_text_format.cpp" />
     <ClCompile Include="tf_field_provider.cpp" />
@@ -406,7 +407,7 @@
     <ClCompile Include="tab_colours.cpp" />
     <ClCompile Include="tab_display2.cpp" />
     <ClCompile Include="tab_fonts.cpp" />
-    <ClCompile Include="tab_global.cpp" />
+    <ClCompile Include="tab_track_values.cpp" />
     <ClCompile Include="tab_main_window.cpp" />
     <ClCompile Include="tab_system_tray.cpp" />
     <ClCompile Include="tab_playlist_tabs.cpp" />

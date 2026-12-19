@@ -348,7 +348,7 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                     menu.append_command(
                         collector.add([wnd] { help::open_style_script_help(wnd); }), L"Style script help");
                     menu.append_command(
-                        collector.add([wnd] { help::open_global_variables_help(wnd); }), L"Global variables help");
+                        collector.add([wnd] { help::open_track_values_help(wnd); }), L"Track values help");
                     menu.append_separator();
                     menu.append_command(
                         collector.add([wnd] { help::open_text_styling_help(wnd); }), L"Text styling help");

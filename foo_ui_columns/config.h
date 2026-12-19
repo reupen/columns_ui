@@ -30,7 +30,6 @@ extern const GUID filter_header;
 void refresh_appearance_prefs();
 void colour_code_gen(HWND parent, UINT edit, bool markers, bool init);
 bool colour_picker(HWND wnd, COLORREF& out, COLORREF custom);
-void preview_to_console(const char* spec, bool extra);
 
 extern cui::fonts::ConfigFontDescription cfg_editor_font;
 
@@ -96,7 +95,6 @@ namespace cui::prefs {
 
 PreferencesTab* g_get_tab_artwork();
 PreferencesTab* g_get_tab_display2();
-PreferencesTab* g_get_tab_global();
 PreferencesTab* g_get_tab_playlist_dd();
 PreferencesTab* g_get_tab_playlist_switcher();
 PreferencesTab* g_get_tab_playlist_tabs();
@@ -104,7 +102,9 @@ PreferencesTab* g_get_tab_pview_artwork();
 PreferencesTab* g_get_tab_playlist_view_search();
 PreferencesTab* g_get_tab_status_bar();
 PreferencesTab* g_get_tab_status_pane();
+PreferencesTab* g_get_tab_style();
 PreferencesTab* g_get_tab_system_tray();
+PreferencesTab* g_get_tab_track_values();
 
 extern service_factory_single_t<PreferencesTabsHost> page_main;
 extern service_factory_single_t<PreferencesTabsHost> page_playlist_view;

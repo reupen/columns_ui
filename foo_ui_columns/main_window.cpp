@@ -674,7 +674,7 @@ public:
     bool get_string(const GUID& p_guid, pfc::string_base& p_out) const override
     {
         if (p_guid == columns_ui::strings::guid_global_variables) {
-            p_out = cfg_globalstring;
+            p_out = cfg_track_values_script;
             return true;
         }
         return false;

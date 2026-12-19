@@ -246,8 +246,8 @@ void PlaylistView::refresh_columns()
     const auto p_compiler = titleformat_compiler::get();
     service_ptr_t<titleformat_object> p_script;
     service_ptr_t<titleformat_object> p_script_group;
-    m_script_global.release();
-    m_script_global_style.release();
+    m_track_values_script.release();
+    m_style_script.release();
 
     m_column_data.remove_all();
     m_edit_fields.remove_all();
@@ -257,9 +257,9 @@ void PlaylistView::refresh_columns()
     pfc::string8 playlist_name;
     m_playlist_api->activeplaylist_get_name(playlist_name);
 
-    if (cfg_global)
-        p_compiler->compile_safe(m_script_global, cfg_globalstring);
-    p_compiler->compile_safe(m_script_global_style, cfg_colour);
+    if (cfg_use_track_values)
+        p_compiler->compile_safe(m_track_values_script, cfg_track_values_script);
+    p_compiler->compile_safe(m_style_script, cfg_style_script);
 
     size_t count = g_columns.size();
     m_column_mask.set_size(count);
@@ -533,12 +533,12 @@ void PlaylistView::update_all_items()
     service_ptr_t<titleformat_object> p_script;
     service_ptr_t<titleformat_object> p_script_group;
 
-    m_script_global.release();
-    m_script_global_style.release();
+    m_track_values_script.release();
+    m_style_script.release();
 
-    if (cfg_global)
-        p_compiler->compile_safe(m_script_global, cfg_globalstring);
-    p_compiler->compile_safe(m_script_global_style, cfg_colour);
+    if (cfg_use_track_values)
+        p_compiler->compile_safe(m_track_values_script, cfg_track_values_script);
+    p_compiler->compile_safe(m_style_script, cfg_style_script);
 
     invalidate_styles(0, get_item_count());
     ListView::update_items(0, get_item_count(), false);
@@ -729,8 +729,8 @@ void PlaylistView::on_font_change()
     if (!get_wnd())
         return;
 
-    const auto global_script_using_default_font_size = m_script_global.is_valid()
-        && tf::is_field_used(m_script_global, tf::TextFormatTitleformatHook::default_font_size_field_name);
+    const auto track_values_script_using_default_font_size = m_track_values_script.is_valid()
+        && tf::is_field_used(m_track_values_script, tf::TextFormatTitleformatHook::default_font_size_field_name);
 
     const auto column_script_using_default_font_size = [&] {
         return ranges::any_of(m_column_data, [](auto&& column) {
@@ -739,7 +739,7 @@ void PlaylistView::on_font_change()
         });
     };
 
-    if (global_script_using_default_font_size || column_script_using_default_font_size())
+    if (track_values_script_using_default_font_size || column_script_using_default_font_size())
         refresh_all_items_text();
 }
 
@@ -759,7 +759,7 @@ void PlaylistView::on_group_font_change()
     }
 
     if (get_visible_group_count() > 0
-        && tf::is_field_used(m_script_global_style, tf::TextFormatTitleformatHook::default_font_size_field_name)) {
+        && tf::is_field_used(m_style_script, tf::TextFormatTitleformatHook::default_font_size_field_name)) {
         invalidate_styles(0, get_item_count(), true);
         invalidate_all();
     }
@@ -827,7 +827,7 @@ const char* PlaylistView::PlaylistViewSearchContext::get_item_text(size_t index)
     const auto batch_size = batch_end_index - index;
     const auto batch_tracks = pfc::list_partial_ref_t(m_tracks, index, batch_size);
 
-    const bool has_global_variables = m_global_script.is_valid();
+    const bool has_global_variables = m_track_values_script.is_valid();
     auto extra_fields_provider_tf_hook = create_extra_fields_provider_tf_hook();
 
     m_metadb->queryMulti_(batch_tracks,
@@ -842,7 +842,7 @@ const char* PlaylistView::PlaylistViewSearchContext::get_item_text(size_t index)
                 SetGlobalTitleformatHook<true, false> tf_hook_set_global(global_variables);
                 tf::SplitterTitleformatHook tf_hook(&tf_hook_set_global, &tf_hook_date, &extra_fields_provider_tf_hook);
                 pfc::string8 _;
-                track->formatTitle_v2(rec, &tf_hook, _, m_global_script, nullptr);
+                track->formatTitle_v2(rec, &tf_hook, _, m_track_values_script, nullptr);
             }
 
             std::string title;
@@ -969,7 +969,7 @@ void PlaylistView::sort_by_column_fb2k_v1(size_t column_index, bool b_descending
     pfc::string8_fast_aggressive temp2;
     temp.prealloc(512);
 
-    bool extra = m_script_global.is_valid() && cfg_global_sort;
+    bool extra = m_track_values_script.is_valid() && cfg_use_track_values_for_sorting;
 
     bit_array_bittable mask(count);
     if (b_selection_only)
@@ -996,7 +996,7 @@ void PlaylistView::sort_by_column_fb2k_v1(size_t column_index, bool b_descending
                         &tf_hook_set_global, &tf_hook_date, &extra_fields_provider_tf_hook, &null_text_format_tf_hook);
                     pfc::string8 output;
                     m_playlist_api->activeplaylist_item_format_title(
-                        n, &tf_hook, output, m_script_global, nullptr, play_control::display_level_none);
+                        n, &tf_hook, output, m_track_values_script, nullptr, play_control::display_level_none);
                 }
 
                 SetGlobalTitleformatHook<false, true> tf_hook_get_global(extra_items);
@@ -1059,7 +1059,7 @@ void PlaylistView::sort_by_column_fb2k_v2(size_t column_index, bool b_descending
     else
         m_playlist_api->activeplaylist_get_all_items(tracks);
 
-    const bool extra = m_script_global.is_valid() && cfg_global_sort;
+    const bool extra = m_track_values_script.is_valid() && cfg_use_track_values_for_sorting;
     tf::NullTextFormatTitleformatHook null_text_format_tf_hook;
     std::vector<std::wstring> data{tracks.size()};
 
@@ -1081,7 +1081,7 @@ void PlaylistView::sort_by_column_fb2k_v2(size_t column_index, bool b_descending
                 tf::SplitterTitleformatHook tf_hook(&tf_hook_set_global, &tf_hook_date,
                     &context.extra_fields_provider_tf_hook, &null_text_format_tf_hook);
                 pfc::string8 output;
-                track->formatTitle_v2(rec, &tf_hook, output, m_script_global, nullptr);
+                track->formatTitle_v2(rec, &tf_hook, output, m_track_values_script, nullptr);
             }
 
             std::string title;
@@ -1136,7 +1136,7 @@ void PlaylistView::sort_by_column_fb2k_v2(size_t column_index, bool b_descending
 void PlaylistView::sort_by_column_fb2k_v2_26(size_t column_index, bool is_descending, bool is_selection_only)
 {
     const auto playlist_item_count = m_playlist_api->activeplaylist_get_item_count();
-    const auto use_global_variables = m_script_global.is_valid() && cfg_global_sort;
+    const auto use_global_variables = m_track_values_script.is_valid() && cfg_use_track_values_for_sorting;
 
     bit_array_bittable mask;
 
@@ -1180,7 +1180,7 @@ void PlaylistView::sort_by_column_fb2k_v2_26(size_t column_index, bool is_descen
                     &local_extra_fields_provider_tf_hook, &null_text_format_tf_hook);
                 pfc::string8 output;
                 m_playlist_api->activeplaylist_item_format_title(
-                    item_index, &tf_hook, output, m_script_global, nullptr, play_control::display_level_basic);
+                    item_index, &tf_hook, output, m_track_values_script, nullptr, play_control::display_level_basic);
             }
 
             SetGlobalTitleformatHook<false, true> tf_hook_get_global(extra_items);
@@ -1368,8 +1368,8 @@ void PlaylistView::notify_on_destroy()
     m_playlist_api->unregister_callback(this);
     m_playlist_cache.deinitialise();
     m_column_data.remove_all();
-    m_script_global.release();
-    m_script_global_style.release();
+    m_track_values_script.release();
+    m_style_script.release();
     m_playlist_api.release();
     m_column_mask.set_size(0);
 
@@ -1679,7 +1679,7 @@ void PlaylistView::notify_update_item_data(size_t index)
     pfc::string8_fast_aggressive str_dummy;
     output_buffer.prealloc(32);
     GlobalVariableList globals;
-    bool b_global = m_script_global.is_valid();
+    bool b_global = m_track_values_script.is_valid();
     SYSTEMTIME st{};
     GetLocalTime(&st);
 
@@ -1695,7 +1695,7 @@ void PlaylistView::notify_update_item_data(size_t index)
         tf::SplitterTitleformatHook tf_hook(
             &tf_hook_set_global, &tf_hook_date, &extra_fields_provider_tf_hook, &text_format_tf_hook);
         m_playlist_api->activeplaylist_item_format_title(
-            index, &tf_hook, str_dummy, m_script_global, nullptr, play_control::display_level_all);
+            index, &tf_hook, str_dummy, m_track_values_script, nullptr, play_control::display_level_all);
     }
 
     CellStyleData style_data_item = CellStyleData::create_default();
@@ -1731,11 +1731,11 @@ void PlaylistView::notify_update_item_data(size_t index)
         tf::MergingTextFormatTitleformatHook group_style_text_format_tf_hook(group_font_size, {});
 
         CellStyleData style_data_group = CellStyleData::create_default();
-        if (ptr.is_valid() && m_script_global_style.is_valid()) {
+        if (ptr.is_valid() && m_style_script.is_valid()) {
             StyleTitleformatHook tf_hook_style(style_data_group, group_display_index, true);
             tf::SplitterTitleformatHook tf_hook(&tf_hook_style, b_global ? &tf_hook_get_global : nullptr, &tf_hook_date,
                 &extra_fields_provider_tf_hook, &group_style_text_format_tf_hook);
-            ptr->format_title(&tf_hook, output_buffer, m_script_global_style, nullptr);
+            ptr->format_title(&tf_hook, output_buffer, m_style_script, nullptr);
         }
 
         style_data_group.format_properties = group_style_text_format_tf_hook.consume_result();
@@ -1768,7 +1768,7 @@ void PlaylistView::notify_update_item_data(size_t index)
         bool b_custom = m_column_data[i].m_style_script.is_valid();
 
         if (!colour_global_av) {
-            if (m_script_global_style.is_valid()) {
+            if (m_style_script.is_valid()) {
                 StyleTitleformatHook tf_hook_style(style_data_item, item_display_index);
                 tf::MergingTextFormatTitleformatHook global_style_text_format_tf_hook(items_font_size, {});
                 tf::SplitterTitleformatHook global_style_tf_hook(&tf_hook_style,
@@ -1776,7 +1776,7 @@ void PlaylistView::notify_update_item_data(size_t index)
                     &global_style_text_format_tf_hook);
 
                 m_playlist_api->activeplaylist_item_format_title(index, &global_style_tf_hook, output_buffer,
-                    m_script_global_style, nullptr, play_control::display_level_all);
+                    m_style_script, nullptr, play_control::display_level_all);
 
                 global_format_properties = global_style_text_format_tf_hook.consume_result();
             }
