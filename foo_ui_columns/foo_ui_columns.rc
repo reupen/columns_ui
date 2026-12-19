@@ -55,21 +55,23 @@ END
 // Dialog
 //
 
-IDD_PREFS_PVIEW_GLOBALS DIALOGEX 0, 0, 327, 272
+IDD_PREFS_PVIEW_TRACK_VALUES DIALOGEX 0, 0, 327, 272
 STYLE DS_SETFONT | WS_CHILD
 EXSTYLE WS_EX_CONTROLPARENT
 FONT 8, "Tahoma", 0, 0, 0x1
 BEGIN
-    CONTROL         "Use global variables for display",IDC_GLOBAL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,30,115,10
-    CONTROL         "Use global variables when sorting by column",IDC_GLOBALSORT,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,153,30,165,10
-    EDITTEXT        IDC_STRING,11,60,304,168,ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
-    EDITTEXT        IDC_COLOUR,175,231,77,13,ES_AUTOHSCROLL | ES_READONLY
-    PUSHBUTTON      "...",IDC_PICK_COLOUR,254,231,13,13
-    PUSHBUTTON      "Tools",IDC_TFHELP,269,231,46,13
-    CONTROL         "Tab1",IDC_TAB1,"SysTabControl32",0x0,7,45,313,203
-    PUSHBUTTON      "Apply",IDC_APPLY,270,251,50,14
-    LTEXT           "Globals",IDC_TITLE1,7,4,313,16
+    LTEXT           "Track values",IDC_TITLE1,7,4,313,16
+    LTEXT           "Track values are common values available across display, style and sorting scripts. They were previously called global variables and are defined using the track values script below.",IDC_STATIC,7,25,313,21
+    CONTROL         "Use track values in display and style scripts",IDC_USE_TRACK_VALUES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,49,175,10
+    CONTROL         "Use track values when sorting by a column",IDC_USE_TRACK_VALUES_SORTING,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,65,174,10
+    EDITTEXT        IDC_STRING,7,83,313,162,ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+    EDITTEXT        IDC_COLOUR,7,251,77,14,ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "...",IDC_PICK_COLOUR,87,251,13,14
+    PUSHBUTTON      "Tools",IDC_TOOLS,103,251,46,14
+    PUSHBUTTON      "Help",IDC_TFHELP,225,251,46,14
+    PUSHBUTTON      "Apply",IDC_APPLY,274,251,46,14
 END
 
 IDD_RENAME_PLAYLIST DIALOGEX 0, 0, 244, 54
@@ -852,6 +854,21 @@ BEGIN
     PUSHBUTTON      "Close",IDCANCEL,271,350,55,15
 END
 
+IDD_PREFS_PVIEW_STYLE DIALOGEX 0, 0, 327, 272
+STYLE DS_SETFONT | WS_CHILD
+EXSTYLE WS_EX_CONTROLPARENT
+FONT 8, "Tahoma", 0, 0, 0x1
+BEGIN
+    LTEXT           "Style script",IDC_TITLE1,7,4,313,16
+    LTEXT           "The style script allows you to customise the colours and styling of specific tracks using title formatting.",IDC_STATIC,7,25,313,21
+    EDITTEXT        IDC_STRING,7,50,313,195,ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL
+    EDITTEXT        IDC_COLOUR,7,251,77,14,ES_AUTOHSCROLL | ES_READONLY
+    PUSHBUTTON      "...",IDC_PICK_COLOUR,87,251,13,14
+    PUSHBUTTON      "Tools",IDC_TOOLS,103,251,46,14
+    PUSHBUTTON      "Help",IDC_TFHELP,225,251,46,14
+    PUSHBUTTON      "Apply",IDC_APPLY,274,251,46,14
+END
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -861,7 +878,7 @@ END
 #ifdef APSTUDIO_INVOKED
 GUIDELINES DESIGNINFO
 BEGIN
-    IDD_PREFS_PVIEW_GLOBALS, DIALOG
+    IDD_PREFS_PVIEW_TRACK_VALUES, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 320
@@ -1184,6 +1201,14 @@ BEGIN
         RIGHTMARGIN, 326
         TOPMARGIN, 7
         BOTTOMMARGIN, 365
+    END
+
+    IDD_PREFS_PVIEW_STYLE, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 320
+        TOPMARGIN, 4
+        BOTTOMMARGIN, 265
     END
 END
 #endif    // APSTUDIO_INVOKED

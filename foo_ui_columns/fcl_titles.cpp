@@ -304,7 +304,7 @@ fcl::dataset_factory<PlaylistViewGroupsDataSet> g_export_groups_t;
 
 class PlaylistViewMiscDataSet : public fcl::dataset {
     enum ItemID {
-        identifier_global_script,
+        identifier_track_values_script,
         identifier_style_script,
         identifier_show_header,
         identifier_autosize_columns,
@@ -325,13 +325,13 @@ class PlaylistViewMiscDataSet : public fcl::dataset {
     {
         fbh::fcl::Writer out(p_writer, p_abort);
 
-        out.write_item(identifier_global_script, cfg_globalstring);
-        out.write_item(identifier_style_script, cfg_colour);
+        out.write_item(identifier_track_values_script, cfg_track_values_script);
+        out.write_item(identifier_style_script, cfg_style_script);
         out.write_item(identifier_show_header, cfg_header);
         out.write_item(identifier_autosize_columns, cfg_nohscroll);
-        out.write_item(identifier_use_globals_for_sorting, cfg_global_sort);
+        out.write_item(identifier_use_globals_for_sorting, cfg_use_track_values_for_sorting);
         out.write_item(identifier_use_dates, static_cast<int32_t>(true));
-        out.write_item(identifier_use_globals, cfg_global);
+        out.write_item(identifier_use_globals, cfg_use_track_values);
     }
     void set_data(stream_reader* p_reader, size_t stream_size, uint32_t type, fcl::t_import_feedback& feedback,
         abort_callback& p_abort) override
@@ -345,11 +345,11 @@ class PlaylistViewMiscDataSet : public fcl::dataset {
             reader.read_item(element_size);
 
             switch (element_id) {
-            case identifier_global_script:
-                reader.read_item(cfg_globalstring, element_size);
+            case identifier_track_values_script:
+                reader.read_item(cfg_track_values_script, element_size);
                 break;
             case identifier_style_script:
-                reader.read_item(cfg_colour, element_size);
+                reader.read_item(cfg_style_script, element_size);
                 break;
             case identifier_show_header:
                 reader.read_item(cfg_header);
@@ -358,10 +358,10 @@ class PlaylistViewMiscDataSet : public fcl::dataset {
                 reader.read_item(cfg_nohscroll);
                 break;
             case identifier_use_globals_for_sorting:
-                reader.read_item(cfg_global_sort);
+                reader.read_item(cfg_use_track_values_for_sorting);
                 break;
             case identifier_use_globals:
-                reader.read_item(cfg_global);
+                reader.read_item(cfg_use_track_values);
                 break;
             default:
                 reader.skip(element_size);
