@@ -71,10 +71,10 @@ extern fbh::ConfigInt32DpiAware playlist_view_item_padding;
 extern cfg_string cfg_playlist_switcher_tagz;
 extern ConfigMenuItem cfg_playlist_double;
 
-extern cfg_int cfg_global;
+extern cfg_int cfg_use_track_values;
 extern cfg_int cfg_header_hottrack;
 extern cfg_int cfg_sortsel;
-extern cfg_int cfg_global_sort;
+extern cfg_int cfg_use_track_values_for_sorting;
 extern cfg_int cfg_lock;
 extern cfg_int cfg_header;
 extern cfg_int cfg_drop_at_end;
@@ -127,8 +127,8 @@ extern cfg_string cfg_tray_icon_path;
 extern cfg_string cfg_export;
 extern cfg_string cfg_import;
 extern cfg_string cfg_custom_buttons_path;
-extern cfg_string cfg_globalstring;
-extern cfg_string cfg_colour;
+extern cfg_string cfg_track_values_script;
+extern cfg_string cfg_style_script;
 extern cfg_string cfg_pgenstring;
 
 extern ConfigMenuItem cfg_statusdbl;

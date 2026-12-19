@@ -214,7 +214,7 @@
     <ClCompile Include="tab_status_bar.cpp">
       <Filter>Config UI</Filter>
     </ClCompile>
-    <ClCompile Include="tab_global.cpp">
+    <ClCompile Include="tab_track_values.cpp">
       <Filter>Config UI</Filter>
     </ClCompile>
     <ClCompile Include="user_interface_impl.cpp">
@@ -700,6 +700,9 @@
     </ClCompile>
     <ClCompile Include="dark_mode_tree_view.cpp">
       <Filter>Dark mode</Filter>
+    </ClCompile>
+    <ClCompile Include="tab_style.cpp">
+      <Filter>Config UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

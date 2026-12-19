@@ -144,7 +144,7 @@ auto get_playlist_columns()
 void speed_test(HWND wnd)
 {
     const auto& columns = g_columns.entries();
-    const auto use_global_script = cfg_global != 0;
+    const auto use_track_values_script = cfg_use_track_values != 0;
 
     const auto playlist_api = playlist_manager::get();
     const auto font_api = fb2k::std_api_get<fonts::manager_v3>();
@@ -193,11 +193,11 @@ void speed_test(HWND wnd)
 
     auto group_tests = make_group_tests();
 
-    if (use_global_script && column_count)
+    if (use_track_values_script && column_count)
         std::tie(global_variables_timings.compilation, global_variables_obj)
-            = test_compilation(cfg_globalstring, timing_sample_count);
+            = test_compilation(cfg_track_values_script, timing_sample_count);
 
-    std::tie(style_timings.compilation, track_style_obj) = test_compilation(cfg_colour, timing_sample_count);
+    std::tie(style_timings.compilation, track_style_obj) = test_compilation(cfg_style_script, timing_sample_count);
 
     pfc::string8 playlist_name;
     playlist_api->activeplaylist_get_name(playlist_name);
@@ -248,7 +248,7 @@ void speed_test(HWND wnd)
         }
 
         for (const auto _ : std::views::iota(0uz, script_iterations)) {
-            if (use_global_script) {
+            if (use_track_values_script) {
                 if (!global_variables_timings.execution)
                     global_variables_timings.execution.emplace();
 
@@ -276,7 +276,7 @@ void speed_test(HWND wnd)
             SetGlobalTitleformatHook<false, true> set_global_tf_hook(variables);
             tf::MergingTextFormatTitleformatHook style_text_format_tf_hook(items_font_size, {});
             tf::SplitterTitleformatHook chained_tf_hooks(&style_tf_hook,
-                use_global_script ? &set_global_tf_hook : nullptr, &date_tf_hook, &extra_fields_provider_tf_hook,
+                use_track_values_script ? &set_global_tf_hook : nullptr, &date_tf_hook, &extra_fields_provider_tf_hook,
                 &style_text_format_tf_hook);
 
             playlist_api->activeplaylist_item_format_title(
@@ -306,7 +306,7 @@ void speed_test(HWND wnd)
                 const auto start = now();
 
                 SetGlobalTitleformatHook<false, true> set_global_tf_hook(variables);
-                tf::SplitterTitleformatHook chained_tf_hooks(use_global_script ? &set_global_tf_hook : nullptr,
+                tf::SplitterTitleformatHook chained_tf_hooks(use_track_values_script ? &set_global_tf_hook : nullptr,
                     &date_tf_hook, &extra_fields_provider_tf_hook, &text_format_tf_hook);
 
                 playlist_api->activeplaylist_item_format_title(
@@ -337,7 +337,7 @@ void speed_test(HWND wnd)
                     tf::MergingTextFormatTitleformatHook style_text_format_tf_hook(
                         items_font_size, style_data.format_properties);
                     tf::SplitterTitleformatHook chained_tf_hooks(&style_tf_hook,
-                        use_global_script ? &set_global_tf_hook : nullptr, &date_tf_hook,
+                        use_track_values_script ? &set_global_tf_hook : nullptr, &date_tf_hook,
                         &extra_fields_provider_tf_hook, &style_text_format_tf_hook);
 
                     playlist_api->activeplaylist_item_format_title(
@@ -367,7 +367,7 @@ void speed_test(HWND wnd)
 
     append_section_heading(buffer, "Track scripts");
     append_timing_headings(buffer);
-    append_timings_row(locale, buffer, "Global variables", global_variables_timings);
+    append_timings_row(locale, buffer, "Track values", global_variables_timings);
     append_timings_row(locale, buffer, "Style", style_timings);
     buffer += "\n\n";
 

@@ -20,6 +20,17 @@
   The ‘Edit column’ command in the playlist view header context menu now
   directly opens the new column editor.
 
+- Global variables in the playlist view are now called track values.
+  [[#1983](https://github.com/reupen/columns_ui/pull/1983)]
+
+  This is intended to give them a more accurate name.
+
+- The Globals tab on the playlist view preferences page has been split into two
+  tabs, Track values and Style.
+  [[#1983](https://github.com/reupen/columns_ui/pull/1983)]
+
+  Some minor improvements have been made to the new tabs to make things clearer.
+
 - Playlist view column titles are now referred to as column names in Preferences
   and the column editor.
   [[#1972](https://github.com/reupen/columns_ui/pull/1972)]

@@ -38,7 +38,8 @@ static PreferencesTab* g_tabs_playlist_view[] = {
     cui::prefs::g_get_tab_pview_artwork(),
     &g_tab_grouping,
     &cui::prefs::TabColumns::get_instance(),
-    cui::prefs::g_get_tab_global(),
+    cui::prefs::g_get_tab_track_values(),
+    cui::prefs::g_get_tab_style(),
     cui::prefs::g_get_tab_playlist_view_search(),
 };
 
