@@ -98,6 +98,13 @@
     There’s no change to the behaviour when holding Shift key while initially
     pressing Alt. (This also causes the extended versions of menus to be shown.)
 
+- ‘Do nothing’ was added as a click action for the Artwork view panel.
+  [[#1984](https://github.com/reupen/columns_ui/pull/1984)]
+
+- The Artwork view panel now only shows a hand pointer when there is a click
+  action currently available.
+  [[#1984](https://github.com/reupen/columns_ui/pull/1984)]
+
 - The ‘Use alternative emoji font selection logic’ text rendering option was
   updated to be aware of Unicode 18 emojis.
   [[#1927](https://github.com/reupen/columns_ui/pull/1927)]

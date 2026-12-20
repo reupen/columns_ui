@@ -166,6 +166,21 @@ album_art_data_ptr ArtworkReaderManager::get_image(const GUID& p_what, bool is_c
     return {};
 }
 
+size_t ArtworkReaderManager::get_image_count() const
+{
+    if (!is_ready() || m_current_reader->status() != ArtworkReaderStatus::Succeeded)
+        return 0;
+
+    size_t image_count{};
+
+    for (const auto& artwork_type_id : m_artwork_type_ids) {
+        if (get_image(artwork_type_id, true))
+            ++image_count;
+    }
+
+    return image_count;
+}
+
 album_art_path_list::ptr ArtworkReaderManager::get_paths(GUID artwork_type_id) const
 {
     if (!is_ready() || m_current_reader->status() != ArtworkReaderStatus::Succeeded)

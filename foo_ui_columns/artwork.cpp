@@ -218,7 +218,7 @@ uie::container_window_v3_config ArtworkPanel::get_window_config()
     else if (cfg_edge_style == 2)
         config.extended_window_styles |= WS_EX_STATICEDGE;
 
-    config.class_cursor = IDC_HAND;
+    config.class_cursor = nullptr;
 
     return config;
 }
@@ -259,8 +259,11 @@ void ArtworkPanel::on_album_art(album_art_data::ptr data) noexcept
     if (m_selected_artwork_type_index == 0 && data.is_valid())
         m_artwork_type_override_index.reset();
 
-    if (get_displayed_artwork_type_index() == 0)
-        refresh_image();
+    if (get_displayed_artwork_type_index() != 0)
+        return;
+
+    update_pointer_icon();
+    refresh_image();
 }
 
 const GUID& ArtworkPanel::get_extension_guid() const
@@ -289,6 +292,8 @@ LRESULT ArtworkPanel::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
 {
     switch (msg) {
     case WM_CREATE: {
+        m_cursor = LoadCursor(nullptr, IDC_ARROW);
+
         m_artwork_reader = std::make_shared<ArtworkReaderManager>();
         now_playing_album_art_notify_manager::get()->add(this);
         m_artwork_reader->set_types(artwork_type_ids);
@@ -311,6 +316,8 @@ LRESULT ArtworkPanel::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
 
         force_reload_artwork();
         g_windows.push_back(this);
+
+        m_click_action_change_token = click_action.on_change([this](auto&&, auto&&, auto&&) { update_pointer_icon(); });
 
         m_display_change_token = system_appearance_manager::add_display_changed_handler(
             [wnd] { PostMessage(wnd, MSG_REFRESH_EFFECTS, 0, 0); });
@@ -341,6 +348,7 @@ LRESULT ArtworkPanel::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
         m_metadb_io_change_token.reset();
         m_power_notify_handle.reset();
         m_use_hardware_acceleration_change_token.reset();
+        m_click_action_change_token.reset();
         m_display_change_token.reset();
         now_playing_album_art_notify_manager::get()->remove(this);
         m_context_tracker.reset();
@@ -365,6 +373,9 @@ LRESULT ArtworkPanel::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
         m_swap_chain_format.reset();
         m_transform_effect_needs_updating = false;
         break;
+    case WM_NCDESTROY:
+        m_cursor = nullptr;
+        break;
     case WM_ERASEBKGND:
         return FALSE;
     case WM_WINDOWPOSCHANGED: {
@@ -379,8 +390,17 @@ LRESULT ArtworkPanel::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
         invalidate_window();
         break;
     }
+    case WM_SETCURSOR:
+        if (LOWORD(lp) != HTCLIENT || !m_cursor)
+            break;
+
+        SetCursor(m_cursor);
+        return TRUE;
     case WM_LBUTTONDOWN: {
         switch (static_cast<ClickAction>(click_action.get())) {
+        default:
+        case ClickAction::do_nothing:
+            break;
         case ClickAction::open_image_viewer:
             open_core_image_viewer();
             break;
@@ -1144,6 +1164,7 @@ void ArtworkPanel::show_next_artwork_type()
         if (m_artwork_reader->has_image(artwork_type_id)) {
             m_artwork_type_override_index.reset();
             m_selected_artwork_type_index = artwork_type_index;
+            update_pointer_icon();
             refresh_image();
             break;
         }
@@ -1155,6 +1176,7 @@ void ArtworkPanel::set_artwork_type_index(uint32_t index)
     m_selected_artwork_type_index = index;
     m_artwork_type_override_index.reset();
 
+    update_pointer_icon();
     refresh_image();
 }
 
@@ -1196,6 +1218,7 @@ void ArtworkPanel::toggle_lock_artwork_type()
         }
     }
 
+    update_pointer_icon();
     refresh_image();
 }
 
@@ -1234,6 +1257,7 @@ void ArtworkPanel::on_artwork_loaded(bool artwork_changed)
     if (!b_found)
         m_artwork_type_override_index.reset();
 
+    update_pointer_icon();
     refresh_image();
 }
 
@@ -1344,6 +1368,44 @@ void ArtworkPanel::queue_decode(const album_art_data::ptr& data)
 
         invalidate_window();
     });
+}
+
+void ArtworkPanel::update_pointer_icon()
+{
+    const auto cursor_id = [&] {
+        switch (static_cast<ClickAction>(click_action.get())) {
+        default:
+        case ClickAction::do_nothing:
+            return IDC_ARROW;
+        case ClickAction::open_image_viewer:
+            return is_core_image_viewer_available() ? IDC_HAND : IDC_ARROW;
+        case ClickAction::show_in_file_explorer:
+            return is_show_in_file_explorer_available() ? IDC_HAND : IDC_ARROW;
+        case ClickAction::show_next_artwork_type:
+            return m_artwork_reader->get_image_count() > 1 ? IDC_HAND : IDC_ARROW;
+        }
+    }();
+
+    set_pointer_icon(LoadCursor(nullptr, cursor_id));
+}
+
+void ArtworkPanel::set_pointer_icon(HCURSOR cursor)
+{
+    if (cursor == m_cursor)
+        return;
+
+    m_cursor = cursor;
+
+    POINT pt;
+    if (!GetCursorPos(&pt))
+        return;
+
+    const bool is_in_client_area = GetCapture() == get_wnd()
+        || (WindowFromPoint(pt) == get_wnd()
+            && SendMessage(get_wnd(), WM_NCHITTEST, 0, MAKELPARAM(pt.x, pt.y)) == HTCLIENT);
+
+    if (is_in_client_area)
+        SetCursor(m_cursor);
 }
 
 void ArtworkPanel::invalidate_window() const

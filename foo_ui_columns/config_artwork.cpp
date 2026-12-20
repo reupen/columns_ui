@@ -56,6 +56,9 @@ public:
 
         const HWND click_action_wnd = GetDlgItem(wnd, IDC_CLICK_ACTION);
 
+        uih::combo_box_add_string_data(
+            click_action_wnd, L"Do nothing", WI_EnumValue(cui::artwork_panel::ClickAction::do_nothing));
+
         if (fb2k::imageViewer::ptr api; fb2k::imageViewer::tryGet(api)) {
             uih::combo_box_add_string_data(click_action_wnd, L"Open foobar2000 picture viewer",
                 WI_EnumValue(cui::artwork_panel::ClickAction::open_image_viewer));

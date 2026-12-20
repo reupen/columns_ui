@@ -15,6 +15,7 @@ enum class ClickAction : int32_t {
     open_image_viewer,
     show_next_artwork_type,
     show_in_file_explorer,
+    do_nothing,
 };
 
 enum class ColourManagementMode : int32_t {
@@ -116,10 +117,13 @@ private:
         const wil::com_ptr<ID2D1Bitmap>& bitmap, wic::PhotoOrientation orientation) const;
     void update_transform_effect();
     void queue_decode(const album_art_data::ptr& data);
+    void update_pointer_icon();
+    void set_pointer_icon(HCURSOR cursor);
     void invalidate_window() const;
     uint32_t get_displayed_artwork_type_index() const;
     bool is_advanced_colour_active() const;
 
+    HCURSOR m_cursor{};
     wil::com_ptr<ID2D1Factory1> m_d2d_factory;
     wil::com_ptr<ID2D1Device> m_d2d_device;
     wil::com_ptr<ID2D1DeviceContext> m_d2d_device_context;
@@ -137,6 +141,7 @@ private:
     std::optional<DWORD> m_occlusion_status_event_cookie;
     bool m_is_occlusion_status_timer_active{};
 
+    mmh::EventToken::Ptr m_click_action_change_token;
     mmh::EventToken::Ptr m_use_hardware_acceleration_change_token;
     mmh::EventToken::Ptr m_display_change_token;
     mmh::EventToken::Ptr m_metadb_io_change_token;
