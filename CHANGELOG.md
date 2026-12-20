@@ -11,7 +11,8 @@
   [#1955](https://github.com/reupen/columns_ui/pull/1955),
   [#1958](https://github.com/reupen/columns_ui/pull/1958),
   [#1961](https://github.com/reupen/columns_ui/pull/1961),
-  [#1964](https://github.com/reupen/columns_ui/pull/1964)]
+  [#1964](https://github.com/reupen/columns_ui/pull/1964),
+  [#1986](https://github.com/reupen/columns_ui/pull/1986)]
 
   The new editor is resizeable and the playlist view updates in real-time when
   edits are made. The editor has no tabs so all options and fields are visible

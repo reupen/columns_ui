@@ -97,6 +97,7 @@ private:
     void move_selection_by_offset(int offset);
     void move_selection_to_index(const pfc::bit_array& mask, size_t insert_mark);
     void add_column();
+    void duplicate_column(const PlaylistViewColumn::ptr& column);
     void delete_selection();
 
     HWND m_wnd{};
