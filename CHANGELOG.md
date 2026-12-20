@@ -52,6 +52,14 @@
   in real-time. This is primarily intended to be used when auto-sizing columns
   is enabled.
 
+- When Shift is held while right-clicking on the playlist view header, commands
+  to craete, duplicate and delete columns are now shown in the context menu.
+  [[#1987](https://github.com/reupen/columns_ui/pull/1987)]
+
+- Selection sorting commands in the playlist view header context menu are now
+  shown only if Shift is held while right-clicking.
+  [[#1969](https://github.com/reupen/columns_ui/pull/1969)]
+
 - A new ‘Pin column to header context menu’ option has been added to playlist
   view columns. [[#1969](https://github.com/reupen/columns_ui/pull/1969),
   [#1974](https://github.com/reupen/columns_ui/pull/1974)]
@@ -67,10 +75,6 @@
 
   Column menu items are also now shown when right-clicking in empty space in the
   header.
-
-- Selection sorting commands in the playlist view header context menu are now
-  shown only if Shift is held while right-clicking.
-  [[#1969](https://github.com/reupen/columns_ui/pull/1969)]
 
 - The playlist view title-formatting speed test was reworked.
   [[#1979](https://github.com/reupen/columns_ui/pull/1979)]

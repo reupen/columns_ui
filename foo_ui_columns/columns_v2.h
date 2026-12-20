@@ -76,8 +76,8 @@ public:
 
     void set_entries(pfc::list_t<PlaylistViewColumn::ptr> columns, const void* tag = nullptr);
     size_t insert_column(size_t index, PlaylistViewColumn::ptr column, const void* tag = nullptr);
-    void remove_column(size_t index, const void* tag = nullptr);
-    void remove_columns(const pfc::bit_array& mask, const void* tag = nullptr);
+    void remove_column(const PlaylistViewColumn::ptr& column, const void* tag = nullptr);
+    void remove_columns(const std::vector<PlaylistViewColumn::ptr>& columns, const void* tag = nullptr);
 
     void reorder(const size_t* permutation, const void* tag = nullptr);
     bool move(size_t from, size_t to);
@@ -89,6 +89,8 @@ public:
         const void* tag, ColumnListAllColumnsReplacedCallback callback);
 
 private:
+    void remove_columns(const pfc::bit_array& mask, const void* tag);
+
     template <typename Callback>
     struct CallbackState {
         using Ptr = std::shared_ptr<CallbackState>;

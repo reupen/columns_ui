@@ -4,6 +4,7 @@
 
 #include "column_editor.h"
 #include "column_width_editor.h"
+#include "dark_mode_dialog.h"
 #include "fb2k_callbacks.h"
 #include "ng_playlist_groups.h"
 #include "system_appearance_manager.h"
@@ -1399,12 +1400,12 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
     uih::Menu menu;
     uih::MenuCommandCollector collector;
 
-    const auto column_index = (hittest.flags & HHT_NOWHERE) ? std::nullopt : get_real_column_index(hittest.iItem);
+    const auto is_nowhere = (hittest.flags & HHT_NOWHERE) != 0;
+    const auto column_index = is_nowhere ? std::nullopt : get_real_column_index(hittest.iItem);
     PlaylistViewColumn::ptr column = column_index ? g_columns[column_index_display_to_actual(*column_index)] : nullptr;
+    const auto is_shift_down = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
 
     if (column) {
-        const auto is_shift_down = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
-
         const auto sort_column = [this, column](bool descending, bool selection_only) {
             if (const auto display_index = find_display_index_for_column(column))
                 this->sort_by_column(*display_index, descending, selection_only);
@@ -1421,8 +1422,58 @@ bool PlaylistView::notify_on_contextmenu_header(const POINT& pt, const HDHITTEST
                 collector.add([sort_column] { sort_column(true, true); }), L"Sort d&escending");
             menu.append_submenu(std::move(selection_menu), L"Se&lection");
         }
-
         menu.append_separator();
+    }
+
+    if (is_shift_down) {
+        menu.append_command(collector.add([this, column, is_nowhere] {
+            auto insert_index = is_nowhere ? g_columns.size() : 0;
+
+            if (column) {
+                if (const auto column_index = fbh::as_optional(g_columns.entries().find_item(column)))
+                    insert_index = *column_index + 1;
+            }
+
+            const auto new_column = std::make_shared<PlaylistViewColumn>();
+            new_column->def.name = "New column";
+            g_columns.insert_column(insert_index, new_column);
+            show_column_editor(get_wnd(), new_column, true);
+        }),
+            L"New column…");
+
+        if (column) {
+            menu.append_command(collector.add([this, column] {
+                const auto column_index = fbh::as_optional(g_columns.entries().find_item(column));
+
+                if (!column_index)
+                    return;
+
+                const auto duplicate = std::make_shared<PlaylistViewColumn>(column->def);
+                duplicate->def.name.modify([](auto& name) { name += " (copy)"; });
+                g_columns.insert_column(*column_index + 1, duplicate);
+                show_column_editor(get_wnd(), duplicate, true);
+            }),
+                L"Duplicate column…");
+
+            menu.append_command(collector.add([this, column] {
+                if (!g_columns.entries().have_item(column))
+                    return;
+
+                const auto message
+                    = std::format("Are you sure you want to delete the column ‘{}’?", column->def.name.get().c_str());
+
+                if (!dark::modal_info_box(get_wnd(), "Delete column", message.c_str(), uih::InfoBoxType::Neutral,
+                        uih::InfoBoxModalType::YesNo))
+                    return;
+
+                g_columns.remove_column(column);
+            }),
+                L"Delete column");
+        }
+        menu.append_separator();
+    }
+
+    if (column) {
         menu.append_command(
             collector.add([this, column] { show_column_width_editor(get_wnd(), column); }), L"Set &width");
         menu.append_command(collector.add([this, column] { show_column_editor(get_wnd(), column); }), L"&Edit column");
