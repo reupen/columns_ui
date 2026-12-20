@@ -98,6 +98,11 @@
     There’s no change to the behaviour when holding Shift key while initially
     pressing Alt. (This also causes the extended versions of menus to be shown.)
 
+- The left, right, top and bottom padding in Item details are now configurable.
+  [[#1985](https://github.com/reupen/columns_ui/pull/1985)]
+
+  The new defaults have been also adjusted from the previous fixed values.
+
 - ‘Do nothing’ was added as a click action for the Artwork view panel.
   [[#1984](https://github.com/reupen/columns_ui/pull/1984)]
 

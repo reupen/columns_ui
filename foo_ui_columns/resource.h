@@ -131,9 +131,11 @@
 #define IDC_HEIGHT                      1011
 #define IDC_PLHEIGHT                    1012
 #define IDC_MIDDLE                      1012
+#define IDC_TOP_PADDING                 1012
 #define IDC_CUSTOM_SORT                 1013
 #define IDC_SWITCH_DELAY                1013
 #define IDC_PADDING                     1013
+#define IDC_BOTTOM_PADDING              1013
 #define IDC_SORT                        1014
 #define IDC_SHOW_COLUMN                 1014
 #define IDC_USE_TRACK_VALUES            1015
@@ -159,9 +161,11 @@
 #define IDC_GROUP_DELETE                1020
 #define IDC_ARTWORKWIDTHSPIN            1020
 #define IDC_WEIGHT_SPIN                 1020
+#define IDC_TOP_PADDING_SPIN            1020
 #define IDC_BALLOON                     1021
 #define IDC_PLAYLIST_FILTER_TYPE        1021
 #define IDC_INDENTATION_AMOUNT_SPIN     1021
+#define IDC_BOTTOM_PADDING_SPIN         1021
 #define IDC_MCLICK                      1022
 #define IDC_GROUP_UP                    1022
 #define IDC_MCLICK3                     1023
@@ -363,7 +367,6 @@
 #define IDC_WIDTH_PX_STATIC             1233
 #define IDC_HEIGHT_PX_STATIC            1234
 #define IDC_ITEM_GROUP_STATIC           1235
-#define IDC_COLOUR_CODE_GEN_STATIC      1236
 #define IDC_HALIGN_STATIC               1237
 #define IDC_VALIGN_STATIC               1238
 #define IDC_EDGESTYLE_STATIC            1239
@@ -376,6 +379,18 @@
 #define IDC_EDIT_FIELD_LABEL            1246
 #define IDC_ALIGNMENT_LABEL             1247
 #define IDC_PLAYLIST_FILTER_SYNTAX      1248
+#define IDC_LEFT_PADDING                1249
+#define IDC_LEFT_PADDING_SPIN           1250
+#define IDC_LEFT_PADDING_PX             1251
+#define IDC_LEFT_PADDING_LABEL          1252
+#define IDC_TOP_PADDING_LABEL           1253
+#define IDC_TOP_PADDING_PX              1254
+#define IDC_RIGHT_PADDING_LABEL         1255
+#define IDC_RIGHT_PADDING               1256
+#define IDC_RIGHT_PADDING_SPIN          1257
+#define IDC_RIGHT_PADDING_PX            1258
+#define IDC_BOTTOM_PADDING_LABEL        1259
+#define IDC_BOTTOM_PADDING_PX           1260
 #define IDC_STATIC                      -1
 
 // Next default values for new objects
@@ -385,7 +400,7 @@
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        223
 #define _APS_NEXT_COMMAND_VALUE         40001
-#define _APS_NEXT_CONTROL_VALUE         1249
+#define _APS_NEXT_CONTROL_VALUE         1261
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

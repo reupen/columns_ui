@@ -81,8 +81,9 @@ void ItemDetails::MenuNodeOptions::execute()
     if (p_this->m_wnd_config)
         SetActiveWindow(p_this->m_wnd_config);
     else {
-        ItemDetailsConfig(
-            p_this->m_script, p_this->m_edge_style, p_this->m_horizontal_alignment, p_this->m_vertical_alignment)
+        ItemDetailsConfig(p_this->m_script, p_this->m_edge_style, p_this->m_horizontal_alignment,
+            p_this->m_vertical_alignment, p_this->m_left_padding, p_this->m_top_padding, p_this->m_right_padding,
+            p_this->m_bottom_padding)
             .run_modeless(GetAncestor(p_this->get_wnd(), GA_ROOT), p_this.get_ptr());
     }
 }
@@ -107,13 +108,18 @@ bool ItemDetails::have_config_popup() const
 }
 bool ItemDetails::show_config_popup(HWND wnd_parent)
 {
-    ItemDetailsConfig dialog(m_script, m_edge_style, m_horizontal_alignment, m_vertical_alignment);
+    ItemDetailsConfig dialog(m_script, m_edge_style, m_horizontal_alignment, m_vertical_alignment, m_left_padding,
+        m_top_padding, m_right_padding, m_bottom_padding);
     if (dialog.run_modal(wnd_parent)) {
         m_script = dialog.m_script;
         m_edge_style = dialog.m_edge_style;
         cfg_item_details_edge_style = m_edge_style;
         m_horizontal_alignment = dialog.m_horizontal_alignment;
         m_vertical_alignment = dialog.m_vertical_alignment;
+        m_left_padding = dialog.m_left_padding;
+        m_top_padding = dialog.m_top_padding;
+        m_right_padding = dialog.m_right_padding;
+        m_bottom_padding = dialog.m_bottom_padding;
         cfg_item_details_horizontal_alignment = m_horizontal_alignment;
         cfg_item_details_vertical_alignment = WI_EnumValue(m_vertical_alignment);
 
@@ -122,7 +128,7 @@ bool ItemDetails::show_config_popup(HWND wnd_parent)
             titleformat_compiler::get()->compile_safe(m_to, m_script);
 
             on_edge_style_change();
-            refresh_contents();
+            refresh_contents(false, false, true);
         }
         return true;
     }
@@ -154,6 +160,18 @@ void ItemDetails::set_config(stream_reader* p_reader, size_t p_size, abort_callb
 
     p_reader->read_lendian_t(m_edge_style, p_abort);
     m_vertical_alignment = static_cast<VerticalAlignment>(p_reader->read_lendian_t<int32_t>(p_abort));
+
+    if (version < 3)
+        return;
+
+    p_reader->read_lendian_t(m_left_padding.value, p_abort);
+    p_reader->read_lendian_t(m_left_padding.dpi, p_abort);
+    p_reader->read_lendian_t(m_top_padding.value, p_abort);
+    p_reader->read_lendian_t(m_top_padding.dpi, p_abort);
+    p_reader->read_lendian_t(m_right_padding.value, p_abort);
+    p_reader->read_lendian_t(m_right_padding.dpi, p_abort);
+    p_reader->read_lendian_t(m_bottom_padding.value, p_abort);
+    p_reader->read_lendian_t(m_bottom_padding.dpi, p_abort);
 }
 
 void ItemDetails::get_config(stream_writer* p_writer, abort_callback& p_abort) const
@@ -166,6 +184,14 @@ void ItemDetails::get_config(stream_writer* p_writer, abort_callback& p_abort) c
     p_writer->write_lendian_t(m_word_wrapping, p_abort);
     p_writer->write_lendian_t(m_edge_style, p_abort);
     p_writer->write_lendian_t(static_cast<int32_t>(m_vertical_alignment), p_abort);
+    p_writer->write_lendian_t(m_left_padding.value, p_abort);
+    p_writer->write_lendian_t(m_left_padding.dpi, p_abort);
+    p_writer->write_lendian_t(m_top_padding.value, p_abort);
+    p_writer->write_lendian_t(m_top_padding.dpi, p_abort);
+    p_writer->write_lendian_t(m_right_padding.value, p_abort);
+    p_writer->write_lendian_t(m_right_padding.dpi, p_abort);
+    p_writer->write_lendian_t(m_bottom_padding.value, p_abort);
+    p_writer->write_lendian_t(m_bottom_padding.dpi, p_abort);
 }
 
 void ItemDetails::get_menu_items(ui_extension::menu_hook_t& p_hook)
@@ -428,7 +454,10 @@ void ItemDetails::update_display_info()
     const auto scaling_factor = uih::direct_write::get_default_scaling_factor();
     const auto layout_width = m_text_layout->get_max_width();
     const auto layout_height = m_text_layout->get_max_height();
-    const auto padding = s_get_padding();
+    const auto left_padding = m_left_padding.get_scaled_value();
+    const auto top_padding = m_top_padding.get_scaled_value();
+    const auto right_padding = m_right_padding.get_scaled_value();
+    const auto bottom_padding = m_bottom_padding.get_scaled_value();
 
     RECT client_rect{};
     GetClientRect(get_wnd(), &client_rect);
@@ -453,8 +482,8 @@ void ItemDetails::update_display_info()
     };
 
     m_text_rect = {std::min(text_rect.left, overhang_rect.left), std::min(text_rect.top, overhang_rect.top),
-        std::max(text_rect.right, overhang_rect.right) + padding * 2,
-        std::max(text_rect.bottom, overhang_rect.bottom) + padding * 2};
+        std::max(text_rect.right, overhang_rect.right) + left_padding + right_padding,
+        std::max(text_rect.bottom, overhang_rect.bottom) + top_padding + bottom_padding};
 }
 
 void ItemDetails::reset_display_info()
@@ -632,9 +661,10 @@ void ItemDetails::on_size()
 void ItemDetails::on_size(int cx, int cy)
 {
     if (m_text_layout) {
-        const auto padding = s_get_padding();
-        const auto max_width = std::max(0, cx - padding * 2);
-        const auto max_height = std::max(0, cy - padding * 2);
+        const auto horizontal_padding = m_left_padding.get_scaled_value() + m_right_padding.get_scaled_value();
+        const auto vertical_padding = m_top_padding.get_scaled_value() + m_bottom_padding.get_scaled_value();
+        const auto max_width = std::max(0, cx - horizontal_padding);
+        const auto max_height = std::max(0, cy - vertical_padding);
 
         try {
             m_text_layout->set_max_width(uih::direct_write::px_to_dip(gsl::narrow_cast<float>(max_width)));
@@ -1019,11 +1049,12 @@ LRESULT ItemDetails::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
         const auto is_vertical_scroll_bar_visible
             = siv.nMax > siv.nMin && std::cmp_greater_equal(siv.nMax - siv.nMin, siv.nPage);
 
-        const auto padding = gsl::narrow_cast<float>(s_get_padding());
+        const auto left_padding = gsl::narrow_cast<float>(m_left_padding.get_scaled_value());
+        const auto top_padding = gsl::narrow_cast<float>(m_top_padding.get_scaled_value());
         const auto x_offset = uih::direct_write::px_to_dip(
-            gsl::narrow_cast<float>(is_horizontal_scroll_bar_visible ? -sih.nPos : 0) + padding);
+            gsl::narrow_cast<float>(is_horizontal_scroll_bar_visible ? -sih.nPos : 0) + left_padding);
         const auto y_offset = uih::direct_write::px_to_dip(
-            gsl::narrow_cast<float>(is_vertical_scroll_bar_visible ? -siv.nPos : 0) + padding);
+            gsl::narrow_cast<float>(is_vertical_scroll_bar_visible ? -siv.nPos : 0) + top_padding);
 
         try {
             create_d2d_render_target();
@@ -1122,9 +1153,10 @@ void ItemDetails::create_text_layout()
     auto [render_text, colour_segments, font_segments] = uih::text_style::process_colour_and_font_codes(
         m_formatted_text, {}, print_legacy_feedback, m_direct_write_context);
 
-    const auto padding = s_get_padding();
-    const auto max_width = std::max(0, gsl::narrow<int>(wil::rect_width(rect)) - padding * 2);
-    const auto max_height = std::max(0, gsl::narrow<int>(wil::rect_height(rect)) - padding * 2);
+    const auto horizontal_padding = m_left_padding.get_scaled_value() + m_right_padding.get_scaled_value();
+    const auto vertical_padding = m_top_padding.get_scaled_value() + m_bottom_padding.get_scaled_value();
+    const auto max_width = std::max(0, gsl::narrow<int>(wil::rect_width(rect)) - horizontal_padding);
+    const auto max_height = std::max(0, gsl::narrow<int>(wil::rect_height(rect)) - vertical_padding);
     m_text_layout = item_details::create_text_layout(*m_text_format, max_width, max_height, render_text);
 
     if (!m_text_layout)
@@ -1267,10 +1299,32 @@ void ItemDetails::set_vertical_alignment(VerticalAlignment vertical_alignment)
         CATCH_LOG()
     }
 
-    reset_display_info();
-    invalidate_all();
-    update_scrollbars(false, false);
-    update_now();
+    on_layout_options_changed();
+}
+
+void ItemDetails::set_padding(PaddingSide side, const uih::IntegerAndDpi<int>& padding)
+{
+    if (!get_wnd())
+        return;
+
+    switch (side) {
+    case PaddingSide::Left:
+        m_left_padding = padding;
+        break;
+    case PaddingSide::Top:
+        m_top_padding = padding;
+        break;
+    case PaddingSide::Right:
+        m_right_padding = padding;
+        break;
+    case PaddingSide::Bottom:
+        m_bottom_padding = padding;
+        break;
+    default:
+        return;
+    }
+
+    on_layout_options_changed();
 }
 
 void ItemDetails::set_horizontal_alignment(uint32_t horizontal_alignment)
@@ -1288,9 +1342,14 @@ void ItemDetails::set_horizontal_alignment(uint32_t horizontal_alignment)
         CATCH_LOG()
     }
 
+    on_layout_options_changed(false, true);
+}
+
+void ItemDetails::on_layout_options_changed(bool reset_vertical_scroll_position, bool reset_horizontal_scroll_position)
+{
     reset_display_info();
     invalidate_all();
-    update_scrollbars(false, true);
+    update_scrollbars(reset_vertical_scroll_position, reset_horizontal_scroll_position);
     update_now();
 }
 
@@ -1323,10 +1382,7 @@ void ItemDetails::MenuNodeWordWrap::execute()
         CATCH_LOG()
     }
 
-    p_this->reset_display_info();
-    p_this->invalidate_all();
-    p_this->update_scrollbars(false, true);
-    p_this->update_now();
+    p_this->on_layout_options_changed(false, true);
 }
 
 bool ItemDetails::MenuNodeWordWrap::get_description(pfc::string_base& p_out) const
@@ -1347,10 +1403,7 @@ void ItemDetails::MenuNodeHorizontalScrolling::execute()
 {
     p_this->m_hscroll = !p_this->m_hscroll;
     cfg_item_details_hscroll = p_this->m_hscroll;
-    p_this->reset_display_info();
-    p_this->invalidate_all();
-    p_this->update_scrollbars(false, true);
-    p_this->update_now();
+    p_this->on_layout_options_changed(false, true);
 }
 
 bool ItemDetails::MenuNodeHorizontalScrolling::get_description(pfc::string_base& p_out) const
