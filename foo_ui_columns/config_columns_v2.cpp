@@ -494,7 +494,7 @@ void TabColumns::delete_selection()
             uih::InfoBoxType::Neutral, uih::InfoBoxModalType::YesNo))
         return;
 
-    g_columns.remove_columns(mask);
+    g_columns.remove_columns(selection);
 }
 
 } // namespace cui::prefs

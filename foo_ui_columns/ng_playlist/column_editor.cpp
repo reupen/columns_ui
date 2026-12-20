@@ -431,11 +431,9 @@ void show_column_editor(HWND playlist_view_wnd, PlaylistViewColumn::ptr column, 
                     return TRUE;
                 }
                 case IDCANCEL:
-                    if (is_new) {
-                        if (const auto index = fbh::as_optional(g_columns.entries().find_item(column))) {
-                            g_columns.remove_column(*index);
-                        }
-                    }
+                    if (is_new)
+                        g_columns.remove_column(column);
+
                     DestroyWindow(wnd);
                     return TRUE;
                 case IDOK:

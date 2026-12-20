@@ -276,15 +276,27 @@ size_t ColumnList::insert_column(size_t index, PlaylistViewColumn::ptr column, c
     return actual_index;
 }
 
-void ColumnList::remove_column(size_t index, const void* tag)
+void ColumnList::remove_column(const PlaylistViewColumn::ptr& column, const void* tag)
 {
-    assert(index < m_columns.size());
+    const auto index = fbh::as_optional(m_columns.find_item(column));
 
-    if (index >= m_columns.size())
+    if (!index)
         return;
 
     pfc::bit_array_bittable mask(m_columns.size());
-    mask.set(index, true);
+    mask.set(*index, true);
+
+    remove_columns(mask, tag);
+}
+
+void ColumnList::remove_columns(const std::vector<PlaylistViewColumn::ptr>& columns, const void* tag)
+{
+    pfc::bit_array_bittable mask(m_columns.size());
+
+    for (const auto& column : columns) {
+        if (const auto index = fbh::as_optional(m_columns.find_item(column)))
+            mask.set(*index, true);
+    }
 
     remove_columns(mask, tag);
 }
@@ -293,7 +305,7 @@ void ColumnList::remove_columns(const pfc::bit_array& mask, const void* tag)
 {
     const auto removed_columns = std::views::iota(0uz, m_columns.size())
         | std::views::filter([&](auto index) { return mask[index]; })
-        | std::views::transform([&](auto index) { return g_columns[index]; }) | std::ranges::to<std::vector>();
+        | std::views::transform([&](auto index) { return m_columns[index]; }) | std::ranges::to<std::vector>();
 
     if (removed_columns.size() == 0)
         return;
