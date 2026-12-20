@@ -304,23 +304,18 @@ bool TabColumns::on_column_list_contextmenu(const POINT& pt, bool from_keyboard)
 {
     const auto selection_count = m_columns_list_view.get_selection_count();
     const auto initial_item_index = get_selected_item_index();
+    const auto column = initial_item_index ? g_columns[*initial_item_index] : PlaylistViewColumn::ptr{};
 
     uih::Menu menu;
     uih::MenuCommandCollector collector;
 
     if (initial_item_index) {
-        const auto column = g_columns[*initial_item_index];
         menu.append_command(collector.add([this, column] { panels::playlist_view::show_column_editor(m_wnd, column); }),
             L"Edit", {.is_default = true});
 
         menu.append_command(
             collector.add([this, column] { panels::playlist_view::show_column_width_editor(m_wnd, column); }),
             L"Set width");
-
-        menu.append_command(collector.add([this, index = *initial_item_index] {
-            m_columns_list_view.activate_inline_editing(index, 0);
-        }),
-            L"Rename");
     }
 
     if (selection_count > 0) {
@@ -346,6 +341,15 @@ bool TabColumns::on_column_list_contextmenu(const POINT& pt, bool from_keyboard)
                     column->def.is_pinned = false;
             }),
                 L"Unpin from header menu");
+
+        if (column) {
+            menu.append_command(collector.add([this, index = *initial_item_index] {
+                m_columns_list_view.activate_inline_editing(index, 0);
+            }),
+                L"Rename");
+
+            menu.append_command(collector.add([this, column] { duplicate_column(column); }), L"Duplicate…");
+        }
 
         menu.append_separator();
 
@@ -443,6 +447,23 @@ void TabColumns::add_column()
     m_columns_list_view.ensure_visible(new_index);
 
     panels::playlist_view::show_column_editor(m_wnd, column, true);
+}
+
+void TabColumns::duplicate_column(const PlaylistViewColumn::ptr& column)
+{
+    const auto index = fbh::as_optional(g_columns.entries().find_item(column));
+
+    if (!index)
+        return;
+
+    const auto duplicate = std::make_shared<PlaylistViewColumn>(column->def);
+    duplicate->def.name.modify([](auto& name) { name += " (copy)"; });
+    const auto new_index = g_columns.insert_column(*index + 1, duplicate);
+
+    m_columns_list_view.set_item_selected_single(new_index);
+    m_columns_list_view.ensure_visible(new_index);
+
+    panels::playlist_view::show_column_editor(m_wnd, duplicate, true);
 }
 
 void TabColumns::delete_selection()
