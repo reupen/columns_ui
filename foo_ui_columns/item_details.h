@@ -134,7 +134,7 @@ public:
     unsigned get_type() const override;
 
     enum {
-        stream_version_current = 2
+        stream_version_current = 3
     };
     void set_config(stream_reader* p_reader, size_t p_size, abort_callback& p_abort) override;
     void get_config(stream_writer* p_writer, abort_callback& p_abort) const override;
@@ -163,8 +163,16 @@ public:
     static void s_on_dark_mode_status_change();
     static void s_on_colours_change();
 
+    enum class PaddingSide {
+        Left,
+        Top,
+        Right,
+        Bottom,
+    };
+
     void set_horizontal_alignment(uint32_t horizontal_alignment);
     void set_vertical_alignment(VerticalAlignment vertical_alignment);
+    void set_padding(PaddingSide side, const uih::IntegerAndDpi<int>& padding);
 
     void set_edge_style(uint32_t edge_style);
 
@@ -179,7 +187,6 @@ public:
 private:
     static void s_create_message_window();
     static void s_destroy_message_window();
-    static int s_get_padding() { return 2_spx; }
 
     LRESULT on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp) override;
 
@@ -194,6 +201,8 @@ private:
 
     void update_display_info();
     void reset_display_info();
+    void on_layout_options_changed(
+        bool reset_vertical_scroll_position = false, bool reset_horizontal_scroll_position = false);
     void on_tracking_mode_change();
 
     void absolute_scroll(
@@ -259,6 +268,10 @@ private:
 
     uint32_t m_horizontal_alignment{};
     VerticalAlignment m_vertical_alignment{};
+    uih::IntegerAndDpi<int> m_left_padding{3};
+    uih::IntegerAndDpi<int> m_top_padding{};
+    uih::IntegerAndDpi<int> m_right_padding{3};
+    uih::IntegerAndDpi<int> m_bottom_padding{};
     uint32_t m_edge_style{};
     bool m_hscroll{};
     bool m_word_wrapping{};
@@ -277,9 +290,14 @@ public:
     uint32_t m_edge_style{};
     uint32_t m_horizontal_alignment{};
     VerticalAlignment m_vertical_alignment{};
+    uih::IntegerAndDpi<int> m_left_padding{};
+    uih::IntegerAndDpi<int> m_top_padding{};
+    uih::IntegerAndDpi<int> m_right_padding{};
+    uih::IntegerAndDpi<int> m_bottom_padding{};
     LOGFONT m_code_generator_selected_font{};
     bool m_modal{};
     bool m_timer_active{};
+    bool m_initialised{};
     service_ptr_t<ItemDetails> m_this;
     HWND m_wnd{};
 
@@ -287,7 +305,9 @@ public:
         timer_id = 100
     };
 
-    ItemDetailsConfig(const char* p_text, uint32_t edge_style, uint32_t halign, VerticalAlignment valign);
+    ItemDetailsConfig(const char* p_text, uint32_t edge_style, uint32_t halign, VerticalAlignment valign,
+        const uih::IntegerAndDpi<int>& left_padding, const uih::IntegerAndDpi<int>& top_padding,
+        const uih::IntegerAndDpi<int>& right_padding, const uih::IntegerAndDpi<int>& bottom_padding);
 
     ItemDetailsConfig(const ItemDetailsConfig&) = default;
     ItemDetailsConfig(ItemDetailsConfig&&) = default;
@@ -299,7 +319,9 @@ private:
     void kill_timer();
     void start_timer();
     void on_timer();
+
     INT_PTR CALLBACK on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp);
+    void initialise_edit_and_spin(int edit_id, int spin_id, uih::IntegerAndDpi<int>& value) const;
 
     std::optional<utils::WindowResizeHelper> m_resize_helper{};
 };

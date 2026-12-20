@@ -6,6 +6,7 @@
 #include "font_picker.h"
 #include "format_code_generator.h"
 #include "prefs_utils.h"
+#include "string.h"
 
 namespace cui::panels::item_details {
 
@@ -13,7 +14,8 @@ namespace {
 
 const dark::DialogDarkModeConfig dark_mode_config{.button_ids = {IDC_GEN_COLOUR, IDC_TOOLS, IDOK, IDCANCEL},
     .combo_box_ids = {IDC_HALIGN, IDC_VALIGN, IDC_EDGESTYLE},
-    .edit_ids = {IDC_SCRIPT, IDC_COLOUR_CODE}};
+    .edit_ids = {IDC_SCRIPT, IDC_COLOUR_CODE, IDC_LEFT_PADDING, IDC_TOP_PADDING, IDC_RIGHT_PADDING, IDC_BOTTOM_PADDING},
+    .spin_ids = {IDC_LEFT_PADDING_SPIN, IDC_TOP_PADDING_SPIN, IDC_RIGHT_PADDING_SPIN, IDC_BOTTOM_PADDING_SPIN}};
 
 constexpr GUID dialog_placement_id{0xa5f49d33, 0xac71, 0x4f21, {0x9a, 0x63, 0xf8, 0x03, 0x11, 0x78, 0xce, 0x04}};
 
@@ -36,6 +38,12 @@ INT_PTR CALLBACK ItemDetailsConfig::on_message(HWND wnd, UINT msg, WPARAM wp, LP
 
         uih::enhance_edit_control(wnd, IDC_SCRIPT);
         uSetWindowText(GetDlgItem(wnd, IDC_SCRIPT), m_script);
+
+        initialise_edit_and_spin(IDC_LEFT_PADDING, IDC_LEFT_PADDING_SPIN, m_left_padding);
+        initialise_edit_and_spin(IDC_TOP_PADDING, IDC_TOP_PADDING_SPIN, m_top_padding);
+        initialise_edit_and_spin(IDC_RIGHT_PADDING, IDC_RIGHT_PADDING_SPIN, m_right_padding);
+        initialise_edit_and_spin(IDC_BOTTOM_PADDING, IDC_BOTTOM_PADDING_SPIN, m_bottom_padding);
+
         HWND wnd_combo = GetDlgItem(wnd, IDC_EDGESTYLE);
         ComboBox_AddString(wnd_combo, L"None");
         ComboBox_AddString(wnd_combo, L"Sunken");
@@ -61,13 +69,28 @@ INT_PTR CALLBACK ItemDetailsConfig::on_message(HWND wnd, UINT msg, WPARAM wp, LP
             utils::WindowResizeHelper::ResizeConfigMap{
                 {IDC_SCRIPT, utils::resize_flags::resize_width_height},
                 {IDC_TOOLS, utils::resize_flags::move_y},
-                {IDC_COLOUR_CODE_GEN_STATIC, utils::resize_flags::move_y},
                 {IDC_COLOUR_CODE, utils::resize_flags::move_y},
                 {IDC_GEN_COLOUR, utils::resize_flags::move_y},
                 {IDC_HALIGN_STATIC, utils::resize_flags::move_y},
                 {IDC_HALIGN, utils::resize_flags::move_y},
                 {IDC_VALIGN_STATIC, utils::resize_flags::move_y},
                 {IDC_VALIGN, utils::resize_flags::move_y},
+                {IDC_LEFT_PADDING_LABEL, utils::resize_flags::move_y},
+                {IDC_LEFT_PADDING, utils::resize_flags::move_y},
+                {IDC_LEFT_PADDING_SPIN, utils::resize_flags::move_y},
+                {IDC_LEFT_PADDING_PX, utils::resize_flags::move_y},
+                {IDC_TOP_PADDING_LABEL, utils::resize_flags::move_y},
+                {IDC_TOP_PADDING, utils::resize_flags::move_y},
+                {IDC_TOP_PADDING_SPIN, utils::resize_flags::move_y},
+                {IDC_TOP_PADDING_PX, utils::resize_flags::move_y},
+                {IDC_RIGHT_PADDING_LABEL, utils::resize_flags::move_y},
+                {IDC_RIGHT_PADDING, utils::resize_flags::move_y},
+                {IDC_RIGHT_PADDING_SPIN, utils::resize_flags::move_y},
+                {IDC_RIGHT_PADDING_PX, utils::resize_flags::move_y},
+                {IDC_BOTTOM_PADDING_LABEL, utils::resize_flags::move_y},
+                {IDC_BOTTOM_PADDING, utils::resize_flags::move_y},
+                {IDC_BOTTOM_PADDING_SPIN, utils::resize_flags::move_y},
+                {IDC_BOTTOM_PADDING_PX, utils::resize_flags::move_y},
                 {IDC_EDGESTYLE_STATIC, utils::resize_flags::move_y},
                 {IDC_EDGESTYLE, utils::resize_flags::move_y},
                 {IDOK, utils::resize_flags::move_x_y},
@@ -80,6 +103,7 @@ INT_PTR CALLBACK ItemDetailsConfig::on_message(HWND wnd, UINT msg, WPARAM wp, LP
         }
 
         config::dialog_placement_manager.register_window(dialog_placement_id, wnd);
+        m_initialised = true;
 
         return FALSE;
     }
@@ -168,10 +192,49 @@ INT_PTR CALLBACK ItemDetailsConfig::on_message(HWND wnd, UINT msg, WPARAM wp, LP
                 break;
             }
             break;
+        case IDC_LEFT_PADDING:
+        case IDC_TOP_PADDING:
+        case IDC_RIGHT_PADDING:
+        case IDC_BOTTOM_PADDING: {
+            if (!m_initialised || HIWORD(wp) != EN_CHANGE)
+                break;
+
+            const auto value = string::parse_int_forgiving(uih::get_window_text(reinterpret_cast<HWND>(lp)));
+
+            if (!value || *value < -256_spx || *value > 256_spx)
+                break;
+
+            struct PaddingInfo {
+                uih::IntegerAndDpi<int>* member;
+                ItemDetails::PaddingSide padding_side;
+            };
+
+            std::unordered_map<int, PaddingInfo> padding_info_map{
+                {IDC_LEFT_PADDING, {&m_left_padding, ItemDetails::PaddingSide::Left}},
+                {IDC_TOP_PADDING, {&m_top_padding, ItemDetails::PaddingSide::Top}},
+                {IDC_RIGHT_PADDING, {&m_right_padding, ItemDetails::PaddingSide::Right}},
+                {IDC_BOTTOM_PADDING, {&m_bottom_padding, ItemDetails::PaddingSide::Bottom}},
+            };
+
+            const auto& [member, padding_side] = padding_info_map[LOWORD(wp)];
+            *member = *value;
+
+            if (!m_modal)
+                m_this->set_padding(padding_side, *member);
+
+            break;
+        }
         }
         break;
     }
     return FALSE;
+}
+
+void ItemDetailsConfig::initialise_edit_and_spin(int edit_id, int spin_id, uih::IntegerAndDpi<int>& value) const
+{
+    uih::enhance_edit_control(m_wnd, edit_id);
+    SendDlgItemMessage(m_wnd, spin_id, UDM_SETRANGE32, -256_spx, 256_spx);
+    SendDlgItemMessage(m_wnd, spin_id, UDM_SETPOS32, NULL, value.get_scaled_value());
 }
 
 void ItemDetailsConfig::on_timer()
@@ -214,11 +277,17 @@ bool ItemDetailsConfig::run_modal(HWND wnd)
     return dialog_result > 0;
 }
 
-ItemDetailsConfig::ItemDetailsConfig(const char* p_text, uint32_t edge_style, uint32_t halign, VerticalAlignment valign)
+ItemDetailsConfig::ItemDetailsConfig(const char* p_text, uint32_t edge_style, uint32_t halign, VerticalAlignment valign,
+    const uih::IntegerAndDpi<int>& left_padding, const uih::IntegerAndDpi<int>& top_padding,
+    const uih::IntegerAndDpi<int>& right_padding, const uih::IntegerAndDpi<int>& bottom_padding)
     : m_script(p_text)
     , m_edge_style(edge_style)
     , m_horizontal_alignment(halign)
     , m_vertical_alignment(valign)
+    , m_left_padding(left_padding)
+    , m_top_padding(top_padding)
+    , m_right_padding(right_padding)
+    , m_bottom_padding(bottom_padding)
 {
 }
 
