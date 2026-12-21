@@ -139,11 +139,13 @@ This function is provided by the foobar2000 title formatting engine. Custom
 text colours cannot be used in the main window title.
 ```
 
-Sets the text colour using red, green and blue component values.
+Sets the text colour using red, green and blue component values or provides a
+colour as an argument to another function.
 
 #### Syntax
 
 ```
+$rgb()
 $rgb(r1,g1,b1)
 $rgb(r1,g1,b1,r2,b2,g2)
 ```
@@ -155,6 +157,9 @@ blue components of unselected text.
 are not provided, then the inverse of the colour specified by `r1`, `g1` and
 `b1` is used for selected text.
 
+If no arguments are provided, any previous changes to the text colour made in
+the current script using `$rgb()` are reverted.
+
 ### \$hsl()
 
 ```{note}
@@ -162,7 +167,8 @@ This function is provided by the foobar2000 title formatting engine. Custom
 text colours cannot be used in the main window title.
 ```
 
-Sets the text colour using hue, saturation and luminance component values.
+Sets the text colour using hue, saturation and luminance component values or
+provides a colour as an argument to another function.
 
 #### Syntax
 
