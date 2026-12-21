@@ -70,3 +70,8 @@ in the properties for foobar2000.exe (or a shortcut to foobar2000.exe).
 
 Note that other parts of Columns UI are not colour-managed, and other components
 will have their own approach to colour management.
+
+If images are being shown with incorrect colours, Windows may be configured to
+use an incorrect or problematic display colour profile. The built-in Photos app
+in Windows can be used as a reference for the expected colour management
+behaviour with the current system configuration.
