@@ -54,7 +54,7 @@ private:
         const auto tag = WI_EnumValue(m_axis->tag);
         const auto value = m_axis_values.at(tag);
 
-        const auto axis_value_text = fmt::format(L"{:.01f}", value);
+        const auto axis_value_text = std::format(L"{:.01f}", value);
 
         pfc::vartoggle_t _(m_is_updating_axis_value_edit, true);
         SetWindowText(m_axis_value_edit, axis_value_text.c_str());
@@ -96,7 +96,7 @@ private:
             m_spin_step = m_axis->max - m_axis->min >= 100.0f ? 10 : 1;
         }
 
-        const auto axis_range_text = fmt::format(L"{} – {}", m_axis->min, m_axis->max);
+        const auto axis_range_text = std::format(L"{} – {}", m_axis->min, m_axis->max);
         SetWindowText(GetDlgItem(m_wnd, IDC_AXIS_RANGE), axis_range_text.c_str());
     }
 
@@ -750,7 +750,7 @@ void DirectWriteFontPicker::update_font_size_edit()
 {
     const auto font_size_tenths = m_font_description->point_size_tenths;
     const auto font_size_float = gsl::narrow_cast<float>(font_size_tenths) / 10.0f;
-    const auto font_size_text = fmt::format(L"{:.01f}", font_size_float);
+    const auto font_size_text = std::format(L"{:.01f}", font_size_float);
 
     m_is_updating_font_size_edit = true;
     auto _ = gsl::finally([this] { m_is_updating_font_size_edit = false; });

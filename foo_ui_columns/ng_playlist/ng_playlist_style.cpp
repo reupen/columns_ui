@@ -156,7 +156,7 @@ bool StyleTitleformatHook::process_field(
             }
             if (!stricmp_utf8_ex(p_name + 1, p_name_length - 1, "display_index", SIZE_MAX)) {
                 if (!m_index_text) {
-                    m_index_text = fmt::format("{}", m_index + 1);
+                    m_index_text = std::format("{}", m_index + 1);
                 }
                 p_out->write(titleformat_inputtypes::unknown, m_index_text->data(), m_index_text->size());
                 p_found_flag = true;

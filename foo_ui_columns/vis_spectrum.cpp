@@ -288,11 +288,11 @@ INT_PTR SpectrumAnalyserOptionsDialog<IsModal>::handle_options_message(
         std::locale locale("");
 
         const std::array fft_size_options = {
-            std::make_tuple(1024u, fmt::format(locale, L"{:L} (more responsive)", 1024)),
-            std::make_tuple(2048u, fmt::format(locale, L"{:L}", 2048)),
-            std::make_tuple(4096u, fmt::format(locale, L"{:L}", 4096)),
-            std::make_tuple(8192u, fmt::format(locale, L"{:L}", 8192)),
-            std::make_tuple(16'384u, fmt::format(locale, L"{:L} (more resolution)", 16'384)),
+            std::make_tuple(1024u, std::format(locale, L"{:L} (more responsive)", 1024)),
+            std::make_tuple(2048u, std::format(locale, L"{:L}", 2048)),
+            std::make_tuple(4096u, std::format(locale, L"{:L}", 4096)),
+            std::make_tuple(8192u, std::format(locale, L"{:L}", 8192)),
+            std::make_tuple(16'384u, std::format(locale, L"{:L} (more resolution)", 16'384)),
         };
 
         for (auto&& [fft_size, text] : fft_size_options) {

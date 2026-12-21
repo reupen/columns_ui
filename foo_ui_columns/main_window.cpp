@@ -62,7 +62,7 @@ HWND cui::MainWindow::initialise(user_interface::HookProc_t hook, bool is_hidden
         pfc::string8 module_path;
         uGetModuleFileName(wil::GetModuleInstanceHandle(), module_path);
 
-        const auto message = fmt::format(
+        const auto message = std::format(
             "Your operating system version is not supported by this version "
             "of Columns UI. Upgrade to Windows 10 or newer and try again.\n\nIf you’re "
             "already using Windows 10 or newer, check that compatibility mode is not enabled for foobar2000.\n\n"

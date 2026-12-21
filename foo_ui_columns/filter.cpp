@@ -898,7 +898,7 @@ void FilterPanel::notify_on_create()
     double time = timer0.query();
 
     if (is_library_initialised && handles.size() > 0)
-        console::print(fmt::format("Filter panel - {}: initialised in {} s", m_field_data.m_name.c_str(),
+        console::print(std::format("Filter panel - {}: initialised in {} s", m_field_data.m_name.c_str(),
             pfc::format_float(time, 0, 3).c_str())
                 .c_str());
 

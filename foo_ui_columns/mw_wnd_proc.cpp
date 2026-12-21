@@ -154,7 +154,7 @@ LRESULT cui::MainWindow::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
             std::array<wchar_t, 256> class_name{};
             GetClassName(focused_wnd, class_name.data(), gsl::narrow<int>(class_name.size()));
 
-            console::print(fmt::format(
+            console::print(std::format(
                 L"Columns UI – window with class name ‘{}’ was unexpectedly focused during layout creation. "
                 L"The keyboard focus will be reset to a playlist view.",
                 class_name.data())

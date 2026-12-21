@@ -58,7 +58,7 @@ std::vector<uint8_t> read_display_colour_profile(const std::wstring& filename)
     if (!profile) {
 #if _DEBUG
         console::print(
-            fmt::format("Columns UI – WcsOpenColorProfile() for profile \"{}\" failed", mmh::to_utf8(filename))
+            std::format("Columns UI – WcsOpenColorProfile() for profile \"{}\" failed", mmh::to_utf8(filename))
                 .c_str());
 #endif
         return {};

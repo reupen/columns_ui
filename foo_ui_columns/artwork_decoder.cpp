@@ -135,7 +135,7 @@ void ArtworkDecoder::decode(wil::com_ptr<ID2D1DeviceContext> d2d_render_target, 
                 const auto new_height = std::min(max_bitmap_size,
                     gsl::narrow_cast<uint32_t>(gsl::narrow_cast<float>(height) * scaling_factor + .5f));
 
-                const auto message = fmt::format("Artwork panel – image with size {0}×{1} exceeds maximum "
+                const auto message = std::format("Artwork panel – image with size {0}×{1} exceeds maximum "
                                                  "size of {2}×{2}, image will be pre-scaled to {3}×{4}",
                     width, height, max_bitmap_size, new_width, new_height);
                 console::print(message.c_str());

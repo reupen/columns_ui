@@ -25,7 +25,7 @@ FontManagerData::~FontManagerData()
         if (callbacks.empty())
             continue;
 
-        OutputDebugString(fmt::format(L"Columns UI: {} leaked callback(s) for font ID {} detected\n", callbacks.size(),
+        OutputDebugString(std::format(L"Columns UI: {} leaked callback(s) for font ID {} detected\n", callbacks.size(),
             mmh::to_utf16(pfc::print_guid(id).c_str()))
                 .c_str());
 

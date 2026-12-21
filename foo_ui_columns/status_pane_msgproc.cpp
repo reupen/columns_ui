@@ -137,7 +137,7 @@ LRESULT StatusPane::on_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
 
         if (m_item_count) {
             uih::direct_write::text_out_columns_and_styles(*m_text_format, wnd, dc.get(),
-                fmt::format("Length: {}", m_length_text.c_str()), 1_spx, 3_spx, rc_line_2, default_text_colour,
+                std::format("Length: {}", m_length_text.c_str()), 1_spx, 3_spx, rc_line_2, default_text_colour,
                 simple_text_opts);
         }
 
