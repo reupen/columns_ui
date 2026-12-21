@@ -114,8 +114,8 @@ void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const
                 }
             }
             {
-                const auto images_root = fmt::format(R"({}\images)", p_base);
-                const auto output_dir = fmt::format(R"({}\{})", images_root, p_name);
+                const auto images_root = std::format(R"({}\images)", p_base);
+                const auto output_dir = std::format(R"({}\{})", images_root, p_name);
                 if (!filesystem::g_exists(images_root.c_str(), p_abort))
                     filesystem::g_create_directory(images_root.c_str(), p_abort);
                 if (!filesystem::g_exists(output_dir.c_str(), p_abort))
@@ -123,7 +123,7 @@ void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const
 
                 service_ptr_t<file> p_image;
 
-                auto wname = fmt::format(R"({}\{})", output_dir, std::string_view(name.get_ptr(), name.get_size()));
+                auto wname = std::format(R"({}\{})", output_dir, std::string_view(name.get_ptr(), name.get_size()));
 
                 const auto name_only = pfc::string_filename(wname.c_str());
                 const auto ext = pfc::string_extension(wname.c_str());
@@ -153,7 +153,7 @@ void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const
                             b_continue = false;
 
                         if (b_continue && n < 100)
-                            wname = fmt::format(R"({}\{}_{:02}.{})", output_dir, name_only.get_ptr(), n, ext.get_ptr());
+                            wname = std::format(R"({}\{}_{:02}.{})", output_dir, name_only.get_ptr(), n, ext.get_ptr());
                         n++;
 
                     } while (b_continue && n < 100);
@@ -192,15 +192,15 @@ void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const
                 }
             }
             {
-                const auto images_root = fmt::format(R"({}\images)", p_base);
-                const auto output_dir = fmt::format(R"({}\{})", images_root, p_name);
+                const auto images_root = std::format(R"({}\images)", p_base);
+                const auto output_dir = std::format(R"({}\{})", images_root, p_name);
                 if (!filesystem::g_exists(images_root.c_str(), p_abort))
                     filesystem::g_create_directory(images_root.c_str(), p_abort);
                 if (!filesystem::g_exists(output_dir.c_str(), p_abort))
                     filesystem::g_create_directory(output_dir.c_str(), p_abort);
                 service_ptr_t<file> p_image;
 
-                auto wname = fmt::format(R"({}\{})", output_dir, std::string_view(name.get_ptr(), name.get_size()));
+                auto wname = std::format(R"({}\{})", output_dir, std::string_view(name.get_ptr(), name.get_size()));
 
                 const auto name_only = pfc::string_filename(wname.c_str());
                 const auto ext = pfc::string_extension(wname.c_str());
@@ -229,7 +229,7 @@ void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const
                             b_continue = false;
 
                         if (b_continue && n < 100)
-                            wname = fmt::format(R"({}\{}_{:02}.{})", output_dir, name_only.get_ptr(), n, ext.get_ptr());
+                            wname = std::format(R"({}\{}_{:02}.{})", output_dir, name_only.get_ptr(), n, ext.get_ptr());
                         n++;
 
                     } while (b_continue && n < 100);

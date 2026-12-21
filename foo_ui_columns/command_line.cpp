@@ -106,7 +106,7 @@ public:
         if (!is_quiet) {
             ui_control::get()->activate();
             const auto message
-                = fmt::format("Are you sure you want to import {}? Your current Columns UI configuration will be lost.",
+                = std::format("Are you sure you want to import {}? Your current Columns UI configuration will be lost.",
                     pfc::string_filename_ext(path).c_str());
 
             if (!dark::modal_info_box(main_window, "Import configuration", message.c_str(), uih::InfoBoxType::Neutral,

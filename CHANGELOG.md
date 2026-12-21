@@ -185,6 +185,9 @@
 - The component now uses C++23.
   [[#1926](https://github.com/reupen/columns_ui/pull/1926)]
 
+- The libfmt library was removed.
+  [[#1989](https://github.com/reupen/columns_ui/pull/1989)]
+
 ## 3.7.1
 
 ### Features

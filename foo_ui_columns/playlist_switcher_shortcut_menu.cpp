@@ -93,7 +93,7 @@ bool PlaylistSwitcher::notify_on_contextmenu(const POINT& pt, bool from_keyboard
                 if (tracked_focused_item.m_playlist != SIZE_MAX)
                     autoplaylist_v2->show_ui(tracked_focused_item.m_playlist);
             }),
-                fmt::format(L"{} properties", mmh::to_utf16(name.c_str())),
+                std::format(L"{} properties", mmh::to_utf16(name.c_str())),
                 {.description = "Shows autoplaylist properties for this playlist."sv});
         }
 

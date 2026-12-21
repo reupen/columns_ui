@@ -28,7 +28,7 @@ COLORREF winrt_color_to_colorref(const winrt::Windows::UI::Color& colour)
 void log_winrt_error(std::string_view main_message, const winrt::hresult_error& ex)
 {
     const pfc::stringcvt::string_utf8_from_wide error_message(ex.message().c_str());
-    const auto message = fmt::format("Columns UI – {}: {}", main_message, error_message.get_ptr());
+    const auto message = std::format("Columns UI – {}: {}", main_message, error_message.get_ptr());
     console::warning(message.c_str());
 }
 

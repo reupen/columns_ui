@@ -1032,11 +1032,11 @@ void ArtworkPanel::show_metadata() const
         std::wstring msg;
 
         for (const auto& [key, value] : metadata) {
-            fmt::format_to(std::back_inserter(msg), L"{}: ", key);
+            std::format_to(std::back_inserter(msg), L"{}: ", key);
 
             std::visit(
                 [&msg](auto const& variant_value) {
-                    return fmt::format_to(std::back_inserter(msg), L"{}\n", variant_value);
+                    return std::format_to(std::back_inserter(msg), L"{}\n", variant_value);
                 },
                 value);
         }
@@ -1138,7 +1138,7 @@ void ArtworkPanel::copy_image_path_to_clipboard() const
 
             if (fs.is_valid()) {
                 archive_item_relative_path.replace_char('/', fs->pathSeparator());
-                fmt::format_to(std::back_insert_iterator(native_archive_item_path_utf8), "{}{:c}{}",
+                std::format_to(std::back_insert_iterator(native_archive_item_path_utf8), "{}{:c}{}",
                     native_archive_path.c_str(), fs->pathSeparator(), archive_item_relative_path.c_str());
             }
         }

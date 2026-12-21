@@ -273,7 +273,7 @@ void collect_metadata(const wil::com_ptr<IWICMetadataQueryReader>& reader, const
             value = std::format(L"{} ({}/{})", variant.hVal.QuadPart, variant.hVal.LowPart, variant.hVal.HighPart);
             break;
         case VT_BLOB:
-            value = fmt::format(L"<binary data, {} bytes>", variant.blob.cbSize);
+            value = std::format(L"<binary data, {} bytes>", variant.blob.cbSize);
             break;
         case VT_VECTOR | VT_UI1:
         case VT_VECTOR | VT_UI2:
@@ -285,10 +285,10 @@ void collect_metadata(const wil::com_ptr<IWICMetadataQueryReader>& reader, const
         case VT_VECTOR | VT_I8:
             // Each vector type has its own union member, but only the element count is
             // being used here
-            value = fmt::format(L"<vector, {} integers>", variant.caui.cElems);
+            value = std::format(L"<vector, {} integers>", variant.caui.cElems);
             break;
         default:
-            value = fmt::format(L"unhandled variant type {}", variant.vt);
+            value = std::format(L"unhandled variant type {}", variant.vt);
             break;
         }
 

@@ -245,13 +245,13 @@ std::wstring get_selected_count_text()
 
     const auto count = playlist_api->activeplaylist_get_selection_count(pfc_infinite);
 
-    return fmt::format(std::locale(""), L"{:L} {}", count, count == 1 ? L"track" : L"tracks");
+    return std::format(std::locale(""), L"{:L} {}", count, count == 1 ? L"track" : L"tracks");
 }
 
 std::wstring get_volume_text()
 {
     const float volume = playback_control::get()->get_volume();
-    return fmt::format(L"{:0.02f} dB", volume);
+    return std::format(L"{:0.02f} dB", volume);
 }
 
 void set_part_sizes(unsigned p_parts)

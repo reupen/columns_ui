@@ -251,12 +251,12 @@ void ButtonsToolbar::create_toolbar()
         }
 
         if (any_images_resized)
-            console::print(fmt::format(
+            console::print(std::format(
                 "Buttons toolbar – resized some custom non-hover icons to {} x {}px", button_width, button_height)
                     .c_str());
 
         if (any_hot_images_resized)
-            console::print(fmt::format(
+            console::print(std::format(
                 "Buttons toolbar – resized some custom hover icons to {} x {}px", button_width, button_height)
                     .c_str());
 

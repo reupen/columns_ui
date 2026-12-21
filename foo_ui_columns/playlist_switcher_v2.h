@@ -189,7 +189,7 @@ public:
             m_playlist_api->playlist_get_name(index, name);
 
             if (dark::modal_info_box(get_wnd(), "Delete playlist",
-                    fmt::format("Are you sure you want to delete the \"{}\" playlist?", name.c_str()).c_str(),
+                    std::format("Are you sure you want to delete the \"{}\" playlist?", name.c_str()).c_str(),
                     uih::InfoBoxType::Neutral, uih::InfoBoxModalType::YesNo))
                 m_playlist_api->remove_playlist_switch(index);
         }

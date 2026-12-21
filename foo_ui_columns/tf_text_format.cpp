@@ -21,7 +21,7 @@ bool TextFormatTitleformatHook::process_function(titleformat_text_out* p_out, co
         const auto have_flags = p_params->get_param_count() == 3;
         const auto flags = have_flags ? tf::get_param(*p_params, 2) : ""sv;
 
-        const auto value = fmt::format("\x7\x1\uF8FF{}\uF8FF{}\uF8FF{}\x7", face, size_points, flags);
+        const auto value = std::format("\x7\x1\uF8FF{}\uF8FF{}\uF8FF{}\x7", face, size_points, flags);
         p_out->write(titleformat_inputtypes::unknown, value.data(), value.size());
         return true;
     }
@@ -33,7 +33,7 @@ bool TextFormatTitleformatHook::process_function(titleformat_text_out* p_out, co
             return true;
 
         const auto attributes = tf::get_param(*p_params, 0);
-        const auto value = fmt::format("\x7\x2\uF8FF{}\x7", attributes);
+        const auto value = std::format("\x7\x2\uF8FF{}\x7", attributes);
         p_out->write(titleformat_inputtypes::unknown, value.data(), value.size());
         return true;
     }
@@ -67,7 +67,7 @@ bool TextFormatTitleformatHook::process_field(
     }
 
     if (!stricmp_utf8_ex(p_name, p_name_length, default_font_size_field_name.c_str(), pfc_infinite)) {
-        p_out->write(titleformat_inputtypes::unknown, fmt::format("{:.1f}", m_default_font_size_pt).c_str());
+        p_out->write(titleformat_inputtypes::unknown, std::format("{:.1f}", m_default_font_size_pt).c_str());
         p_found_flag = true;
         return true;
     }
@@ -84,7 +84,7 @@ bool MergingTextFormatTitleformatHook::process_field(
         return false;
     }
 
-    p_out->write(titleformat_inputtypes::unknown, fmt::format("{:.1f}", m_default_font_size_pt).c_str());
+    p_out->write(titleformat_inputtypes::unknown, std::format("{:.1f}", m_default_font_size_pt).c_str());
     p_found_flag = true;
     return true;
 }

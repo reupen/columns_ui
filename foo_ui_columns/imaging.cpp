@@ -54,7 +54,7 @@ wil::com_ptr<ID2D1ColorContext> create_d2d_colour_context_for_display_profile(
         wcs::mark_display_colour_profile_as_bad(display_profile_name);
 
         const auto error_message = mmh::to_utf8(mmh::win32::format_error(ex.GetErrorCode()));
-        const auto log_message = fmt::format("Columns UI – failed to create colour context from display colour profile "
+        const auto log_message = std::format("Columns UI – failed to create colour context from display colour profile "
                                              "\"{}\": {}. This display profile will not be used.",
             mmh::to_utf8(display_profile_name), error_message);
         console::print(log_message.c_str());

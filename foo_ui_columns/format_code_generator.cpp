@@ -33,7 +33,7 @@ std::wstring create_set_format_snippet(const fonts::FontDescription& font_descri
         }
     }();
 
-    const auto snippet = fmt::format(LR"($set_format(
+    const auto snippet = std::format(LR"($set_format(
   font-family: {};
   font-size: {};
   font-weight: {};

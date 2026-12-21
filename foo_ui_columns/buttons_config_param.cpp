@@ -591,8 +591,7 @@ INT_PTR ButtonsToolbar::ConfigParam::on_dialog_message(HWND wnd, UINT msg, WPARA
             const auto joined_extensions = mmh::join(extensions, ";");
 
             const auto extension_mask
-                = fmt::format("Icon and image files ({extensions})|{extensions}|All files (*.*)|*.*",
-                    fmt::arg("extensions", joined_extensions.c_str()));
+                = std::format("Icon and image files ({0})|{0}|All files (*.*)|*.*", joined_extensions.c_str());
 
             if (uGetOpenFileName(wnd, extension_mask.c_str(), 0, "png", "Select icon", nullptr, temp, FALSE)) {
                 image.m_path = temp;
