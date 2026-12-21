@@ -59,7 +59,7 @@ class LayoutDataSet : public cui::fcl::dataset_v2 {
         for (uint32_t j = 0; j < pcount; j++) {
             ConfigLayout::Preset pres;
 
-            if (!g_layout_window.import_config_to_object(&reader, size, type, pres, panels, p_abort))
+            if (!g_layout_window.import_config_to_object(&reader, type, pres, panels, p_abort))
                 missingpanels = true;
 
             presets.push_back(std::move(pres));

@@ -81,31 +81,26 @@ class FontsDataSet : public fcl::dataset {
             reader.read_item(element_id);
             reader.read_item(element_size);
 
-            const auto get_data = [&] {
-                std::vector<uint8_t> data(element_size);
-                reader.read(data.data(), data.size());
-                return data;
-            };
-
             switch (element_id) {
             case identifier_global_items: {
-                const auto data = get_data();
+                const auto data = reader.read_bytes(element_size);
                 stream_reader_memblock_ref data_reader(data.data(), data.size());
                 g_font_manager_data.m_common_items_entry->import(&data_reader, data.size(), type, p_abort, true);
                 break;
             }
             case identifier_global_labels: {
-                const auto data = get_data();
+                const auto data = reader.read_bytes(element_size);
                 stream_reader_memblock_ref data_reader(data.data(), data.size());
                 g_font_manager_data.m_common_labels_entry->import(&data_reader, data.size(), type, p_abort, true);
                 break;
             }
             case identifier_client_entries: {
-                const auto data = get_data();
+                const auto data = reader.read_bytes(element_size);
                 stream_reader_memblock_ref data_reader(data.data(), data.size());
                 fbh::fcl::Reader reader2(&data_reader, data.size(), p_abort);
 
                 const auto count = reader2.read_item<uint32_t>();
+                reader2.ensure_remaining(count, 2 * sizeof(uint32_t));
 
                 g_font_manager_data.m_entries.remove_all();
                 g_font_manager_data.m_entries.set_count(count);
@@ -115,13 +110,12 @@ class FontsDataSet : public fcl::dataset {
                     uint32_t element_size2;
                     reader2.read_item(element_id2);
                     reader2.read_item(element_size2);
+
                     if (element_id2 == identifier_client_entry) {
-                        pfc::array_t<uint8_t> data2;
-                        data2.set_size(element_size2);
-                        reader2.read(data2.get_ptr(), data2.get_size());
-                        stream_reader_memblock_ref element_reader(data2);
+                        const auto data2 = reader2.read_bytes(element_size2);
+                        stream_reader_memblock_ref element_reader(data2.data(), data2.size());
                         g_font_manager_data.m_entries[i] = std::make_shared<FontManagerData::Entry>();
-                        g_font_manager_data.m_entries[i]->import(&element_reader, data2.get_size(), type, p_abort);
+                        g_font_manager_data.m_entries[i]->import(&element_reader, data2.size(), type, p_abort);
                     } else
                         reader2.skip(element_size2);
                 }

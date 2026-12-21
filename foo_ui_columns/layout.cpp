@@ -537,7 +537,7 @@ void __get_panel_list_recur(const uie::window_ptr& p_wnd, pfc::list_base_t<GUID>
     }
 }
 
-bool LayoutWindow::import_config_to_object(stream_reader* p_reader, size_t psize, uint32_t mode,
+bool LayoutWindow::import_config_to_object(stream_reader_limited_ref* p_reader, uint32_t mode,
     ConfigLayout::Preset& p_out, pfc::list_base_t<GUID>& panels, abort_callback& p_abort)
 {
     GUID guid;
@@ -545,9 +545,13 @@ bool LayoutWindow::import_config_to_object(stream_reader* p_reader, size_t psize
     p_reader->read_lendian_t(guid, p_abort);
     p_reader->read_string(name, p_abort);
 
-    pfc::array_t<uint8_t> data, conf;
+    pfc::array_t<uint8_t> data;
     uint32_t size;
     p_reader->read_lendian_t(size, p_abort);
+
+    if (size > p_reader->get_remaining())
+        throw exception_io_data_truncation();
+
     data.set_size(size);
     p_reader->read(data.get_ptr(), size, p_abort);
 
@@ -561,17 +565,16 @@ bool LayoutWindow::import_config_to_object(stream_reader* p_reader, size_t psize
 
     if (mode == cui::fcl::type_public) {
         uie::window_ptr wnd;
-        if (uie::window::create_by_guid(guid, wnd)) {
-            try {
-                wnd->import_config_from_ptr(data.get_ptr(), data.get_size(), p_abort);
-            } catch (const exception_io&) {
-            }
-            wnd->get_config_to_array(conf, p_abort);
-            __get_panel_list_recur(wnd, panels);
-        } else
+        if (!uie::window::create_by_guid(guid, wnd))
             return false;
 
-        p_out.window_config = conf;
+        try {
+            wnd->import_config_from_ptr(data.get_ptr(), data.get_size(), p_abort);
+        } catch (const exception_io&) {
+        }
+
+        p_out.window_config = wnd->get_config_as_array(p_abort);
+        __get_panel_list_recur(wnd, panels);
     } else {
         p_out.window_config = data;
         uie::window_ptr wnd;

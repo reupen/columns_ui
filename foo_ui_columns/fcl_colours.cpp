@@ -84,8 +84,7 @@ class ColoursDataSet : public fcl::dataset {
                 break;
             case identifier_global_light_entry:
             case identifier_global_dark_entry: {
-                std::vector<uint8_t> data(element_size);
-                reader.read(data.data(), data.size());
+                const auto data = reader.read_bytes(element_size);
 
                 stream_reader_memblock_ref colour_reader(data.data(), data.size());
                 const auto entry = g_colour_manager_data.get_global_entry(element_id == identifier_global_dark_entry);
@@ -93,13 +92,14 @@ class ColoursDataSet : public fcl::dataset {
             } break;
             case identifier_light_entries:
             case identifier_dark_entries: {
-                std::vector<uint8_t> data(element_size);
-                reader.read(data.data(), data.size());
+                const auto data = reader.read_bytes(element_size);
 
                 stream_reader_memblock_ref stream2(data.data(), data.size());
                 fbh::fcl::Reader sub_reader(&stream2, data.size(), p_abort);
 
                 const auto count = sub_reader.read_item<uint32_t>();
+
+                sub_reader.ensure_remaining(count, 2 * sizeof(uint32_t));
 
                 auto& entries = element_id == identifier_dark_entries ? g_colour_manager_data.m_dark_entries
                                                                       : g_colour_manager_data.m_light_entries;
@@ -110,9 +110,9 @@ class ColoursDataSet : public fcl::dataset {
                 for (auto _ [[maybe_unused]] : ranges::views::iota(0u, count)) {
                     const auto sub_element_id = sub_reader.read_item<uint32_t>();
                     const auto sub_element_size = sub_reader.read_item<uint32_t>();
+
                     if (sub_element_id == identifier_client_entry) {
-                        std::vector<uint8_t> data2(sub_element_size);
-                        sub_reader.read(data2.data(), data2.size());
+                        const auto data2 = sub_reader.read_bytes(sub_element_size);
 
                         stream_reader_memblock_ref colour_reader(data2.data(), data2.size());
                         auto entry = std::make_shared<colours::Entry>(false);

@@ -358,6 +358,11 @@ void g_import_layout(HWND wnd, const char* path, bool quiet)
         {
             const auto count = p_file->read_lendian_t<uint32_t>(p_abort);
 
+            constexpr size_t min_dataset_size = sizeof(GUID) + 3 * sizeof(uint32_t);
+
+            if (count > p_file->get_remaining(p_abort) / min_dataset_size)
+                throw exception_io_data_truncation();
+
             pfc::array_t<pfc::array_t<uint32_t>> panel_indices;
             panel_indices.set_count(count);
 
@@ -369,13 +374,23 @@ void g_import_layout(HWND wnd, const char* path, bool quiet)
                 pfc::string8 name;
                 p_file->read_lendian_t(datasets[i].guid, p_abort);
                 p_file->read_string(name, p_abort);
+
                 uint32_t pcount;
                 p_file->read_lendian_t(pcount, p_abort);
+
+                if (pcount > p_file->get_remaining(p_abort) / sizeof(uint32_t))
+                    throw exception_io_data_truncation();
+
                 panel_indices[i].set_count(pcount);
+
                 for (uint32_t j = 0; j < pcount; j++)
                     p_file->read_lendian_t(panel_indices[i][j], p_abort);
-                // pfc::array_t<uint8_t> data;
+
                 const auto size = p_file->read_lendian_t<uint32_t>(p_abort);
+
+                if (size > p_file->get_remaining(p_abort))
+                    throw exception_io_data_truncation();
+
                 datasets[i].data.set_size(size);
                 p_file->read(datasets[i].data.get_ptr(), size, p_abort);
             }

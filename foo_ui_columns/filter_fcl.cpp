@@ -171,16 +171,17 @@ class FavouritesDataSet : public cui::fcl::dataset {
     void set_data(stream_reader* p_reader, size_t stream_size, uint32_t type, cui::fcl::t_import_feedback& feedback,
         abort_callback& p_abort) override
     {
-        uint32_t count{};
-        p_reader->read_lendian_t(count, p_abort);
+        fbh::fcl::Reader reader(p_reader, stream_size, p_abort);
+
+        const auto count = reader.read_item<uint32_t>();
+        reader.ensure_remaining(count, sizeof(uint32_t));
+
         pfc::array_staticsize_t<pfc::string8> imported_favourites{count};
 
         for (auto i : ranges::views::iota(0u, count)) {
-            uint32_t favourite_data_size{};
-            p_reader->read_lendian_t(favourite_data_size, p_abort);
-            pfc::array_staticsize_t<uint8_t> favourite_data(favourite_data_size);
-            p_reader->read(favourite_data.get_ptr(), favourite_data_size, p_abort);
-            stream_reader_memblock_ref field_reader(favourite_data);
+            const auto favourite_data_size = reader.read_item<uint32_t>();
+            const auto favourite_data = reader.read_bytes(favourite_data_size);
+            stream_reader_memblock_ref field_reader(favourite_data.data(), favourite_data.size());
             imported_favourites[i] = read_favourite(&field_reader, favourite_data_size, p_abort);
         }
 
@@ -250,16 +251,17 @@ class FieldsDataSet : public cui::fcl::dataset {
     void set_data(stream_reader* p_reader, size_t stream_size, uint32_t type, cui::fcl::t_import_feedback& feedback,
         abort_callback& p_abort) override
     {
-        uint32_t count{};
-        p_reader->read_lendian_t(count, p_abort);
+        fbh::fcl::Reader reader(p_reader, stream_size, p_abort);
+
+        const auto count = reader.read_item<uint32_t>();
+        reader.ensure_remaining(count, sizeof(uint32_t));
+
         pfc::array_staticsize_t<Field> imported_fields{count};
 
         for (auto i : ranges::views::iota(0u, count)) {
-            uint32_t field_size{};
-            p_reader->read_lendian_t(field_size, p_abort);
-            pfc::array_staticsize_t<uint8_t> field_data(field_size);
-            p_reader->read(field_data.get_ptr(), field_size, p_abort);
-            stream_reader_memblock_ref field_reader(field_data);
+            const auto field_size = reader.read_item<uint32_t>();
+            const auto field_data = reader.read_bytes(field_size);
+            stream_reader_memblock_ref field_reader(field_data.data(), field_data.size());
             imported_fields[i] = read_field(&field_reader, field_size, p_abort);
         }
 
