@@ -176,6 +176,9 @@
   correctly if the system display scale has changed since the font was last
   configured. [[#1978](https://github.com/reupen/columns_ui/pull/1978)]
 
+- Additional checks were added to the FCL file importer to improve handling of
+  malformed files. [[#1994](https://github.com/reupen/columns_ui/pull/1994)]
+
 ### Internal changes
 
 - The component is now compiled using foobar2000 SDK 2026-12-03.

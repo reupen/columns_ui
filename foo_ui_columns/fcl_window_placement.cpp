@@ -55,10 +55,9 @@ class MainWindowPlacementDataSet : public dataset {
 
             switch (element_id) {
             case main_window_placement_id: {
-                std::vector<uint8_t> data(element_size);
-                reader.read(data.data(), element_size);
-                stream_reader_memblock_ref placement_reader(data.data(), element_size);
-                cfg_window_placement_columns.set_data_raw(&placement_reader, element_size, aborter);
+                const auto data = reader.read_bytes(element_size);
+                stream_reader_memblock_ref placement_reader(data.data(), data.size());
+                cfg_window_placement_columns.set_data_raw(&placement_reader, data.size(), aborter);
                 is_imported = true;
                 break;
             }
