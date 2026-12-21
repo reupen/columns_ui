@@ -6,15 +6,15 @@
 
 namespace cui::prefs {
 
+enum class ColumnListColumn : uint32_t {
+    Name,
+    Index,
+    Shown,
+    DisplayScript,
+};
+
 class TabColumns : public PreferencesTab {
 public:
-    enum class ColumnListColumn : uint32_t {
-        Name,
-        Index,
-        Shown,
-        DisplayScript,
-    };
-
     static TabColumns& get_instance()
     {
         static TabColumns instance;
@@ -65,6 +65,8 @@ private:
             pfc::string_base& p_text, size_t& p_flags, wil::com_ptr<IUnknown>& autocomplete_entries) override;
 
         void notify_save_inline_edit(const char* value) override;
+
+        void notify_on_column_size_change(size_t index, int new_width) override;
 
         void notify_exit_inline_edit() override { m_inline_edit_column.reset(); }
 

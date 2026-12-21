@@ -11,6 +11,49 @@ namespace cui::prefs {
 
 namespace {
 
+class SavedColumnWidths : public cfg_var {
+public:
+    SavedColumnWidths(const GUID& id) : cfg_var(id) {}
+
+    int get(ColumnListColumn column) const { return m_column_widths.at(column).get_scaled_value(); }
+
+    void set(ColumnListColumn column, int width) { m_column_widths.at(column) = width; }
+
+    void set_data_raw(stream_reader* p_stream, t_size p_sizehint, abort_callback& p_abort) override
+    {
+        if (p_sizehint == 0)
+            return;
+
+        for (const auto column_id : column_ids) {
+            auto& width = m_column_widths.at(column_id);
+            p_stream->read_lendian_t(width.value, p_abort);
+            p_stream->read_lendian_t(width.dpi, p_abort);
+        }
+    }
+
+    void get_data_raw(stream_writer* p_stream, abort_callback& p_abort) override
+    {
+        for (const auto column : column_ids) {
+            const auto& width = m_column_widths.at(column);
+            p_stream->write_lendian_t(width.value, p_abort);
+            p_stream->write_lendian_t(width.dpi, p_abort);
+        }
+    }
+
+private:
+    static constexpr std::array column_ids{
+        ColumnListColumn::Name, ColumnListColumn::Index, ColumnListColumn::Shown, ColumnListColumn::DisplayScript};
+
+    std::unordered_map<ColumnListColumn, uih::IntegerAndDpi<int>> m_column_widths{
+        {ColumnListColumn::Name, 105},
+        {ColumnListColumn::Index, 60},
+        {ColumnListColumn::Shown, 50},
+        {ColumnListColumn::DisplayScript, 200},
+    };
+};
+
+SavedColumnWidths saved_column_widths({0x89c2d701, 0x5ba0, 0x4212, {0x92, 0x64, 0x9d, 0x5b, 0xc7, 0x92, 0x52, 0x03}});
+
 uih::ListView::InsertItem make_insert_item(const PlaylistViewColumn::ptr& column, size_t index)
 {
     return uih::ListView::InsertItem{{column->def.name.get().c_str(), std::format("{}", index + 1).c_str(),
@@ -122,6 +165,11 @@ void TabColumns::ColumnsListView::notify_save_inline_edit(const char* value)
     m_inline_edit_column->def.name = value;
 }
 
+void TabColumns::ColumnsListView::notify_on_column_size_change(size_t index, int new_width)
+{
+    saved_column_widths.set(static_cast<ColumnListColumn>(index), new_width);
+}
+
 pfc::bit_array_bittable TabColumns::get_selection_mask() const
 {
     pfc::bit_array_bittable mask(m_columns_list_view.get_item_count());
@@ -137,8 +185,10 @@ void TabColumns::create_columns_list_view()
 
     m_columns_list_view.set_selection_mode(uih::ListView::SelectionMode::Multiple);
     m_columns_list_view.set_show_tooltips(false);
-    m_columns_list_view.set_columns(
-        {{"Name", 105_spx}, {"Position", 60_spx}, {"Shown", 50_spx}, {"Display script", 200_spx}});
+    m_columns_list_view.set_columns({{"Name", saved_column_widths.get(ColumnListColumn::Name)},
+        {"Position", saved_column_widths.get(ColumnListColumn::Index)},
+        {"Shown", saved_column_widths.get(ColumnListColumn::Shown)},
+        {"Display script", saved_column_widths.get(ColumnListColumn::DisplayScript)}});
     m_columns_list_view.set_selection_changed_callback(
         [this](const pfc::bit_array&, const pfc::bit_array&, uih::lv::notification_source_t) {
             enable_or_disable_edit_button();
