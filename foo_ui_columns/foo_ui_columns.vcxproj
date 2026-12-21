@@ -465,6 +465,7 @@
     <ClInclude Include="colour_utils.h" />
     <ClInclude Include="columns_speed_test.h" />
     <ClInclude Include="columns_v2.h" />
+    <ClInclude Include="compact_bits.h" />
     <ClInclude Include="config_appearance.h" />
     <ClInclude Include="config_defaults.h" />
     <ClInclude Include="config_items.h" />
