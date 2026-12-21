@@ -1094,6 +1094,9 @@
     <ClInclude Include="compact_bits.h">
       <Filter>Utilities</Filter>
     </ClInclude>
+    <ClInclude Include="fcb_reader.h">
+      <Filter>Buttons toolbar</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include=".clang-format" />

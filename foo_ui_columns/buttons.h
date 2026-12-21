@@ -91,7 +91,7 @@ public:
         void export_to_file(const char* p_path, bool b_paths = false);
         void import_from_file(const char* p_path, bool add);
         void export_to_stream(stream_writer* p_writer, bool b_paths, abort_callback& p_abort);
-        void import_from_stream(stream_reader* p_reader, bool add, abort_callback& p_abort);
+        void import_from_stream(stream_reader* p_reader, bool add, t_filesize p_size, abort_callback& p_abort);
 
         INT_PTR on_dialog_message(HWND wnd, UINT msg, WPARAM wp, LPARAM lp);
         void update_size_field_status();

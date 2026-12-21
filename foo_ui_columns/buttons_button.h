@@ -1,6 +1,7 @@
 #pragma once
 
 #include "buttons_config.h"
+#include "fcb_reader.h"
 
 namespace cui::toolbars::buttons {
 
@@ -103,8 +104,7 @@ public:
     void write(stream_writer* out, abort_callback& p_abort) const;
     void read(ConfigVersion p_version, stream_reader* reader, abort_callback& p_abort);
     void write_to_file(stream_writer& p_file, bool b_paths, abort_callback& p_abort);
-    void read_from_file(FCBVersion p_version, const char* p_base, const char* p_name, stream_reader* p_file,
-        unsigned p_size, abort_callback& p_abort);
+    void read_from_file(const char* p_base, const char* p_name, FCBReader& reader, abort_callback& p_abort);
 };
 
 class Button {
@@ -138,8 +138,7 @@ public:
     std::string get_name(bool short_form = false) const;
     std::string get_name_with_type() const;
     void write_to_file(stream_writer& p_file, bool b_paths, abort_callback& p_abort);
-    void read_from_file(FCBVersion p_version, const char* p_base, const char* p_name, stream_reader* p_file,
-        unsigned p_size, abort_callback& p_abort);
+    void read_from_file(const char* p_base, const char* p_name, FCBReader& reader, abort_callback& p_abort);
 };
 
 } // namespace cui::toolbars::buttons
