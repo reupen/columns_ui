@@ -66,8 +66,12 @@ is replaced. The replacement logic:
   specification
 - allows custom colour and monochrome emoji fonts to be used
 
-[Noto Emoji](https://fonts.google.com/noto/specimen/Noto+Emoji) is an example of
-an alternative monochrome emoji font that can be used with this option.
+For the colour font, only fonts that use COLRv0 glyphs are recommended as other
+colour glyph formats, such as COLRv1, have limited support in Columns UI.
 
-Note that Noto Color Emoji is not currently recommended, as it uses COLRv1 and
-SVG glyphs that have limited support in Columns UI.
+Some examples of supported alternative emoji fonts are:
+
+- [Twemoji COLRv0](https://yuo.be/colour-fonts) – colour emoji font with country
+  and region flags
+- [Noto Emoji](https://fonts.google.com/noto/specimen/Noto+Emoji) – monochrome
+  emoji font
