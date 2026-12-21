@@ -8,6 +8,7 @@
 #include "../list_view_panel.h"
 #include "../playlist_search.h"
 
+#include "compact_bits.h"
 #include "ng_playlist_artwork.h"
 #include "ng_playlist_groups.h"
 #include "ng_playlist_style.h"
@@ -246,7 +247,7 @@ private:
         using self_t = PlaylistViewItem;
         using ptr = pfc::refcounted_object_ptr_t<self_t>;
         style_data_t m_style_data;
-        std::vector<bool> m_stale_subitems;
+        utils::CompactBits m_stale_subitems;
 
         PlaylistViewGroup* get_group(size_t index) const
         {

@@ -1091,6 +1091,9 @@
     <ClInclude Include="columns_speed_test.h">
       <Filter>Config UI</Filter>
     </ClInclude>
+    <ClInclude Include="compact_bits.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include=".clang-format" />
