@@ -51,8 +51,8 @@ rendered using DirectWrite or Windows Presentation Foundation.)
 
 ### Use colour glyphs when available
 
-When enabled, colour emojis are used on Windows 8.1 and newer. Disable this
-option to use monochrome emojis that use the current text colour.
+When enabled, colour emojis are used. Disable this option to use monochrome
+emojis that use the current text colour.
 
 ### Use alternative emoji font selection logic
 

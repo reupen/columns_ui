@@ -16,21 +16,22 @@ preferences (instead of using `.*`).
 
 ### WebP
 
-Windows 10 and 11 normally has a WebP codec installed automatically.
+Supported versions of Windows normally have a WebP codec installed
+automatically.
 
 It can also be installed manually from Microsoft Store:
 
 - [WebP Image Extension](https://apps.microsoft.com/detail/9pg2dk419drg)
 
-On older versions of Windows and on Wine,
+On Wine,
 [the Google WebP codec](https://storage.googleapis.com/downloads.webmproject.org/releases/webp/WebpCodecSetup.exe)
 can be installed for WebP support. (Note that this was last updated in January
 2016 and is no longer being maintained.)
 
 ### AVIF
 
-For AVIF support on Windows 10 and 11 both of the following codecs must be
-installed from Microsoft Store:
+For AVIF support on Windows, both of the following codecs must be installed from
+Microsoft Store:
 
 - [HEIF Image Extension](https://apps.microsoft.com/detail/9pmmsr1cgpwg)
 - [AV1 Video Extension](https://apps.microsoft.com/detail/9mvzqvxjbq9v)
