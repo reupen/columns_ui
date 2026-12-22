@@ -3,6 +3,16 @@
 
 namespace cui::toolbars::buttons {
 
+namespace {
+
+void validate_image_name(const pfc::string& name)
+{
+    if (name.is_empty() || pfc::io::path::validateFileName(name) != name)
+        throw exception_io_data();
+}
+
+} // namespace
+
 CustomImageContentType CustomImage::content_type() const
 {
     const auto extension = string_extension(m_path);
@@ -93,6 +103,7 @@ void CustomImage::read_from_file(const char* p_base, const char* p_name, FCBRead
                 switch (id_data) {
                 case IMAGE_NAME:
                     name = data_reader.read_bytes<char>(size_data);
+                    validate_image_name({name.data(), name.size()});
                     break;
                 case IMAGE_DATA:
                     data = data_reader.read_bytes(size_data);
@@ -168,6 +179,7 @@ void CustomImage::read_from_file(const char* p_base, const char* p_name, FCBRead
                 switch (id_data) {
                 case IMAGE_NAME:
                     name = data_reader.read_bytes<char>(size_data);
+                    validate_image_name({name.data(), name.size()});
                     break;
                 case IMAGE_DATA:
                     data = data_reader.read_bytes(size_data);

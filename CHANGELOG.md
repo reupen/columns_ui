@@ -180,6 +180,9 @@
 - Additional checks were added to the FCL file importer to improve handling of
   malformed files. [[#1994](https://github.com/reupen/columns_ui/pull/1994)]
 
+- Additional checks were added to the FCB file importer to improve how malformed
+  files are handled. [[#1997](https://github.com/reupen/columns_ui/pull/1997)]
+
 ### Internal changes
 
 - The component is now compiled using foobar2000 SDK 2026-12-03.
