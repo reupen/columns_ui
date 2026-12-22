@@ -200,9 +200,7 @@ INT_PTR CALLBACK ItemDetailsConfig::on_message(HWND wnd, UINT msg, WPARAM wp, LP
                 break;
 
             const auto value = string::parse_int_forgiving(uih::get_window_text(reinterpret_cast<HWND>(lp)));
-
-            if (!value || *value < -256_spx || *value > 256_spx)
-                break;
+            const auto clamped_value = std::clamp(value.value_or(0), s_lower_padding_limit(), s_upper_padding_limit());
 
             struct PaddingInfo {
                 uih::IntegerAndDpi<int>* member;
@@ -217,7 +215,7 @@ INT_PTR CALLBACK ItemDetailsConfig::on_message(HWND wnd, UINT msg, WPARAM wp, LP
             };
 
             const auto& [member, padding_side] = padding_info_map[LOWORD(wp)];
-            *member = *value;
+            *member = clamped_value;
 
             if (!m_modal)
                 m_this->set_padding(padding_side, *member);
@@ -233,7 +231,7 @@ INT_PTR CALLBACK ItemDetailsConfig::on_message(HWND wnd, UINT msg, WPARAM wp, LP
 void ItemDetailsConfig::initialise_edit_and_spin(int edit_id, int spin_id, uih::IntegerAndDpi<int>& value) const
 {
     uih::enhance_edit_control(m_wnd, edit_id);
-    SendDlgItemMessage(m_wnd, spin_id, UDM_SETRANGE32, -256_spx, 256_spx);
+    SendDlgItemMessage(m_wnd, spin_id, UDM_SETRANGE32, s_lower_padding_limit(), s_upper_padding_limit());
     SendDlgItemMessage(m_wnd, spin_id, UDM_SETPOS32, NULL, value.get_scaled_value());
 }
 

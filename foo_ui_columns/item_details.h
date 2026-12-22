@@ -316,6 +316,9 @@ public:
     void run_modeless(HWND wnd, ItemDetails* p_this) &&;
 
 private:
+    static auto s_lower_padding_limit() { return -256_spx; }
+    static auto s_upper_padding_limit() { return 25'000; }
+
     void kill_timer();
     void start_timer();
     void on_timer();

@@ -106,7 +106,8 @@
     pressing Alt. (This also causes the extended versions of menus to be shown.)
 
 - The left, right, top and bottom padding in Item details are now configurable.
-  [[#1985](https://github.com/reupen/columns_ui/pull/1985)]
+  [[#1985](https://github.com/reupen/columns_ui/pull/1985),
+  [#1996](https://github.com/reupen/columns_ui/pull/1996)]
 
   The new defaults have been also adjusted from the previous fixed values.
 
