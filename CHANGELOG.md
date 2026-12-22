@@ -1,8 +1,10 @@
 # Change log
 
-## Development version
+## 3.8.0-beta.1
 
 ### Features
+
+#### Playlist view
 
 - The Columns tab on the Playlist view preferences page has been redesigned,
   with a new pop-up column editor introduced.
@@ -23,7 +25,7 @@
   The ‘Edit column’ command in the playlist view header context menu now
   directly opens the new column editor.
 
-- Global variables in the playlist view are now called track values.
+- Global variables are now called track values.
   [[#1983](https://github.com/reupen/columns_ui/pull/1983)]
 
   This is intended to give them a more accurate name.
@@ -34,14 +36,23 @@
 
   Some minor improvements have been made to the new tabs to make things clearer.
 
-- Playlist view column titles are now referred to as column names in Preferences
-  and the column editor.
-  [[#1972](https://github.com/reupen/columns_ui/pull/1972)]
+- A new ‘Pin column to header context menu’ option has been added to playlist
+  view columns. [[#1969](https://github.com/reupen/columns_ui/pull/1969),
+  [#1974](https://github.com/reupen/columns_ui/pull/1974)]
 
-  The labels for options relating to the playlist view header have also been
-  updated for clarity.
+  This controls which columns appear at the top level in the playlist view
+  header context menu.
 
-- A new ‘Set width’ command was added to the playlist view column context menu.
+  In the header context menu, an entry for the column that was right-clicked
+  appears at the top level, followed by pinned columns sorted alphabetically.
+
+  Any other unpinned columns appear in a submenu, sorted alphabetically.
+
+  Column menu items are also now shown when right-clicking in empty space in the
+  header.
+
+- A new ‘Set width’ command was added to the column context menu in the playlist
+  view header and on the Columns tab in Preferences.
   [[#1932](https://github.com/reupen/columns_ui/pull/1932),
   [#1934](https://github.com/reupen/columns_ui/pull/1934),
   [#1936](https://github.com/reupen/columns_ui/pull/1936),
@@ -52,31 +63,21 @@
 
   This opens a dialogue that allows the column’s width and weight to be edited
   in real-time. This is primarily intended to be used when auto-sizing columns
-  is enabled.
+  is enabled or when the playlist view header has been disabled.
+
+- Column titles are now referred to as column names in Preferences and the
+  column editor. [[#1972](https://github.com/reupen/columns_ui/pull/1972)]
+
+  The labels for options relating to the playlist view header have also been
+  updated for clarity.
 
 - When Shift is held while right-clicking on the playlist view header, commands
-  to craete, duplicate and delete columns are now shown in the context menu.
+  to create, duplicate and delete columns are now shown in the context menu.
   [[#1987](https://github.com/reupen/columns_ui/pull/1987)]
 
 - Selection sorting commands in the playlist view header context menu are now
   shown only if Shift is held while right-clicking.
   [[#1969](https://github.com/reupen/columns_ui/pull/1969)]
-
-- A new ‘Pin column to header context menu’ option has been added to playlist
-  view columns. [[#1969](https://github.com/reupen/columns_ui/pull/1969),
-  [#1974](https://github.com/reupen/columns_ui/pull/1974)]
-
-  This controls which columns appear at the top level in the playlist view
-  header context menu.
-
-  In the playlist view header context menu, the column right-clicked on appears
-  at the top level in the header context menu, followed by pinned columns sorted
-  alphabetically.
-
-  Any other unpinned columns appear in a submenu, sorted alphabetically.
-
-  Column menu items are also now shown when right-clicking in empty space in the
-  header.
 
 - The playlist view title-formatting speed test was reworked.
   [[#1979](https://github.com/reupen/columns_ui/pull/1979)]
@@ -85,10 +86,14 @@
   and only includes columns shown on the current playlist. It also now more
   closely matches the actual playlist view behaviour.
 
-  The structure of the report was also changed so that the columns are
-  compilation and execution times, with there now being separate sections for
-  display and style scripts. Timings are now shown in microseconds. (Previously,
-  timings were shown in milliseconds but incorrectly stated to be in seconds.)
+  The structure of the report has also been updated. Compilation and execution
+  times are now shown in adjacent columns, and timings for display and style
+  scripts are now shown in separate sections.
+
+  Timings are now given in microseconds. (Previously, timings were shown in
+  milliseconds but incorrectly stated to be in seconds.)
+
+#### Other changes
 
 - Some improvements were made to the fallback main menu (shown when pressing Alt
   without the menu toolbar enabled)
@@ -102,14 +107,16 @@
   - If the menu was opened without holding the Shift key, you can now hold Shift
     when opening each top-level menu to show the extended version of that menu.
 
-    There’s no change to the behaviour when holding Shift key while initially
-    pressing Alt. (This also causes the extended versions of menus to be shown.)
+    There’s no change to the behaviour when holding the Shift key while
+    initially pressing Alt. (This also causes the extended versions of menus to
+    be shown.)
 
 - The left, right, top and bottom padding in Item details are now configurable.
   [[#1985](https://github.com/reupen/columns_ui/pull/1985),
   [#1996](https://github.com/reupen/columns_ui/pull/1996)]
 
-  The new defaults have been also adjusted from the previous fixed values.
+  The default padding values has been also adjusted from the previous fixed
+  values.
 
 - ‘Do nothing’ was added as a click action for the Artwork view panel.
   [[#1984](https://github.com/reupen/columns_ui/pull/1984)]
@@ -148,7 +155,7 @@
   [[#1937](https://github.com/reupen/columns_ui/pull/1937)]
 
 - The up and down buttons for numeric inputs in dialogues are now positioned
-  next to rather than inside the edit control.
+  next to rather than inside the corresponding edit control.
   [[#1970](https://github.com/reupen/columns_ui/pull/1970)]
 
   This is to avoid Windows 11 theming bugs.
@@ -177,8 +184,8 @@
   correctly if the system display scale has changed since the font was last
   configured. [[#1978](https://github.com/reupen/columns_ui/pull/1978)]
 
-- Additional checks were added to the FCL file importer to improve handling of
-  malformed files. [[#1994](https://github.com/reupen/columns_ui/pull/1994)]
+- Additional checks were added to the FCL file importer to improve how malformed
+  files are handled. [[#1994](https://github.com/reupen/columns_ui/pull/1994)]
 
 - Additional checks were added to the FCB file importer to improve how malformed
   files are handled. [[#1997](https://github.com/reupen/columns_ui/pull/1997)]
@@ -194,8 +201,8 @@
 - The component now uses C++23.
   [[#1926](https://github.com/reupen/columns_ui/pull/1926)]
 
-- The libfmt library was removed.
-  [[#1989](https://github.com/reupen/columns_ui/pull/1989)]
+- The {fmt} library was removed (with C++ standard library equivalents now used
+  instead). [[#1989](https://github.com/reupen/columns_ui/pull/1989)]
 
 ## 3.7.1
 
