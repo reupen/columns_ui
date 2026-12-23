@@ -3,6 +3,16 @@
 
 namespace cui::toolbars::buttons {
 
+namespace {
+
+void validate_image_name(const pfc::string& name)
+{
+    if (name.is_empty() || pfc::io::path::validateFileName(name) != name)
+        throw exception_io_data();
+}
+
+} // namespace
+
 CustomImageContentType CustomImage::content_type() const
 {
     const auto extension = string_extension(m_path);
@@ -59,57 +69,47 @@ void CustomImage::read(ConfigVersion p_version, stream_reader* reader, abort_cal
         reader->read_lendian_t(m_mask_colour, p_abort);
 }
 
-void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const char* p_name, stream_reader* p_file,
-    unsigned p_size, abort_callback& p_abort)
+void CustomImage::read_from_file(const char* p_base, const char* p_name, FCBReader& reader, abort_callback& p_abort)
 {
-    t_filesize read = 0;
-    while (read < p_size) {
-        CustomImageIdentifier id;
-        p_file->read_lendian_t(id, p_abort);
-        unsigned size;
-        p_file->read_lendian_t(size, p_abort);
-        pfc::array_t<char> path, maskpath;
-        read += 8 + size;
+    while (reader.get_remaining() > 0) {
+        const auto id = reader.read_item<CustomImageIdentifier>();
+        const auto size = reader.read_item<uint32_t>();
+
         switch (id) {
         case I_CUSTOM_BUTTON_MASK_TYPE:
-            p_file->read_lendian_t(m_mask_type, p_abort);
+            m_mask_type = reader.read_item<decltype(m_mask_type)>();
             break;
         case I_CUSTOM_BUTTON_MASK_COLOUR:
-            p_file->read_lendian_t(m_mask_colour, p_abort);
+            m_mask_colour = reader.read_item<COLORREF>();
             break;
         case I_CUSTOM_BUTTON_MASK_PATH:
-            maskpath.set_size(size);
-            p_file->read(maskpath.get_ptr(), maskpath.get_size(), p_abort);
-            m_mask_path.set_string(maskpath.get_ptr(), maskpath.get_size());
-            break;
         case I_CUSTOM_BUTTON_PATH: {
-            path.set_size(size);
-            p_file->read(path.get_ptr(), path.get_size(), p_abort);
-            m_path.set_string(path.get_ptr(), path.get_size());
-        } break;
+            const auto path = reader.read_bytes<char>(size);
+
+            if (id == I_CUSTOM_BUTTON_MASK_PATH)
+                m_mask_path.set_string(path.data(), path.size());
+            else
+                m_path.set_string(path.data(), path.size());
+            break;
+        }
         case I_CUSTOM_BUTTON_IMAGE_DATA: {
-            t_filesize read2 = 0;
-            pfc::array_t<char> name;
-            pfc::array_t<uint8_t> data;
-            while (read2 < size) {
-                DWORD size_data;
-                ImageIdentifier id_data;
-                p_file->read_lendian_t(id_data, p_abort);
-                p_file->read_lendian_t(size_data, p_abort);
-                read2 += 8 + size_data;
+            MemoryFCBReader data_reader(reader.read_bytes(size), p_abort);
+            std::vector<char> name;
+            std::vector<uint8_t> data;
+            while (data_reader.get_remaining() > 0) {
+                const auto id_data = data_reader.read_item<ImageIdentifier>();
+                const auto size_data = data_reader.read_item<uint32_t>();
 
                 switch (id_data) {
                 case IMAGE_NAME:
-                    name.set_size(size_data);
-                    p_file->read(name.get_ptr(), name.get_size(), p_abort);
+                    name = data_reader.read_bytes<char>(size_data);
+                    validate_image_name({name.data(), name.size()});
                     break;
                 case IMAGE_DATA:
-                    data.set_size(size_data);
-                    p_file->read(data.get_ptr(), data.get_size(), p_abort);
+                    data = data_reader.read_bytes(size_data);
                     break;
                 default:
-                    if (p_file->skip(size_data, p_abort) != size_data)
-                        throw exception_io_data_truncation();
+                    data_reader.skip(size_data);
                     break;
                 }
             }
@@ -123,7 +123,7 @@ void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const
 
                 service_ptr_t<file> p_image;
 
-                auto wname = std::format(R"({}\{})", output_dir, std::string_view(name.get_ptr(), name.get_size()));
+                auto wname = std::format(R"({}\{})", output_dir, std::string_view(name.data(), name.size()));
 
                 const auto name_only = pfc::string_filename(wname.c_str());
                 const auto ext = pfc::string_extension(wname.c_str());
@@ -161,33 +161,31 @@ void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const
 
                 if (b_write) {
                     filesystem::g_open(p_image, wname.c_str(), filesystem::open_mode_write_new, p_abort);
-                    p_image->write(data.get_ptr(), data.get_size(), p_abort);
+                    p_image->write(data.data(), data.size(), p_abort);
                 }
                 m_path = wname.c_str();
             }
-        } break;
+            break;
+        }
         case I_CUSTOM_BUTTON_MASK_DATA: {
-            t_filesize read2 = 0;
-            pfc::array_t<char> name;
-            pfc::array_t<uint8_t> data;
-            while (read2 < size) {
-                DWORD size_data;
-                ImageIdentifier id_data;
-                p_file->read_lendian_t(id_data, p_abort);
-                p_file->read_lendian_t(size_data, p_abort);
-                read2 += 8 + size_data;
+            MemoryFCBReader data_reader(reader.read_bytes(size), p_abort);
+            std::vector<char> name;
+            std::vector<uint8_t> data;
+            while (data_reader.get_remaining() > 0) {
+                const auto id_data = data_reader.read_item<ImageIdentifier>();
+                const auto size_data = data_reader.read_item<uint32_t>();
+                data_reader.ensure_remaining(size_data);
+
                 switch (id_data) {
                 case IMAGE_NAME:
-                    name.set_size(size_data);
-                    p_file->read(name.get_ptr(), name.get_size(), p_abort);
+                    name = data_reader.read_bytes<char>(size_data);
+                    validate_image_name({name.data(), name.size()});
                     break;
                 case IMAGE_DATA:
-                    data.set_size(size_data);
-                    p_file->read(data.get_ptr(), data.get_size(), p_abort);
+                    data = data_reader.read_bytes(size_data);
                     break;
                 default:
-                    if (p_file->skip(size_data, p_abort) != size_data)
-                        throw exception_io_data_truncation();
+                    data_reader.skip(size_data);
                     break;
                 }
             }
@@ -200,7 +198,7 @@ void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const
                     filesystem::g_create_directory(output_dir.c_str(), p_abort);
                 service_ptr_t<file> p_image;
 
-                auto wname = std::format(R"({}\{})", output_dir, std::string_view(name.get_ptr(), name.get_size()));
+                auto wname = std::format(R"({}\{})", output_dir, std::string_view(name.data(), name.size()));
 
                 const auto name_only = pfc::string_filename(wname.c_str());
                 const auto ext = pfc::string_extension(wname.c_str());
@@ -237,14 +235,14 @@ void CustomImage::read_from_file(FCBVersion p_version, const char* p_base, const
 
                 if (b_write) {
                     filesystem::g_open(p_image, wname.c_str(), filesystem::open_mode_write_new, p_abort);
-                    p_image->write(data.get_ptr(), data.get_size(), p_abort);
+                    p_image->write(data.data(), data.size(), p_abort);
                 }
                 m_mask_path = wname.c_str();
             }
-        } break;
+            break;
+        }
         default:
-            if (p_file->skip(size, p_abort) != size)
-                throw exception_io_data_truncation();
+            reader.skip(size);
             break;
         }
     }

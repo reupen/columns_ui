@@ -106,57 +106,54 @@ std::string Button::get_name_with_type() const
     return "["s + get_type_desc() + "] "s + get_name();
 }
 
-void Button::read_from_file(FCBVersion p_version, const char* p_base, const char* p_name, stream_reader* p_file,
-    unsigned p_size, abort_callback& p_abort)
+void Button::read_from_file(const char* p_base, const char* p_name, FCBReader& reader, abort_callback& p_abort)
 {
-    size_t read = 0;
-    while (read < p_size) {
-        ButtonIdentifier id;
-        p_file->read_lendian_t(id, p_abort);
-        unsigned size;
-        p_file->read_lendian_t(size, p_abort);
-        read += sizeof(uint32_t) + sizeof(uint32_t) + size;
+    while (reader.get_remaining() > 0) {
+        const auto id = reader.read_item<ButtonIdentifier>();
+        const auto size = reader.read_item<uint32_t>();
 
         switch (id) {
         case I_BUTTON_TYPE:
-            p_file->read_lendian_t(m_type, p_abort);
+            m_type = reader.read_item<Type>();
             break;
         case I_BUTTON_FILTER:
-            p_file->read_lendian_t(m_filter, p_abort);
+            m_filter = reader.read_item<Filter>();
             break;
         case I_BUTTON_SHOW:
-            p_file->read_lendian_t(m_show, p_abort);
+            m_show = reader.read_item<Show>();
             break;
         case I_BUTTON_GUID:
-            p_file->read_lendian_t((GUID&)m_guid, p_abort);
+            m_guid = reader.read_item<GUID>();
             break;
         case I_BUTTON_SUBCOMMAND:
-            p_file->read_lendian_t((GUID&)m_subcommand, p_abort);
+            m_subcommand = reader.read_item<GUID>();
             break;
         case I_BUTTON_CUSTOM:
-            p_file->read_lendian_t(m_use_custom, p_abort);
+            m_use_custom = reader.read_item<bool>();
             break;
         case I_BUTTON_CUSTOM_HOT:
-            p_file->read_lendian_t(m_use_custom_hot, p_abort);
+            m_use_custom_hot = reader.read_item<bool>();
             break;
-        case I_BUTTON_CUSTOM_DATA:
-            m_custom_image.read_from_file(p_version, p_base, p_name, p_file, size, p_abort);
+        case I_BUTTON_CUSTOM_DATA: {
+            MemoryFCBReader sub_reader(reader.read_bytes(size), p_abort);
+            m_custom_image.read_from_file(p_base, p_name, sub_reader, p_abort);
             break;
-        case I_BUTTON_CUSTOM_HOT_DATA:
-            m_custom_hot_image.read_from_file(p_version, p_base, p_name, p_file, size, p_abort);
+        }
+        case I_BUTTON_CUSTOM_HOT_DATA: {
+            MemoryFCBReader sub_reader(reader.read_bytes(size), p_abort);
+            m_custom_hot_image.read_from_file(p_base, p_name, sub_reader, p_abort);
             break;
+        }
         case I_BUTTON_USE_CUSTOM_TEXT:
-            p_file->read_lendian_t(m_use_custom_text, p_abort);
+            m_use_custom_text = reader.read_item<bool>();
             break;
         case I_BUTTON_TEXT: {
-            pfc::array_t<char> name;
-            name.set_size(size);
-            p_file->read(name.get_ptr(), name.get_size(), p_abort);
-            m_text.set_string(name.get_ptr(), name.get_size());
-        } break;
+            const auto name = reader.read_bytes<char>(size);
+            m_text.set_string(name.data(), name.size());
+            break;
+        }
         default:
-            if (p_file->skip(size, p_abort) != size)
-                throw exception_io_data_truncation();
+            reader.skip(size);
             break;
         }
     }

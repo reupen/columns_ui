@@ -78,7 +78,8 @@ void ButtonsToolbar::ConfigParam::export_to_file(const char* p_path, bool b_path
     }
 }
 
-void ButtonsToolbar::ConfigParam::import_from_stream(stream_reader* p_file, bool add, abort_callback& p_abort)
+void ButtonsToolbar::ConfigParam::import_from_stream(
+    stream_reader* p_file, bool add, t_filesize p_size, abort_callback& p_abort)
 {
     const char* profilepath = core_api::get_profile_path();
     if (!profilepath)
@@ -90,12 +91,13 @@ void ButtonsToolbar::ConfigParam::import_from_stream(stream_reader* p_file, bool
     if (blen && str_base[blen - 1] == '\\')
         str_base.truncate(blen - 1);
 
-    GUID header_id = p_file->read_lendian_t<GUID>(p_abort);
+    FCBReader reader(p_file, p_size, p_abort);
+    const auto header_id = reader.read_item<GUID>();
 
     if (header_id != fcb_header_v1 && header_id != fcb_header_v2)
         throw exception_io_data();
 
-    const auto vers = static_cast<FCBVersion>(p_file->read_lendian_t<int32_t>(p_abort));
+    const auto vers = static_cast<FCBVersion>(reader.read_item<int32_t>());
 
     if (vers > FCBVersion::VERSION_CURRENT)
         throw "This buttons toolbar configuration requires a newer version of Columns UI.";
@@ -103,35 +105,29 @@ void ButtonsToolbar::ConfigParam::import_from_stream(stream_reader* p_file, bool
     if (!add)
         m_buttons.clear();
 
-    while (true) {
-        Identifier id;
-        try {
-            p_file->read_lendian_t(id, p_abort);
-        } catch (exception_io_data_truncation const&) {
-            break;
-        }
-        unsigned size;
-        p_file->read_lendian_t(size, p_abort);
+    while (reader.get_remaining() > 0) {
+        const auto id = reader.read_item<Identifier>();
+        const auto size = reader.read_item<uint32_t>();
 
         switch (id) {
         case I_TEXT_BELOW:
-            p_file->read_lendian_t(m_text_below, p_abort);
+            m_text_below = reader.read_item<bool>();
             break;
         case I_APPEARANCE:
-            p_file->read_lendian_t(m_appearance, p_abort);
+            m_appearance = reader.read_item<Appearance>();
             break;
         case I_ICON_SIZE:
-            m_icon_size = static_cast<IconSize>(p_file->read_lendian_t<int32_t>(p_abort));
+            m_icon_size = static_cast<IconSize>(reader.read_item<int32_t>());
             break;
         case I_WIDTH: {
-            const auto value = p_file->read_lendian_t<int32_t>(p_abort);
-            const auto dpi = p_file->read_lendian_t<int32_t>(p_abort);
+            const auto value = reader.read_item<int32_t>();
+            const auto dpi = reader.read_item<int32_t>();
             m_width.set(value, dpi);
             break;
         }
         case I_HEIGHT: {
-            const auto value = p_file->read_lendian_t<int32_t>(p_abort);
-            const auto dpi = p_file->read_lendian_t<int32_t>(p_abort);
+            const auto value = reader.read_item<int32_t>();
+            const auto dpi = reader.read_item<int32_t>();
             m_height.set(value, dpi);
             break;
         }
@@ -140,20 +136,21 @@ void ButtonsToolbar::ConfigParam::import_from_stream(stream_reader* p_file, bool
             genrand->seed(GetTickCount());
             uint32_t dirname = genrand->genrand(pfc_infinite);
 
-            unsigned count;
-            p_file->read_lendian_t(count, p_abort);
+            const auto count = reader.read_item<uint32_t>();
+            reader.ensure_remaining(count, sizeof(uint32_t));
+
             for (unsigned n = 0; n < count; n++) {
                 Button temp{};
-                unsigned size_button;
-                p_file->read_lendian_t(size_button, p_abort);
+                const auto size_button = reader.read_item<uint32_t>();
+                MemoryFCBReader button_reader(reader.read_bytes(size_button), p_abort);
                 pfc::string_formatter formatter;
-                temp.read_from_file(vers, str_base, formatter << dirname, p_file, size_button, p_abort);
+                temp.read_from_file(str_base, formatter << dirname, button_reader, p_abort);
                 m_buttons.emplace_back(std::move(temp));
             }
             break;
         }
         default:
-            p_file->skip(size, p_abort);
+            reader.skip(size);
             break;
         }
     }
@@ -164,7 +161,7 @@ void ButtonsToolbar::ConfigParam::import_from_file(const char* p_path, bool add)
         abort_callback_impl p_abort;
         service_ptr_t<file> p_file;
         filesystem::g_open(p_file, p_path, filesystem::open_mode_read, p_abort);
-        import_from_stream(p_file.get_ptr(), add, p_abort);
+        import_from_stream(p_file.get_ptr(), add, p_file->get_remaining(p_abort), p_abort);
     } catch (const pfc::exception& p_error) {
         popup_message::g_show_ex(p_error.what(), pfc_infinite, "Error reading FCB file", pfc_infinite);
     } catch (const char* p_error) {

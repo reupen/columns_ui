@@ -484,6 +484,7 @@
     <ClInclude Include="fb2k_callbacks.h" />
     <ClInclude Include="fb2k_keyboard.h" />
     <ClInclude Include="fb2k_misc.h" />
+    <ClInclude Include="fcb_reader.h" />
     <ClInclude Include="file_info_utils.h" />
     <ClInclude Include="font_manager_data.h" />
     <ClInclude Include="font_picker.h" />

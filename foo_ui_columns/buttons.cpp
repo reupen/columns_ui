@@ -83,7 +83,7 @@ void ButtonsToolbar::import_config(stream_reader* p_reader, size_t p_size, abort
     param.m_icon_size = m_icon_size;
     param.m_width = m_width;
     param.m_height = m_height;
-    param.import_from_stream(p_reader, false, p_abort);
+    param.import_from_stream(p_reader, false, p_size, p_abort);
 
     configure(
         param.m_buttons, param.m_text_below, param.m_appearance, param.m_icon_size, param.m_width, param.m_height);

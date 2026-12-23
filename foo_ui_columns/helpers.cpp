@@ -5,13 +5,13 @@
 #include "resource_utils.h"
 
 void g_compare_file_with_bytes(
-    const service_ptr_t<file>& p1, const pfc::array_t<uint8_t>& p2, bool& b_same, abort_callback& p_abort)
+    const service_ptr_t<file>& p1, const std::span<uint8_t>& p2, bool& b_same, abort_callback& p_abort)
 {
     try {
         b_same = false;
         t_filesize bytes = p1->get_size(p_abort);
 
-        if (bytes == p2.get_size()) {
+        if (bytes == p2.size()) {
             enum {
                 BUFSIZE = 1024 * 1024
             };
@@ -38,7 +38,7 @@ void g_compare_file_with_bytes(
                 if (io_bytes_done != delta)
                     throw exception_io();
 
-                if (memcmp(temp.get_ptr(), (char*)p2.get_ptr() + done, io_bytes_done) != 0)
+                if (memcmp(temp.get_ptr(), (char*)p2.data() + done, io_bytes_done) != 0)
                     return;
 
                 done += delta;
